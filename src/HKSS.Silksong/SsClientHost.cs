@@ -34,6 +34,7 @@ internal sealed class SsClientHost : MonoBehaviour
         plugin.InitializeHost(log, config, harmony);
         SsExtraChecks.Install(harmony, log);
         host.AddComponent<SsClientHost>();
+        BilewaterStatue.Install(host);
     }
 
     private void Awake()

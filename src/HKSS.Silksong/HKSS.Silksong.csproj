@@ -23,6 +23,7 @@
     <EmbeddedResource Include="Assets/CheckIcons/*.png" LogicalName="SilksongRandomizer.CheckIcons.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Assets/MapPins/*.png" LogicalName="SilksongRandomizer.MapPins.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Assets/MultiworldIcons.zip" LogicalName="SilksongRandomizer.MultiworldIcons.zip" />
+    <EmbeddedResource Include="Assets/Statue/statue.png" LogicalName="HKSS.Silksong.Statue.png" />
     <EmbeddedResource Include="Assets/LiteracyTrap.txt" LogicalName="SilksongRandomizer.LiteracyTrap.txt" />
     <EmbeddedResource Include="Assets/Shaders/ShaderTrapShaders.Windows" LogicalName="SilksongRandomizer.ShaderTrapShaders.Windows" />
     <EmbeddedResource Include="Assets/Shaders/ShaderTrapShaders.Linux" LogicalName="SilksongRandomizer.ShaderTrapShaders.Linux" />

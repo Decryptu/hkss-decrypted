@@ -201,9 +201,17 @@ internal sealed partial class ApOverlay : MonoBehaviour
         };
     }
 
+#if DEBUG
+    /// <summary>Development only: hides the overlay, for clean recordings.</summary>
+    internal static bool DevHidden { get; set; }
+#endif
+
     private void OnGUI()
     {
         if (DoubleSteelSoul.IsOverlayVisible) return;
+#if DEBUG
+        if (DevHidden) return;
+#endif
         ApManager? ap = ApManager.Instance;
         if (ap == null) return;
 
