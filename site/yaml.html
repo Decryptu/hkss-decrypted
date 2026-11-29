@@ -46,7 +46,13 @@
       <p id="yaml-import-status" class="hub-status" role="status"></p>
       <p class="hub-note">The preview shows the exact download. Settings outside Combo use world defaults unless changed or imported. <a href="#yaml-output">Jump to preview</a></p>
       <div class="yaml-workspace">
-        <div id="option-groups"></div>
+        <div class="option-column">
+          <label class="option-search">Search settings
+            <input type="search" name="search" placeholder="Name, key or description" autocomplete="off" aria-describedby="option-search-status">
+          </label>
+          <p id="option-search-status" class="hub-status" role="status"></p>
+          <div id="option-groups"></div>
+        </div>
         <section id="yaml-output" aria-label="YAML output">
           <label class="yaml-output">YAML preview
             <textarea id="yaml-preview" rows="12" wrap="off" readonly spellcheck="false" aria-describedby="yaml-status"></textarea>

@@ -88,7 +88,9 @@
 .invalid-option :is(input, textarea) { border-color: #f0928a !important; }
 .yaml-workspace { display: grid; gap: 1rem; }
 #yaml-output { align-self: start; padding: .85rem; border: 1px solid var(--line); background: #0b0c11; }
-#yaml-import-status:empty { display: none; }
+#yaml-import-status:empty, #option-search-status:empty { display: none; }
+.option-search { display: grid; gap: .25rem; }
+#option-search-status { margin-block: .5rem 0; color: var(--dim); }
 .yaml-output textarea { font-family: ui-monospace, Consolas, monospace; font-size: .86rem; }
 .atlas { display: grid; gap: 1.25rem; }
 .atlas-kingdom { min-width: 0; }

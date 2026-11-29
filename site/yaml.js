@@ -4,6 +4,7 @@ const form = document.querySelector("#yaml-form");
 const groups = document.querySelector("#option-groups");
 const status = document.querySelector("#yaml-status");
 const importStatus = document.querySelector("#yaml-import-status");
+const searchStatus = document.querySelector("#option-search-status");
 const preview = document.querySelector("#yaml-preview");
 const download = document.querySelector("#yaml-download");
 const yaml = globalThis.jsyaml;
@@ -150,7 +151,7 @@ function optionEditor(key, option) {
 loadWorld().then(world => {
   const options = new Map();
   const allowed = Object.fromEntries(Object.entries(world.names).map(([key, list]) => [key, new Set(list)]));
-  const { slot, description, preset, file } = form.elements;
+  const { slot, description, preset, file, search } = form.elements;
   let extras = {};
   let explicitKeys = new Set();
   let output = "";
@@ -165,6 +166,52 @@ loadWorld().then(world => {
     }
     groups.append(panel);
   }
+
+  // Search text for each row and group, read once: label, key, help and choice names.
+  const searchText = node => node.textContent.toLowerCase();
+  const rows = [...options.values()].map(({ row, panel }) => ({ row, panel, text: searchText(row) }));
+  const panels = [...groups.children].map(panel => ({
+    panel, name: searchText(panel.querySelector("summary")), wasOpen: panel.open,
+  }));
+  let searching = false;
+
+  function filterOptions() {
+    const terms = search.value.toLowerCase().split(/\s+/).filter(Boolean);
+    if (!terms.length) {
+      for (const { row } of rows) row.hidden = false;
+      for (const entry of panels) {
+        entry.panel.hidden = false;
+        if (searching) entry.panel.open = entry.wasOpen;
+      }
+      searching = false;
+      searchStatus.textContent = "";
+      return;
+    }
+    if (!searching) for (const entry of panels) entry.wasOpen = entry.panel.open;
+    searching = true;
+    let count = 0;
+    for (const entry of panels) {
+      let shown = 0;
+      for (const item of rows) {
+        if (item.panel !== entry.panel) continue;
+        const match = terms.every(term => item.text.includes(term) || entry.name.includes(term));
+        item.row.hidden = !match;
+        if (match) shown++;
+      }
+      entry.panel.hidden = shown === 0;
+      entry.panel.open = shown > 0;
+      count += shown;
+    }
+    searchStatus.textContent = count
+      ? `${count} setting${count === 1 ? "" : "s"} match.`
+      : "No settings match.";
+  }
+
+  search.addEventListener("input", filterOptions);
+  // Enter would submit the form and download the YAML.
+  search.addEventListener("keydown", event => {
+    if (event.key === "Enter") event.preventDefault();
+  });
 
   function applyValues(values) {
     explicitKeys = new Set(Object.keys(values));
@@ -215,7 +262,7 @@ loadWorld().then(world => {
   }
 
   form.addEventListener("input", event => {
-    if (event.target === file || event.target === preset) return;
+    if (event.target === file || event.target === preset || event.target === search) return;
     // A hand-edited setting no longer matches the chosen preset.
     if (groups.contains(event.target)) preset.value = "";
     validate();
