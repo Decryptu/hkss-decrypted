@@ -215,7 +215,10 @@ loadWorld().then(world => {
   }
 
   form.addEventListener("input", event => {
-    if (event.target !== file && event.target !== preset) validate();
+    if (event.target === file || event.target === preset) return;
+    // A hand-edited setting no longer matches the chosen preset.
+    if (groups.contains(event.target)) preset.value = "";
+    validate();
   });
   form.addEventListener("submit", event => {
     event.preventDefault();
@@ -232,7 +235,6 @@ loadWorld().then(world => {
       hk: { games: "hollow_knight_only" }, ss: { games: "silksong_only" },
     };
     applyValues(overrides[preset.value]);
-    preset.value = "";
     validate();
   });
   file.addEventListener("change", async () => {
@@ -256,6 +258,7 @@ loadWorld().then(world => {
       description.value = data.description ?? "";
       extras = Object.hasOwn(data, "requires") ? { requires: data.requires } : {};
       applyValues(data[world.game]);
+      preset.value = "";
       validate(true);
       importStatus.textContent = `Imported ${selected.name}.`;
     } catch (error) {
