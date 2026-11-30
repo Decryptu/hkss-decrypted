@@ -102,6 +102,8 @@ def option_schema(option, ap):
     }
     if issubclass(option, ap.Toggle):
         result.update(kind="toggle", default=bool(default))
+        if issubclass(option, ap.Choice):
+            result["aliases"] = {name: bool(value) for name, value in option.options.items()}
     elif issubclass(option, ap.Choice):
         result.update(
             kind="textChoice" if issubclass(option, ap.TextChoice) else "choice",

@@ -14,6 +14,16 @@ const isMapping = value => value !== null && typeof value === "object" && !Array
 const integer = /^-?\d+$/;
 const randomRange = /^random-range-(-?\d+)-(-?\d+)$/;
 
+function toggleValue(value, option) {
+  const key = String(value).toLowerCase();
+  if (value === true || value === 1) return true;
+  if (value === false || value === 0) return false;
+  if (option.aliases) return Object.hasOwn(option.aliases, key) ? option.aliases[key] : undefined;
+  if (["on", "1", "true", "yes", "enabled"].includes(key)) return true;
+  if (typeof value === "string" && ["off", "0", "false", "none", "null", "no", "disabled"].includes(key)) return false;
+  return undefined;
+}
+
 function display(value) {
   return typeof value === "string" ? value : JSON.stringify(value);
 }
@@ -33,7 +43,7 @@ function validateScalar(value, option) {
   if (option.kind === "text" || option.kind === "textChoice") return typeof value === "string";
   const keyword = typeof value === "string" ? value.toLowerCase() : value;
   if (keyword === "random") return true;
-  if (option.kind === "toggle") return [true, false, 0, 1, "on", "off", "yes", "no", "true", "false"].includes(keyword);
+  if (option.kind === "toggle") return toggleValue(value, option) !== undefined;
   if (option.kind === "choice") {
     return [...option.choices, ...option.aliases, ...option.numbers].includes(keyword);
   }
@@ -63,11 +73,15 @@ function validOption(value, option, allowed) {
 }
 
 function exportOption(value, option) {
-  if (option.kind !== "choice" || !isMapping(value)) return value;
+  if (!["choice", "toggle"].includes(option.kind) || !isMapping(value)) return value;
   const weights = new Map();
   for (const [key, weight] of Object.entries(value)) {
     // Object keys are strings. Export the choice name so Archipelago does not receive a quoted numeric ID.
-    const name = integer.test(key) ? option.choices[option.numbers.indexOf(Number(key))] : key;
+    const numeric = integer.test(key);
+    const toggle = option.kind === "toggle" ? toggleValue(numeric ? Number(key) : key, option) : undefined;
+    let name = key;
+    if (toggle !== undefined) name = String(toggle);
+    else if (numeric && option.kind === "choice") name = option.choices[option.numbers.indexOf(Number(key))];
     weights.set(name, (weights.get(name) ?? 0) + weight);
   }
   return Object.fromEntries(weights);
@@ -139,8 +153,8 @@ function optionEditor(key, option) {
     write(value) {
       let selection = String(value);
       if (option.kind === "toggle") {
-        if ([true, 1, "on", "yes", "true"].includes(value)) selection = "true";
-        if ([false, 0, "off", "no", "false"].includes(value)) selection = "false";
+        const toggle = toggleValue(value, option);
+        if (toggle !== undefined) selection = String(toggle);
       }
       if (range && Number.isInteger(value)) {
         selection = Object.keys(option.names).find(name => option.names[name] === value) ?? "number";
