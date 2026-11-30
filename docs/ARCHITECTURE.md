@@ -116,6 +116,8 @@ A combo run needs two modded games that start in the right save and hand over to
 
 A mirror contains junctions into the Steam library. Remove one link by link, never with a recursive delete that follows junctions.
 
+Close the current game before installing an update. Starting a run is blocked while the launcher downloads and starts the installer.
+
 ### 7. Travelling between games
 
 **For the player.** A run starts in Hallownest. Dirtmouth has a gate to Pharloom. The first trip starts Silksong from its beginning, or from the chosen starting location; on reaching Bone Bottom its gate opens, and from then on travel is town to town. A warp back to the current game's town covers getting stuck; changing games always uses the gate.

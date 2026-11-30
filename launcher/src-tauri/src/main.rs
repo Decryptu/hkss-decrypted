@@ -18,13 +18,44 @@ use serde::Serialize;
 use std::{
     env,
     path::PathBuf,
-    sync::atomic::{AtomicBool, Ordering},
+    sync::atomic::{AtomicU8, Ordering},
     thread,
 };
 use tauri::{AppHandle, Emitter, Manager, WebviewWindow};
 
-static PLAYING: AtomicBool = AtomicBool::new(false);
-static UPDATING: AtomicBool = AtomicBool::new(false);
+const IDLE: u8 = 0;
+const PLAYING: u8 = 1;
+const UPDATING: u8 = 2;
+static OPERATION: AtomicU8 = AtomicU8::new(IDLE);
+
+struct OperationGuard;
+
+impl OperationGuard {
+    fn start(operation: u8) -> Result<Self, u8> {
+        OPERATION.compare_exchange(IDLE, operation, Ordering::SeqCst, Ordering::SeqCst)?;
+        Ok(Self)
+    }
+}
+
+impl Drop for OperationGuard {
+    fn drop(&mut self) {
+        OPERATION.store(IDLE, Ordering::SeqCst);
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn play_and_update_exclude_each_other() {
+    let playing = OperationGuard::start(PLAYING).unwrap();
+    assert_eq!(OperationGuard::start(UPDATING).err(), Some(PLAYING));
+    drop(playing);
+
+    let updating = OperationGuard::start(UPDATING).unwrap();
+    assert_eq!(OperationGuard::start(PLAYING).err(), Some(UPDATING));
+    drop(updating);
+
+    assert!(OperationGuard::start(PLAYING).is_ok());
+}
 
 #[derive(Serialize)]
 struct GameStatus {
@@ -67,7 +98,7 @@ struct Status {
 
 #[tauri::command]
 fn status() -> Result<Status, String> {
-    let playing = PLAYING.load(Ordering::SeqCst);
+    let playing = OPERATION.load(Ordering::SeqCst) == PLAYING;
     let games = Game::ALL.map(|game| match steam::find(game) {
         Some(install) => {
             let tested = install.build == game.tested_build();
@@ -164,15 +195,12 @@ fn status() -> Result<Status, String> {
 
 #[tauri::command]
 fn play(app: AppHandle, slot: u8) -> Result<(), String> {
-    if UPDATING.load(Ordering::SeqCst) {
-        return Err("An update is currently being installed.".into());
-    }
     if !steam::is_running() {
         return Err("Start Steam first.".into());
     }
-    if PLAYING.swap(true, Ordering::SeqCst) {
-        return Err("A run is already open.".into());
-    }
+    let guard = OperationGuard::start(PLAYING).map_err(|active| {
+        if active == UPDATING { "An update is currently being installed." } else { "A run is already open." }
+    })?;
     thread::spawn(move || {
         let main = app.get_webview_window("main");
         let result = payload(&app).and_then(|payload| {
@@ -182,7 +210,7 @@ fn play(app: AppHandle, slot: u8) -> Result<(), String> {
             }
             session::play(slot, &payload, &screen)
         });
-        PLAYING.store(false, Ordering::SeqCst);
+        drop(guard);
         if let Err(e) = &result {
             eprintln!("{e}");
         }
@@ -200,13 +228,11 @@ fn play(app: AppHandle, slot: u8) -> Result<(), String> {
 
 /// Changes to a run's files wait until no game is open and no update is running.
 fn idle() -> Result<(), String> {
-    if PLAYING.load(Ordering::SeqCst) {
-        return Err("Close the game first.".into());
+    match OPERATION.load(Ordering::SeqCst) {
+        PLAYING => Err("Close the game first.".into()),
+        UPDATING => Err("Wait for the update to finish first.".into()),
+        _ => Ok(()),
     }
-    if UPDATING.load(Ordering::SeqCst) {
-        return Err("Wait for the update to finish first.".into());
-    }
-    Ok(())
 }
 
 #[tauri::command]
@@ -293,23 +319,11 @@ async fn check_update() -> Result<Option<updater::UpdateInfo>, String> {
     updater::check_latest(env!("CARGO_PKG_VERSION")).await
 }
 
-struct UpdatingGuard;
-
-impl Drop for UpdatingGuard {
-    fn drop(&mut self) {
-        UPDATING.store(false, Ordering::SeqCst);
-    }
-}
-
 #[tauri::command]
 async fn install_update(app: AppHandle, info: updater::UpdateInfo) -> Result<(), String> {
-    if PLAYING.load(Ordering::SeqCst) {
-        return Err("Close the game before installing an update.".into());
-    }
-    if UPDATING.swap(true, Ordering::SeqCst) {
-        return Err("An update is already in progress.".into());
-    }
-    let _guard = UpdatingGuard;
+    let _guard = OperationGuard::start(UPDATING).map_err(|active| {
+        if active == PLAYING { "Close the game before installing an update." } else { "An update is already in progress." }
+    })?;
 
     let app_for_progress = app.clone();
     let installer_path = updater::download_and_verify(&runs::home(), &info, move |progress| {
@@ -387,7 +401,7 @@ fn main() {
         .on_window_event(|window, event| {
             // The hidden cover must not keep the launcher alive, and closing it must not orphan a game.
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
-                if window.label() == "cover" || PLAYING.load(Ordering::SeqCst) {
+                if window.label() == "cover" || OPERATION.load(Ordering::SeqCst) == PLAYING {
                     api.prevent_close();
                 } else {
                     window.app_handle().exit(0);
