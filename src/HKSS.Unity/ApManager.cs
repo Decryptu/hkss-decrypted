@@ -39,6 +39,7 @@ internal sealed class ApManager : MonoBehaviour
     public const float ToastDurationSeconds = 6.5f;
     private const int MaxToasts = 6;
     private const int MaxLogLines = 12;
+    private const int AutoConnectRetries = 2;
 
     internal static ApManager? Instance { get; private set; }
     internal static bool DeferAutoConnect { get; set; }
@@ -57,6 +58,7 @@ internal sealed class ApManager : MonoBehaviour
     internal IReadOnlyList<string> RecentLogs => _recentLogs;
     internal bool IsAutoConnectPending =>
         Settings != null
+        && !_manualDisconnect
         && Settings.AutoConnect
         && Settings.IsConfigured
         && (_autoConnectRetriesRemaining > 0 || !_autoConnectAttempted || Client.State == ApConnectionState.Connecting);
@@ -64,9 +66,8 @@ internal sealed class ApManager : MonoBehaviour
     private readonly Queue<ApEvent> _pendingItems = new();
     private readonly List<ToastEntry> _toasts = new();
     private readonly List<string> _recentLogs = new();
-    private readonly HashSet<string> _pendingNamedChecks = new(StringComparer.Ordinal);
     private bool _autoConnectAttempted;
-    private int _autoConnectRetriesRemaining = 2;
+    private int _autoConnectRetriesRemaining = AutoConnectRetries;
     private float _nextAutoConnectTime;
     private bool _manualDisconnect;
     private float _reconnectBackoffSeconds = 3f;
@@ -102,9 +103,10 @@ internal sealed class ApManager : MonoBehaviour
         Settings = updated.Clone();
         SettingsStore.Save(Settings);
         _pendingItems.Clear();
-        _inMemoryProcessed = -1;
         _nextGrantRetryTime = 0f;
         _manualDisconnect = false;
+        _autoConnectAttempted = true;
+        _autoConnectRetriesRemaining = AutoConnectRetries;
         _reconnectBackoffSeconds = 3f;
         OnDisconnected?.Invoke();
         ConnectToRoom();
@@ -120,7 +122,6 @@ internal sealed class ApManager : MonoBehaviour
         if (Client.State != ApConnectionState.Connected && Client.State != ApConnectionState.Connecting
             && !Settings.AutoConnect) return;
         _pendingItems.Clear();
-        _inMemoryProcessed = -1;
         _nextGrantRetryTime = 0f;
         _reconnectBackoffSeconds = 3f;
         _autoConnectAttempted = true;
@@ -135,13 +136,7 @@ internal sealed class ApManager : MonoBehaviour
         Client.Disconnect();
     }
 
-    internal void FlushProcessedItemsToDisk()
-    {
-        if (_inMemoryProcessed >= 0)
-        {
-            HkssPlugin.State.SetProcessedItems(HkssPlugin.ThisGame, _inMemoryProcessed);
-        }
-    }
+    internal int ProcessedItems => _inMemoryProcessed;
 
     /// <summary>
     /// Reports a real check by its location name (with or without the <c>HK </c>/<c>SS </c> prefix).
@@ -158,7 +153,7 @@ internal sealed class ApManager : MonoBehaviour
             return;
         }
 
-        if (_pendingNamedChecks.Add(locationName))
+        if (HkssPlugin.State.QueueCheckName(HkssPlugin.ThisGame, locationName))
         {
             HkssPlugin.Log.LogInfo($"Queued check '{locationName}' until Archipelago connects.");
             PushToast($"Queued check: {IdSpace.StripPrefix(locationName)}", ToastKind.CheckSent);
@@ -228,7 +223,7 @@ internal sealed class ApManager : MonoBehaviour
 
     private void TryAutoConnect()
     {
-        if (DeferAutoConnect) return;
+        if (DeferAutoConnect || _manualDisconnect) return;
         if (_autoConnectAttempted || !Settings.AutoConnect || !Settings.IsConfigured) return;
         if (GetGameManagerQuietly() == null) return;
         if (Time.unscaledTime < _nextAutoConnectTime) return;
@@ -272,6 +267,7 @@ internal sealed class ApManager : MonoBehaviour
                     break;
                 }
                 _manualDisconnect = false;
+                _autoConnectRetriesRemaining = AutoConnectRetries;
                 _reconnectBackoffSeconds = 3f;
                 HkssPlugin.Log.LogInfo(evt.Message);
                 PushToast($"Connected as {Client.ConnectedSlot}", ToastKind.Info);
@@ -299,7 +295,7 @@ internal sealed class ApManager : MonoBehaviour
             case ApEventKind.ConnectionFailed:
                 HkssPlugin.Log.LogWarning(evt.Message);
                 PushToast(evt.Message, ToastKind.Error);
-                if (Settings.AutoConnect && _autoConnectRetriesRemaining > 0)
+                if (!_manualDisconnect && Settings.AutoConnect && _autoConnectRetriesRemaining > 0)
                 {
                     _autoConnectRetriesRemaining--;
                     _autoConnectAttempted = false;
@@ -364,26 +360,7 @@ internal sealed class ApManager : MonoBehaviour
     {
         if (!Client.IsConnected) return;
 
-        if (_pendingNamedChecks.Count > 0)
-        {
-            var resolved = new List<string>();
-            foreach (string name in _pendingNamedChecks)
-            {
-                long? id = Client.ResolveLocationId(name);
-                if (id.HasValue)
-                {
-                    HkssPlugin.State.RecordCheckedLocation(HkssPlugin.ThisGame, id.Value);
-                    resolved.Add(name);
-                }
-                else
-                {
-                    HkssPlugin.Log.LogWarning($"Could not resolve AP location name '{name}' for {HkssPlugin.ThisGame}.");
-                }
-            }
-            foreach (string name in resolved) _pendingNamedChecks.Remove(name);
-        }
-
-        IReadOnlyList<long> saved = HkssPlugin.State.GetCheckedLocations(HkssPlugin.ThisGame);
+        IReadOnlyList<long> saved = HkssPlugin.State.ResolveCheckedLocations(HkssPlugin.ThisGame, Client.ResolveLocationId);
         if (saved.Count > 0)
             Client.SyncCheckedLocations(saved);
     }
@@ -490,6 +467,7 @@ internal sealed class ApManager : MonoBehaviour
 
     private static bool IsSafeToGrantItem()
     {
+        if (Travel.Instance?.IsTravelling == true) return false;
         GameManager? gm = GetGameManagerQuietly();
         if (gm == null || gm.IsInSceneTransition) return false;
 #if HOLLOW_KNIGHT

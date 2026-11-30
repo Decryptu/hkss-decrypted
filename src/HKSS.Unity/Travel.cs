@@ -1,4 +1,6 @@
+using System;
 using System.Collections;
+using System.IO;
 using GlobalEnums;
 using HKSS.Core;
 using UnityEngine;
@@ -80,10 +82,31 @@ internal sealed class Travel : MonoBehaviour
 
         RunStatsTracker.Flush();
         bool? saved = null;
-        gm.SaveGame(ok => saved = ok);
+        try
+        {
+            gm.SaveGame(ok => saved = ok);
+        }
+        catch (Exception e)
+        {
+            HkssPlugin.Log.LogError($"Could not start the travel save: {e}");
+            saved = false;
+        }
         while (saved == null) yield return null;
 
-        if (saved != true)
+        string? failure = saved == true ? null : "Saving failed, so travel was cancelled.";
+        if (failure == null)
+        {
+            try
+            {
+                HkssPlugin.Signals.Send(Signal.Travel, HkssPlugin.ThisGame.Other());
+            }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+            {
+                HkssPlugin.Log.LogError($"Could not notify the launcher of travel: {e}");
+                failure = "Could not reach the launcher, so travel was cancelled.";
+            }
+        }
+        if (failure != null)
         {
             if (fromGate && pd != null)
             {
@@ -99,7 +122,8 @@ internal sealed class Travel : MonoBehaviour
 #endif
             }
             // Never leave with unsaved progress: give the player the game back.
-            HkssPlugin.Log.LogError("Saving failed, so travel was cancelled.");
+            HkssPlugin.Log.LogError(failure);
+            ApManager.Instance?.PushToast(failure, ToastKind.Error);
             AudioListener.volume = 1f;
             gm.cameraCtrl.FadeSceneIn();
             hero.RegainControl();
@@ -108,7 +132,6 @@ internal sealed class Travel : MonoBehaviour
         }
 
         RunStatsTracker.RecordTravel();
-        HkssPlugin.Signals.Send(Signal.Travel, HkssPlugin.ThisGame.Other());
         Signal? cover = null;
         for (float t = 0f; t < CoverTimeout; t += Time.unscaledDeltaTime)
         {

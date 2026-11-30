@@ -119,6 +119,7 @@ A mirror contains junctions into the Steam library. Remove one link by link, nev
 Close the current game before installing an update or modifying a run from the launcher. Each launcher data folder can be opened by one launcher at a time.
 
 A run keeps its first Archipelago seed and slot. Use a fresh run or reset an existing run to play a different seed or slot.
+Checks found offline are kept with the run and sent when the room reconnects. Hollow Knight records its received item position once the game confirms the corresponding save.
 
 ### 7. Travelling between games
 

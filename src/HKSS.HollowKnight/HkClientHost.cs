@@ -90,6 +90,9 @@ internal sealed class HkClientHost : MonoBehaviour
         }
         Mod.Logger = log;
         ModHooks.Install(harmony, log);
+        harmony.Patch(
+            AccessTools.Method(typeof(GameManager), nameof(GameManager.SaveGame), new[] { typeof(int), typeof(Action<bool>) }),
+            prefix: new HarmonyMethod(typeof(HkClientHost), nameof(CommitItemsAfterSave)));
         HkQolPatches.Install(harmony, log);
         HkExtraChecks.Install(harmony, log);
         _icMod = new ItemChangerMod();
@@ -515,11 +518,34 @@ internal sealed class HkClientHost : MonoBehaviour
 
     private void OnSaveGame(int saveSlot)
     {
-        ApManager.Instance?.FlushProcessedItemsToDisk();
         if (_icActive)
         {
             SaveItemChangerProfile();
         }
+    }
+
+    private static void CommitItemsAfterSave(ref Action<bool>? callback)
+    {
+        int processed = ApManager.Instance?.ProcessedItems ?? -1;
+        if (processed < 0) return;
+
+        Action<bool>? original = callback;
+        callback = saved =>
+        {
+            if (saved)
+            {
+                try
+                {
+                    HkssPlugin.State.SetProcessedItems(GameId.HollowKnight, processed);
+                }
+                catch (Exception e)
+                {
+                    HkssPlugin.Log.LogError($"Could not record saved Archipelago items: {e}");
+                    saved = false;
+                }
+            }
+            original?.Invoke(saved);
+        };
     }
 
     private void SaveItemChangerProfile()

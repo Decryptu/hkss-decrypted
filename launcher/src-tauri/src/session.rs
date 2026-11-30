@@ -169,7 +169,7 @@ fn play_game(
                     log.memory(game, child.id(), "travel");
                     *place = process::position(child.id());
                     let park = travel.instant && (travel.other_paused || memory_allows_parking(log));
-                    return leave(child, game, to, &session, &signals, screen, log, park);
+                    return leave(child, game, to, &session, &signals, screen, log, park.then(|| parked_record(game)));
                 }
                 "ready" | "error" if !visible => {
                     visible = true;
@@ -289,13 +289,12 @@ fn start(
 /// closed, and the caller starts it again from the save it wrote before it was paused.
 fn resume(mut parked: Parked, signals: &Path, signal_file: &Path, log: &mut Log) -> Option<(Child, String, Instant)> {
     let game = parked.game;
-    let mut child = parked.child.take()?;
     let session = parked.session.clone();
     let window = parked.window;
-    drop(parked);
+    let child = parked.child.as_mut()?;
     let started = Instant::now();
     let asked = format!(r#"{{"session":"{session}","state":"resume"}}"#);
-    if write_cover_with_retry(&signals.join("cover.json"), asked.as_bytes()).is_ok() && process::resume(&child) {
+    if write_cover_with_retry(&signals.join("cover.json"), asked.as_bytes()).is_ok() && process::resume(child) {
         if let Some(window) = window {
             process::show_window(window);
         }
@@ -305,14 +304,12 @@ fn resume(mut parked: Parked, signals: &Path, signal_file: &Path, log: &mut Log)
             }
             if read_signal(signal_file, &session).is_some_and(|s| s.state == "ready") {
                 log.write(format_args!("{} resumed in {:.2} s", game.key(), started.elapsed().as_secs_f32()));
-                return Some((child, session, started));
+                return Some((parked.child.take()?, session, started));
             }
             sleep(POLL);
         }
     }
     log.write(format_args!("{} did not resume, starting it again", game.key()));
-    let _ = child.kill();
-    let _ = child.wait();
     None
 }
 
@@ -336,26 +333,27 @@ fn leave(
     signals: &Path,
     screen: &dyn Screen,
     log: &mut Log,
-    park: bool,
+    record: Option<PathBuf>,
 ) -> io::Result<Outcome> {
     let asked = Instant::now();
     screen.raise_cover(to);
     sleep(Duration::from_millis(60));
-    let cover_payload = if park {
+    let cover_payload = if record.is_some() {
         format!(r#"{{"session":"{session}","state":"cover","park":true}}"#)
     } else {
         format!(r#"{{"session":"{session}","state":"cover"}}"#)
     };
     let signal_file = signals.join(format!("{}.json", game.key()));
     if let Err(err) = write_cover_with_retry(&signals.join("cover.json"), cover_payload.as_bytes()) {
+        log.write(format_args!("{} travel cover could not be acknowledged: {err}", game.key()));
         let _ = child.kill();
         let _ = child.wait();
-        return Err(err);
+        return Ok(Outcome::Travel(to, None));
     }
     while child.try_wait()?.is_none() {
         // A plugin without instant travel just closes, which is handled like any other close.
-        if park && read_signal(&signal_file, session).is_some_and(|s| s.state == "parked") {
-            match park_game(child, game, session) {
+        if let Some(record) = record.as_ref().filter(|_| read_signal(&signal_file, session).is_some_and(|s| s.state == "parked")) {
+            match park_game(child, game, session, record) {
                 Ok(parked) => {
                     log.write(format_args!("{} paused for {} in {:.2} s", game.key(), to.key(), asked.elapsed().as_secs_f32()));
                     return Ok(Outcome::Travel(to, Some(parked)));
@@ -383,20 +381,24 @@ fn leave(
 
 /// Hides a game that saved and is waiting, then stops its threads. Gives the child back if it
 /// could not be paused.
-fn park_game(child: Child, game: Game, session: &str) -> Result<Parked, Child> {
+fn park_game(child: Child, game: Game, session: &str, record: &Path) -> Result<Parked, Child> {
+    // Keep recovery information on disk before the game can become an invisible suspended process.
+    let data = serde_json::to_vec(&ParkedRecord { pid: child.id() }).expect("a process ID is serializable");
+    if write_cover_with_retry(record, &data).is_err() {
+        return Err(child);
+    }
     let window = process::window_id(child.id());
     if let Some(window) = window {
         process::hide_window(window);
     }
     if !process::suspend(&child) {
+        let _ = fs::remove_file(record);
         if let Some(window) = window {
             process::show_window(window);
         }
         return Err(child);
     }
-    let record = parked_record(game);
-    let _ = fs::write(&record, serde_json::to_vec(&ParkedRecord { pid: child.id() }).unwrap_or_default());
-    Ok(Parked { game, child: Some(child), session: session.to_owned(), window, record })
+    Ok(Parked { game, child: Some(child), session: session.to_owned(), window, record: record.to_owned() })
 }
 
 fn write_cover_with_retry(target: &Path, bytes: &[u8]) -> io::Result<()> {
@@ -527,7 +529,7 @@ mod tests {
 
         // Simulate an outgoing game that exits with a non-zero crash code right after sending travel.
         let child = Command::new("cmd").args(["/C", "exit", "1"]).spawn().unwrap();
-        let outcome = leave(child, Game::HollowKnight, Game::Silksong, "s-crash", &signals, &screen, &mut log, true).unwrap();
+        let outcome = leave(child, Game::HollowKnight, Game::Silksong, "s-crash", &signals, &screen, &mut log, Some(temp.path().join("parked.json"))).unwrap();
 
         assert!(matches!(outcome, Outcome::Travel(Game::Silksong, None)));
         assert_eq!(*screen.raised.lock().unwrap(), vec![Game::Silksong]);
@@ -536,9 +538,21 @@ mod tests {
     }
 
     #[test]
+    fn a_failed_cover_write_still_completes_travel_after_the_save() {
+        let temp = tempfile::tempdir().unwrap();
+        let signals = temp.path().join("signals");
+        fs::create_dir_all(signals.join("cover.json.new")).unwrap();
+        let mut log = Log::open(temp.path()).unwrap();
+        let screen = RecordingScreen { raised: std::sync::Mutex::new(Vec::new()) };
+        let child = Command::new("cmd").args(["/C", "exit", "0"]).spawn().unwrap();
+        let result = leave(child, Game::HollowKnight, Game::Silksong, "s-cover", &signals, &screen, &mut log, None).unwrap();
+        assert!(matches!(result, Outcome::Travel(Game::Silksong, None)));
+    }
+
+    #[test]
     fn a_parked_game_is_paused_then_woken_where_it_was() {
         let temp = tempfile::tempdir().unwrap();
-        std::env::set_var("HKSS_HOME", temp.path());
+        let record = temp.path().join("parked.json");
         let signals = temp.path().join("signals");
         fs::create_dir_all(&signals).unwrap();
         let mut log = Log::open(temp.path()).unwrap();
@@ -548,10 +562,10 @@ mod tests {
         // The plugin answers a cover that asks to park by saying it is parked.
         fs::write(&game_file, r#"{"session":"s-park","state":"parked"}"#).unwrap();
         let child = Command::new("ping").args(["-n", "60", "127.0.0.1"]).stdout(std::process::Stdio::null()).spawn().unwrap();
-        let outcome = leave(child, Game::HollowKnight, Game::Silksong, "s-park", &signals, &screen, &mut log, true).unwrap();
+        let outcome = leave(child, Game::HollowKnight, Game::Silksong, "s-park", &signals, &screen, &mut log, Some(record.clone())).unwrap();
         let Outcome::Travel(Game::Silksong, Some(parked)) = outcome else { panic!("the game was not parked") };
         assert!(fs::read_to_string(signals.join("cover.json")).unwrap().contains(r#""park":true"#));
-        assert!(parked_record(Game::HollowKnight).is_file());
+        assert!(record.is_file());
 
         // Waking it asks the plugin to resume; it answers ready and keeps its session.
         fs::write(&game_file, r#"{"session":"s-park","state":"ready"}"#).unwrap();
@@ -559,7 +573,7 @@ mod tests {
         assert_eq!(session, "s-park");
         assert!(child.try_wait().unwrap().is_none());
         assert!(fs::read_to_string(signals.join("cover.json")).unwrap().contains(r#""state":"resume""#));
-        assert!(!parked_record(Game::HollowKnight).exists());
+        assert!(!record.exists());
         child.kill().unwrap();
         child.wait().unwrap();
     }

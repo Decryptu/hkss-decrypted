@@ -196,6 +196,8 @@ public sealed class ApClient : IDisposable
                     SafeClose(session);
                     return;
                 }
+                if (!session.Socket.Connected)
+                    throw new InvalidOperationException("The room closed the connection during login.");
 
                 _session = session;
                 Team = ok.Team;
@@ -302,21 +304,17 @@ public sealed class ApClient : IDisposable
 
     private void OnSocketClosed(int gen, string reason)
     {
-        bool notify = false;
         lock (_gate)
         {
-            if (gen != _generation) return;
-            if (State == ApConnectionState.Connected || State == ApConnectionState.Connecting)
-            {
-                State = ApConnectionState.Disconnected;
-                StatusDetail = string.IsNullOrWhiteSpace(reason) ? "Disconnected" : $"Disconnected: {reason}";
-                _session = null;
-                _roomHints = null;
-                notify = true;
-            }
-        }
-        if (notify)
+            // The login worker reports connection failures itself. A socket closing during login
+            // must not also schedule a reconnect or overwrite the refusal.
+            if (gen != _generation || State != ApConnectionState.Connected) return;
+            State = ApConnectionState.Disconnected;
+            StatusDetail = string.IsNullOrWhiteSpace(reason) ? "Disconnected" : $"Disconnected: {reason}";
+            _session = null;
+            _roomHints = null;
             _events.Enqueue(new ApEvent(ApEventKind.Disconnected, StatusDetail));
+        }
     }
 
     public long[] GetOwnLocationIds()

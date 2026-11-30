@@ -13,8 +13,7 @@ namespace HKSS.Core;
 public sealed class RunState
 {
     /// <summary>
-    /// Archipelago room seed + slot binding (<c>seed|slot</c>) so reusing a run slot for a new room
-    /// resets processed item indices and offline checks cleanly.
+    /// Archipelago room seed and slot binding (<c>seed|slot</c>).
     /// </summary>
     [JsonProperty("seed_key")]
     public string SeedKey { get; set; } = string.Empty;
@@ -56,6 +55,16 @@ public sealed class RunState
     /// <summary>Combined location IDs checked in Silksong (flushed to AP on connect).</summary>
     [JsonProperty("ss_checked_locations")]
     public List<long> SsCheckedLocations { get; set; } = new();
+
+    [JsonProperty("hk_pending_check_names", DefaultValueHandling = DefaultValueHandling.Ignore)]
+    public List<string>? HkPendingCheckNames { get; set; }
+
+    [JsonProperty("ss_pending_check_names", DefaultValueHandling = DefaultValueHandling.Ignore)]
+    public List<string>? SsPendingCheckNames { get; set; }
+
+    internal List<string> PendingCheckNames(GameId game) => game == GameId.HollowKnight
+        ? HkPendingCheckNames ??= new List<string>()
+        : SsPendingCheckNames ??= new List<string>();
 
     /// <summary>
     /// Combined item IDs of cross-game seal keys already received, so sealed areas stay open
@@ -256,7 +265,7 @@ public sealed class RunStateStore
     public void SetProcessedItems(GameId game, int count)
     {
         RunState state = Load();
-        if (state.GetProcessedItems(game) == count) return;
+        if (state.GetProcessedItems(game) >= count) return;
         state.SetProcessedItems(game, count);
         Save(state);
     }
@@ -276,6 +285,32 @@ public sealed class RunStateStore
     }
 
     public IReadOnlyList<long> GetCheckedLocations(GameId game) => Load().GetCheckedLocations(game);
+
+    public bool QueueCheckName(GameId game, string name)
+    {
+        RunState state = Load();
+        List<string> pending = state.PendingCheckNames(game);
+        if (pending.Contains(name)) return false;
+        pending.Add(name);
+        Save(state);
+        return true;
+    }
+
+    public IReadOnlyList<long> ResolveCheckedLocations(GameId game, Func<string, long?> resolve)
+    {
+        RunState state = Load();
+        List<string> pending = state.PendingCheckNames(game);
+        List<long> checks = state.GetCheckedLocations(game);
+        int resolved = pending.RemoveAll(name =>
+        {
+            long? id = resolve(name);
+            if (!id.HasValue || IdSpace.GameForId(id.Value) != game) return false;
+            if (!checks.Contains(id.Value)) checks.Add(id.Value);
+            return true;
+        });
+        if (resolved > 0) Save(state);
+        return checks;
+    }
 
     /// <summary>
     /// Binds a run to its first Archipelago seed and slot. The same binding can be reused.

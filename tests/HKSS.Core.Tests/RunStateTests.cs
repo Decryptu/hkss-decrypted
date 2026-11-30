@@ -71,6 +71,7 @@ public sealed class RunStateTests : IDisposable
         Assert.Equal(0, store.GetProcessedItems(GameId.Silksong));
 
         store.SetProcessedItems(GameId.Silksong, 3);
+        store.SetProcessedItems(GameId.HollowKnight, 4);
         Assert.Equal(5, store.GetProcessedItems(GameId.HollowKnight));
         Assert.Equal(3, store.GetProcessedItems(GameId.Silksong));
     }
@@ -88,6 +89,22 @@ public sealed class RunStateTests : IDisposable
 
         Assert.Throws<ArgumentOutOfRangeException>(() =>
             store.RecordCheckedLocation(GameId.HollowKnight, ssLoc));
+    }
+
+    [Fact]
+    public void OfflineCheckNamesSurviveRestartAndResolveIndependently()
+    {
+        var hk = new RunStateStore(MakeContext(GameId.HollowKnight));
+        Assert.True(hk.QueueCheckName(GameId.HollowKnight, "HK A"));
+        Assert.False(hk.QueueCheckName(GameId.HollowKnight, "HK A"));
+        Assert.True(hk.QueueCheckName(GameId.Silksong, "SS B"));
+        long hkId = IdSpace.HollowKnightBlockStart + 1;
+        long ssId = IdSpace.SilksongBlockStart + 1;
+        var reopened = new RunStateStore(MakeContext(GameId.Silksong));
+        Assert.Empty(reopened.ResolveCheckedLocations(GameId.Silksong, _ => hkId));
+        Assert.Equal(new[] { ssId }, reopened.ResolveCheckedLocations(GameId.Silksong, name => name == "SS B" ? ssId : null));
+        Assert.Equal(new[] { hkId }, reopened.ResolveCheckedLocations(GameId.HollowKnight, name => name == "HK A" ? hkId : null));
+        Assert.Equal(new[] { hkId }, reopened.ResolveCheckedLocations(GameId.HollowKnight, _ => null));
     }
 
     [Fact]
