@@ -256,6 +256,12 @@ fn start(
     let exe = mirror::prepare(game, &install.dir, mirror_dir, payload)?;
     clear_preloader_logs(mirror_dir);
 
+    // The plugin requires run.json during startup. Persist it before the child can read it.
+    if *needs_initial_save {
+        runs::save(dir, run)?;
+        *needs_initial_save = false;
+    }
+
     let session = new_session();
     let started = Instant::now();
     let child = Command::new(&exe)
@@ -269,10 +275,6 @@ fn start(
         .arg("-logFile")
         .arg(dir.join("logs").join(format!("{}-player.log", game.key())))
         .spawn()?;
-    if *needs_initial_save {
-        runs::save(dir, run)?;
-        *needs_initial_save = false;
-    }
     log.write(format_args!(
         "{} start (build {}, unity {})",
         game.key(),

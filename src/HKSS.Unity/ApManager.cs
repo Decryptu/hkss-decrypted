@@ -107,7 +107,7 @@ internal sealed class ApManager : MonoBehaviour
         _manualDisconnect = false;
         _reconnectBackoffSeconds = 3f;
         OnDisconnected?.Invoke();
-        Client.Connect(Settings);
+        ConnectToRoom();
     }
 
     /// <summary>
@@ -125,7 +125,7 @@ internal sealed class ApManager : MonoBehaviour
         _reconnectBackoffSeconds = 3f;
         _autoConnectAttempted = true;
         OnDisconnected?.Invoke();
-        Client.Connect(Settings);
+        ConnectToRoom();
     }
 
     internal void Disconnect()
@@ -236,8 +236,10 @@ internal sealed class ApManager : MonoBehaviour
 
         _autoConnectAttempted = true;
         HkssPlugin.Log.LogInfo($"Auto-connecting to Archipelago at {Settings.FormatAddress()} as {Settings.Slot}");
-        Client.Connect(Settings);
+        ConnectToRoom();
     }
+
+    private void ConnectToRoom() => Client.Connect(Settings, HkssPlugin.State.Load().SeedKey);
 
 #if DEBUG
     private void TryFireDevCheck()
@@ -262,12 +264,18 @@ internal sealed class ApManager : MonoBehaviour
         switch (evt.Kind)
         {
             case ApEventKind.Connected:
+                if (!HkssPlugin.State.TryBindSeed(Client.SeedKey))
+                {
+                    _pendingItems.Clear();
+                    Disconnect();
+                    PushToast("This run belongs to a different seed or slot. Check the room settings or use a fresh run.", ToastKind.Error);
+                    break;
+                }
                 _manualDisconnect = false;
                 _reconnectBackoffSeconds = 3f;
                 HkssPlugin.Log.LogInfo(evt.Message);
                 PushToast($"Connected as {Client.ConnectedSlot}", ToastKind.Info);
                 CheckWorldVersion();
-                SyncSeedBinding();
                 DoubleSteelSoul.SyncFromSlotData(Client.DoubleSteelSoul);
                 FlushQueuedChecks();
                 Client.SyncGoalProgress(
@@ -350,20 +358,6 @@ internal sealed class ApManager : MonoBehaviour
             return;
         }
         HkssPlugin.Log.LogInfo($"Room apworld version matches mod: v{worldVersion}");
-    }
-
-    private void SyncSeedBinding()
-    {
-        string seed = Client.Session?.RoomState?.Seed ?? string.Empty;
-        if (string.IsNullOrEmpty(seed)) return;
-        string seedKey = $"{seed}|{Client.ConnectedSlot}";
-        if (HkssPlugin.State.EnsureSeedBinding(seedKey))
-        {
-            HkssPlugin.Log.LogWarning("[AP] Connected to a different Archipelago room/seed; reset run state counters and queued checks.");
-            _pendingNamedChecks.Clear();
-            _inMemoryProcessed = 0;
-            RunStatsTracker.ResetPending();
-        }
     }
 
     private void FlushQueuedChecks()

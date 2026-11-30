@@ -62,6 +62,17 @@ function validOption(value, option, allowed) {
     && validateScalar(integer.test(key) && option.kind !== "text" && option.kind !== "textChoice" ? Number(key) : key, option));
 }
 
+function exportOption(value, option) {
+  if (option.kind !== "choice" || !isMapping(value)) return value;
+  const weights = new Map();
+  for (const [key, weight] of Object.entries(value)) {
+    // Object keys are strings. Export the choice name so Archipelago does not receive a quoted numeric ID.
+    const name = integer.test(key) ? option.choices[option.numbers.indexOf(Number(key))] : key;
+    weights.set(name, (weights.get(name) ?? 0) + weight);
+  }
+  return Object.fromEntries(weights);
+}
+
 function choiceLabel(key) {
   return key.replace(/[_-]/g, " ").replace(/^./, first => first.toUpperCase());
 }
@@ -233,7 +244,7 @@ loadWorld().then(world => {
         valid = validOption(value, schema, allowed);
         const comparable = schema.kind === "range" && Object.hasOwn(schema.names, value) ? schema.names[value] : value;
         if (valid && (alwaysExport || explicitKeys.has(key) || JSON.stringify(comparable) !== JSON.stringify(schema.default))) {
-          values[key] = value;
+          values[key] = exportOption(value, schema);
         }
       } catch { /* Malformed values are reported beside the option key below. */ }
       control.setAttribute("aria-invalid", String(!valid));

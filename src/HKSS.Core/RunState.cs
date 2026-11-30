@@ -278,38 +278,17 @@ public sealed class RunStateStore
     public IReadOnlyList<long> GetCheckedLocations(GameId game) => Load().GetCheckedLocations(game);
 
     /// <summary>
-    /// Binds <c>state.json</c> to the connected Archipelago room seed/slot. Returns <c>true</c> if
-    /// the run was previously bound to a different seed and its AP counters/checks were reset.
+    /// Binds a run to its first Archipelago seed and slot. The same binding can be reused.
     /// </summary>
-    public bool EnsureSeedBinding(string seedKey)
+    public bool TryBindSeed(string seedKey)
     {
-        if (string.IsNullOrWhiteSpace(seedKey)) return false;
+        if (string.IsNullOrWhiteSpace(seedKey)) return true;
 
         RunState state = Load();
-        if (string.IsNullOrEmpty(state.SeedKey))
-        {
-            state.SeedKey = seedKey;
-            Save(state);
-            return false;
-        }
-        if (string.Equals(state.SeedKey, seedKey, StringComparison.Ordinal))
-            return false;
+        if (!string.IsNullOrEmpty(state.SeedKey))
+            return string.Equals(state.SeedKey, seedKey, StringComparison.Ordinal);
 
         state.SeedKey = seedKey;
-        state.HkProcessedItems = 0;
-        state.SsProcessedItems = 0;
-        state.HkCheckedLocations.Clear();
-        state.SsCheckedLocations.Clear();
-        state.HkGoalCompleted = false;
-        state.SsGoalCompleted = false;
-        state.HkStats = new GameStats();
-        state.SsStats = new GameStats();
-        state.Travels = 0;
-        state.SealKeys = new List<long>();
-        state.DoubleSteelSoul = false;
-        state.SteelSoulDefeated = false;
-        state.SteelSoulDefeatedGame = string.Empty;
-        state.SteelSoulDefeatedScene = string.Empty;
         Save(state);
         return true;
     }

@@ -115,7 +115,6 @@ internal sealed class RunStatsTracker : MonoBehaviour
         _pending.Deaths.Add((gm != null ? gm.PlayTime : 0, pd != null ? pd.mapZone.ToString() : string.Empty));
     }
 
-    internal static void ResetPending() => _pending = new Pending();
 
     private static void BeforeEnemyDie(HealthManager __instance, out bool __state) => __state = __instance.GetIsDead();
 

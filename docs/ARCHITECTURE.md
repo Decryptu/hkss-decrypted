@@ -118,6 +118,8 @@ A mirror contains junctions into the Steam library. Remove one link by link, nev
 
 Close the current game before installing an update or modifying a run from the launcher. Each launcher data folder can be opened by one launcher at a time.
 
+A run keeps its first Archipelago seed and slot. Use a fresh run or reset an existing run to play a different seed or slot.
+
 ### 7. Travelling between games
 
 **For the player.** A run starts in Hallownest. Dirtmouth has a gate to Pharloom. The first trip starts Silksong from its beginning, or from the chosen starting location; on reaching Bone Bottom its gate opens, and from then on travel is town to town. A warp back to the current game's town covers getting stuck; changing games always uses the gate.

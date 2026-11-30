@@ -114,7 +114,7 @@ public sealed class ApClient : IDisposable
 
     public bool TryDequeueEvent(out ApEvent evt) => _events.TryDequeue(out evt!);
 
-    public void Connect(ApSettings settings)
+    public void Connect(ApSettings settings, string? expectedSeedKey = null)
     {
         if (settings == null) throw new ArgumentNullException(nameof(settings));
         if (!settings.IsConfigured)
@@ -130,6 +130,7 @@ public sealed class ApClient : IDisposable
         lock (_gate)
         {
             DisconnectInternal();
+            while (_events.TryDequeue(out _)) { }
             gen = ++_generation;
             State = ApConnectionState.Connecting;
             StatusDetail = $"Connecting to {copy.FormatAddress()} as {copy.Slot}...";
@@ -137,10 +138,10 @@ public sealed class ApClient : IDisposable
             _queuedItemCount = 0;
         }
 
-        _ = Task.Run(() => ConnectWorker(copy, gen));
+        _ = Task.Run(() => ConnectWorker(copy, gen, expectedSeedKey));
     }
 
-    private void ConnectWorker(ApSettings settings, int gen)
+    private void ConnectWorker(ApSettings settings, int gen, string? expectedSeedKey)
     {
         ArchipelagoSession? session = null;
         try
@@ -170,12 +171,17 @@ public sealed class ApClient : IDisposable
                     if (gen != _generation) return;
                     State = ApConnectionState.Failed;
                     StatusDetail = reason;
+                    _events.Enqueue(new ApEvent(ApEventKind.ConnectionFailed, reason));
                 }
-                _events.Enqueue(new ApEvent(ApEventKind.ConnectionFailed, reason));
                 return;
             }
 
             LoginSuccessful ok = (LoginSuccessful)result;
+            string seedKey = GetSeedKey(session.RoomState?.Seed, settings.Slot);
+            if (!string.IsNullOrEmpty(expectedSeedKey) && !string.Equals(expectedSeedKey, seedKey, StringComparison.Ordinal))
+            {
+                throw new InvalidOperationException("This run belongs to a different seed or slot. Check the room settings or use a fresh run.");
+            }
             string gamesMode = ReadString(ok.SlotData, "games", GoalTracker.GamesBoth);
             string comboGoal = ReadString(ok.SlotData, "combo_goal", GoalTracker.ComboGoalBoth);
             bool deathLink = ReadBool(ok.SlotData, "death_link", false);
@@ -195,6 +201,7 @@ public sealed class ApClient : IDisposable
                 Team = ok.Team;
                 Slot = ok.Slot;
                 ConnectedSlot = settings.Slot;
+                SeedKey = seedKey;
                 GamesMode = gamesMode;
                 ComboGoal = comboGoal;
                 DeathLinkEnabled = deathLink;
@@ -222,10 +229,15 @@ public sealed class ApClient : IDisposable
                 if (gen != _generation) return;
                 State = ApConnectionState.Failed;
                 StatusDetail = e.Message;
+                _events.Enqueue(new ApEvent(ApEventKind.ConnectionFailed, e.Message));
             }
-            _events.Enqueue(new ApEvent(ApEventKind.ConnectionFailed, e.Message));
         }
     }
+
+    public string SeedKey { get; private set; } = string.Empty;
+
+    private static string GetSeedKey(string? seed, string slot) =>
+        string.IsNullOrEmpty(seed) ? string.Empty : $"{seed}|{slot}";
 
     private void OnItemReceived(int gen, ReceivedItemsHelper helper)
     {
@@ -511,6 +523,7 @@ public sealed class ApClient : IDisposable
             HkGoalCompleted = false;
             SsGoalCompleted = false;
             DisconnectInternal();
+            while (_events.TryDequeue(out _)) { }
             State = ApConnectionState.Disconnected;
             StatusDetail = "Disconnected";
         }

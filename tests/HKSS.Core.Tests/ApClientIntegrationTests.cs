@@ -41,6 +41,31 @@ public sealed class ApClientIntegrationTests : IDisposable
         _ => null,
     });
 
+    [Theory]
+    [InlineData("other-seed|ComboPlayer")]
+    [InlineData("test-seed|OtherPlayer")]
+    public async Task RejectsADifferentSeedOrSlotBeforeQueuingItems(string expectedSeedKey)
+    {
+        using var server = new FakeArchipelagoServer(
+            IdSpace.HollowKnightBlockStart + 1, "HK Check",
+            IdSpace.SilksongBlockStart + 1, "SS Check",
+            IdSpace.HollowKnightBlockStart + 2, "HK Item",
+            IdSpace.SilksongBlockStart + 2, "SS Item");
+        server.Start();
+        using var client = new ApClient(GameId.HollowKnight);
+        client.Connect(new ApSettings
+        {
+            Host = "ws://127.0.0.1",
+            Port = server.Port,
+            Slot = "ComboPlayer",
+        }, expectedSeedKey);
+
+        ApEvent failure = await WaitForEvent(client, ApEventKind.ConnectionFailed);
+        Assert.Contains("different seed or slot", failure.Message);
+        Assert.False(client.IsConnected);
+        Assert.Null(client.Session);
+    }
+
     [Fact]
     public async Task PickupInHallownestGrantsInPharloomAndReverseInOneSlot()
     {
@@ -68,7 +93,7 @@ public sealed class ApClientIntegrationTests : IDisposable
         // 1. Hollow Knight connects, sends HK Fury_of_the_Fallen, receives SS Swift Step -> cross-game notice.
         using (var hk = new ApClient(GameId.HollowKnight))
         {
-            hk.Connect(settings);
+            hk.Connect(settings, "test-seed|ComboPlayer");
             await WaitForEvent(hk, ApEventKind.Connected);
 
             long? resolvedHkLoc = hk.ResolveLocationId("HK Fury_of_the_Fallen");
@@ -182,9 +207,9 @@ public sealed class ApClientIntegrationTests : IDisposable
             while (client.TryDequeueEvent(out ApEvent evt))
             {
                 list.Add(evt);
+                if (stopWhen(evt)) return list;
                 if (evt.Kind == ApEventKind.ConnectionFailed)
                     throw new InvalidOperationException($"Connection failed: {evt.Message}");
-                if (stopWhen(evt)) return list;
             }
             await Task.Delay(20);
         }

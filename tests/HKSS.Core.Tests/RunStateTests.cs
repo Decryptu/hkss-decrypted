@@ -91,7 +91,7 @@ public sealed class RunStateTests : IDisposable
     }
 
     [Fact]
-    public void EnsureSeedBindingPreservesInitialRunAndResetsOnSeedChange()
+    public void SeedBindingPreservesProgressAndRejectsADifferentSeed()
     {
         var store = new RunStateStore(MakeContext(GameId.HollowKnight));
         long hkLoc = IdSpace.HollowKnightBlockStart + 10;
@@ -102,7 +102,7 @@ public sealed class RunStateTests : IDisposable
         store.MarkGoalCompleted(GameId.Silksong);
 
         // First bind attaches the seed without wiping existing progress.
-        Assert.False(store.EnsureSeedBinding("seed-A|KnightHornet"));
+        Assert.True(store.TryBindSeed("seed-A|KnightHornet"));
         Assert.Equal(7, store.GetProcessedItems(GameId.HollowKnight));
         Assert.Equal(4, store.GetProcessedItems(GameId.Silksong));
         Assert.Single(store.GetCheckedLocations(GameId.HollowKnight));
@@ -110,16 +110,16 @@ public sealed class RunStateTests : IDisposable
         Assert.True(store.IsGoalCompleted(GameId.Silksong));
 
         // Same seed is a no-op.
-        Assert.False(store.EnsureSeedBinding("seed-A|KnightHornet"));
+        Assert.True(store.TryBindSeed("seed-A|KnightHornet"));
         Assert.Equal(7, store.GetProcessedItems(GameId.HollowKnight));
 
-        // Different seed resets all AP counters, queued checks, and goal state.
-        Assert.True(store.EnsureSeedBinding("seed-B|KnightHornet"));
-        Assert.Equal(0, store.GetProcessedItems(GameId.HollowKnight));
-        Assert.Equal(0, store.GetProcessedItems(GameId.Silksong));
-        Assert.Empty(store.GetCheckedLocations(GameId.HollowKnight));
-        Assert.False(store.IsGoalCompleted(GameId.HollowKnight));
-        Assert.False(store.IsGoalCompleted(GameId.Silksong));
+        Assert.False(store.TryBindSeed("seed-B|KnightHornet"));
+        Assert.Equal("seed-A|KnightHornet", store.Load().SeedKey);
+        Assert.Equal(7, store.GetProcessedItems(GameId.HollowKnight));
+        Assert.Equal(4, store.GetProcessedItems(GameId.Silksong));
+        Assert.Single(store.GetCheckedLocations(GameId.HollowKnight));
+        Assert.True(store.IsGoalCompleted(GameId.HollowKnight));
+        Assert.True(store.IsGoalCompleted(GameId.Silksong));
     }
 
     [Fact]
@@ -177,9 +177,6 @@ public sealed class RunStateTests : IDisposable
         Assert.Equal("10 / 200", RunSummary.FormatChecks(10, 200));
         Assert.Equal("3", RunSummary.FormatChecks(3, 0));
 
-        hkStore.EnsureSeedBinding("seed-A|x");
-        Assert.True(hkStore.EnsureSeedBinding("seed-B|x"));
-        Assert.False(hkStore.LoadSummary().HollowKnight.Played);
     }
 
     [Fact]
@@ -233,8 +230,6 @@ public sealed class RunStateTests : IDisposable
         Assert.Contains("\"epithet\": \"Knight and Hornet\"", json);
         Assert.Contains("\"title\": \"Twin Crowns\"", json);
 
-        Assert.True(hkStore.EnsureSeedBinding("seed-B|x") || hkStore.EnsureSeedBinding("seed-C|x"));
-        Assert.Equal(0, hkStore.LoadSummary().Travels);
     }
 
     [Fact]
@@ -248,22 +243,22 @@ public sealed class RunStateTests : IDisposable
     }
 
     [Fact]
-    public void SealKeysPersistAcrossGamesAndResetOnSeedChange()
+    public void SealKeysPersistAcrossGamesAndRejectedSeedChanges()
     {
         var hkStore = new RunStateStore(MakeContext(GameId.HollowKnight));
         var ssStore = new RunStateStore(MakeContext(GameId.Silksong));
-        hkStore.EnsureSeedBinding("seed-A|Slot");
+        hkStore.TryBindSeed("seed-A|Slot");
 
         Assert.True(hkStore.RecordSealKeys(new[] { 84200100L }));
         Assert.False(hkStore.RecordSealKeys(new[] { 84200100L }));
         Assert.Equal(new[] { 84200100L }, ssStore.GetSealKeys());
 
-        Assert.True(ssStore.EnsureSeedBinding("seed-B|Slot"));
-        Assert.Empty(hkStore.GetSealKeys());
+        Assert.False(ssStore.TryBindSeed("seed-B|Slot"));
+        Assert.Equal(new[] { 84200100L }, hkStore.GetSealKeys());
     }
 
     [Fact]
-    public void DoubleSteelSoulDefeatPersistsAcrossGamesAndResetsOnSeedChange()
+    public void DoubleSteelSoulDefeatPersistsAcrossGamesAndRejectedSeedChanges()
     {
         var hkStore = new RunStateStore(MakeContext(GameId.HollowKnight));
         var ssStore = new RunStateStore(MakeContext(GameId.Silksong));
@@ -287,13 +282,13 @@ public sealed class RunStateTests : IDisposable
         Assert.Equal("Deepnest_01", sum.SteelSoulDefeatedScene);
         Assert.Equal("Fallen, but not forgotten", sum.Epithet);
 
-        hkStore.EnsureSeedBinding("seed-A|Slot");
+        hkStore.TryBindSeed("seed-A|Slot");
         Assert.True(hkStore.IsSteelSoulDefeated());
 
-        Assert.True(ssStore.EnsureSeedBinding("seed-B|Slot"));
-        Assert.False(hkStore.IsDoubleSteelSoul());
-        Assert.False(hkStore.IsSteelSoulDefeated());
-        Assert.Equal(string.Empty, hkStore.Load().SteelSoulDefeatedGame);
-        Assert.Equal(string.Empty, hkStore.Load().SteelSoulDefeatedScene);
+        Assert.False(ssStore.TryBindSeed("seed-B|Slot"));
+        Assert.True(hkStore.IsDoubleSteelSoul());
+        Assert.True(hkStore.IsSteelSoulDefeated());
+        Assert.Equal("hollow_knight", hkStore.Load().SteelSoulDefeatedGame);
+        Assert.Equal("Deepnest_01", hkStore.Load().SteelSoulDefeatedScene);
     }
 }
