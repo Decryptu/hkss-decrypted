@@ -1,8 +1,8 @@
 {
   "game": "Hollow Knight x Silksong",
-  "version": "0.1.33",
+  "version": "0.1.34",
   "minimumArchipelago": "0.6.8",
-  "archiveSha256": "ffb71bc450d16b44d61f353ac9339389542342d76332b1ed74e87d655c1eece0",
+  "archiveSha256": "a7d8037fee80231f0b8b29f1bcd20c053594d1bfb0ea9c9fc2321692cbd247f7",
   "routes": {
     "HK": [
       [
@@ -2135,31 +2135,66 @@
           "label": "Quill Randomization",
           "help": "Keep Quill at Shakra's shop or mix it into the global item pool.\n\nIndependent of Skill Randomization. Start Fully Mapped removes the need for Quill.",
           "kind": "toggle",
-          "default": true
+          "default": true,
+          "aliases": {
+            "false": false,
+            "true": true,
+            "vanilla": false,
+            "off": false,
+            "anywhere": true
+          }
         },
         "compass_randomization": {
           "label": "Compass Randomization",
           "help": "Keep Compass at Shakra's shop or mix it into the global item pool.\n\nIndependent of Tool Randomization. Automatic Compass supplies the position marker without the tool.",
           "kind": "toggle",
-          "default": true
+          "default": true,
+          "aliases": {
+            "false": false,
+            "true": true,
+            "vanilla": false,
+            "off": false,
+            "anywhere": true
+          }
         },
         "skill_randomization": {
           "label": "Skill Randomization",
           "help": "Randomizes the 8 traversal skills in the game.\n\nfalse: leaves them where they normally are\ntrue: mixes them into the global item pool",
           "kind": "toggle",
-          "default": true
+          "default": true,
+          "aliases": {
+            "false": false,
+            "true": true,
+            "vanilla": false,
+            "off": false,
+            "anywhere": true
+          }
         },
         "tool_randomization": {
           "label": "Tool Randomization",
           "help": "Randomizes tools other than Compass in the game.\n\nfalse: leaves them where they normally are\ntrue: mixes them into the global item pool",
           "kind": "toggle",
-          "default": true
+          "default": true,
+          "aliases": {
+            "false": false,
+            "true": true,
+            "vanilla": false,
+            "off": false,
+            "anywhere": true
+          }
         },
         "silk_skill_randomization": {
           "label": "Silk Skill Randomization",
           "help": "Randomizes the 6 Silk Skills in the game.\n\nfalse: leaves them where they normally are\ntrue: mixes them into the global item pool",
           "kind": "toggle",
-          "default": true
+          "default": true,
+          "aliases": {
+            "false": false,
+            "true": true,
+            "vanilla": false,
+            "off": false,
+            "anywhere": true
+          }
         },
         "silk_soar_begone": {
           "label": "Silk Soar Begone",
@@ -2171,103 +2206,222 @@
           "label": "Crest Randomization",
           "help": "Randomizes the 7 Crests in the game.\n\nfalse: leaves them where they normally are\ntrue: mixes them into the global item pool",
           "kind": "toggle",
-          "default": true
+          "default": true,
+          "aliases": {
+            "false": false,
+            "true": true,
+            "vanilla": false,
+            "off": false,
+            "anywhere": true
+          }
         },
         "eva_randomization": {
           "label": "Eva Reward Randomization",
           "help": "Randomizes Eva's two Hunter evolutions, two Vesticrests and Sylphsong.\n\nfalse: Eva gives her normal rewards\ntrue: mixes her rewards into the global item pool",
           "kind": "toggle",
-          "default": false
+          "default": false,
+          "aliases": {
+            "false": false,
+            "true": true,
+            "vanilla": false,
+            "off": false,
+            "anywhere": true
+          }
         },
         "soul_randomization": {
           "label": "Act 2 Soul Randomization",
           "help": "Randomizes Maiden Soul, Hermit Soul and Seeker Soul for Act 2, Cursed and Act 3 goals.",
           "kind": "toggle",
-          "default": false
+          "default": false,
+          "aliases": {
+            "false": false,
+            "true": true,
+            "vanilla": false,
+            "off": false,
+            "anywhere": true
+          }
         },
         "old_heart_randomization": {
           "label": "Old Heart Randomization",
           "help": "Randomizes Pollen Heart, Hunter's Heart, Encrusted Heart and Conjoined Heart for the Act 3 goal.",
           "kind": "toggle",
-          "default": false
+          "default": false,
+          "aliases": {
+            "false": false,
+            "true": true,
+            "vanilla": false,
+            "off": false,
+            "anywhere": true
+          }
         },
         "everbloom_randomization": {
           "label": "Everbloom Randomization",
           "help": "Randomizes Everbloom for Act 3 goals. \nThe final Abyss route still requires the three-heart ritual and Red Memory to be completed.",
           "kind": "toggle",
-          "default": false
+          "default": false,
+          "aliases": {
+            "false": false,
+            "true": true,
+            "vanilla": false,
+            "off": false,
+            "anywhere": true
+          }
         },
         "memento_randomization": {
           "label": "Memento Randomization",
           "help": "Randomizes Mementos available for your goal. \nHunter's Memento stays vanilla. Hearts follow Old Heart Randomization.",
           "kind": "toggle",
-          "default": false
+          "default": false,
+          "aliases": {
+            "false": false,
+            "true": true,
+            "vanilla": false,
+            "off": false,
+            "anywhere": true
+          }
         },
         "materium_randomization": {
           "label": "Materium Randomization",
           "help": "Randomizes Materium, Flintstone, Magnetite and Voltridian.",
           "kind": "toggle",
-          "default": false
+          "default": false,
+          "aliases": {
+            "false": false,
+            "true": true,
+            "vanilla": false,
+            "off": false,
+            "anywhere": true
+          }
         },
         "farsight_randomization": {
           "label": "Farsight Randomization",
           "help": "Randomizes Farsight for Act 3 goals.",
           "kind": "toggle",
-          "default": false
+          "default": false,
+          "aliases": {
+            "false": false,
+            "true": true,
+            "vanilla": false,
+            "off": false,
+            "anywhere": true
+          }
         },
         "bellhome_randomization": {
           "label": "Bellhome Item Randomization",
           "help": "Randomizes Desk, Gleamlights, Bell Lacquer, Personal Spa, Gramophone and Crawbell. Crawbell is only included for Act 3 goals.",
           "kind": "toggle",
-          "default": false
+          "default": false,
+          "aliases": {
+            "false": false,
+            "true": true,
+            "vanilla": false,
+            "off": false,
+            "anywhere": true
+          }
         },
         "cogheart_piece_randomization": {
           "label": "Cogheart Pieces Randomization",
           "help": "Randomizes the three Cogheart Pieces needed to activate Second Sentinel.",
           "kind": "toggle",
-          "default": false
+          "default": false,
+          "aliases": {
+            "false": false,
+            "true": true,
+            "vanilla": false,
+            "off": false,
+            "anywhere": true
+          }
         },
         "quest_collectible_randomization": {
           "label": "Quest Collectible Randomization",
           "help": "Randomizes Grass Doll, Horn Fragment, Crown Fragment and Broodmother's Eye.",
           "kind": "toggle",
-          "default": false
+          "default": false,
+          "aliases": {
+            "false": false,
+            "true": true,
+            "vanilla": false,
+            "off": false,
+            "anywhere": true
+          }
         },
         "twisted_bud_randomization": {
           "label": "Twisted Bud Randomization",
           "help": "Randomizes Twisted Bud.",
           "kind": "toggle",
-          "default": false
+          "default": false,
+          "aliases": {
+            "false": false,
+            "true": true,
+            "vanilla": false,
+            "off": false,
+            "anywhere": true
+          }
         },
         "flea_randomization": {
           "label": "Flea Randomization",
           "help": "Randomizes the 30 Fleas in the game, including Kratt, Vog and the Huge Flea.\n\nfalse: leaves them where they normally are\ntrue: mixes them into the global item pool",
           "kind": "toggle",
-          "default": true
+          "default": true,
+          "aliases": {
+            "false": false,
+            "true": true,
+            "vanilla": false,
+            "off": false,
+            "anywhere": true
+          }
         },
         "crest_slot_randomization": {
           "label": "Crest Slot Randomization",
           "help": "Randomizes the 20 Crest Slots in the game.\n\nfalse: leaves them where they normally are\ntrue: mixes them into the global item pool\n\nIf needed, filler rewards become extra Memory Lockets so every randomized\nslot has enough Lockets available. Native pickups stay unchanged.",
           "kind": "toggle",
-          "default": true
+          "default": true,
+          "aliases": {
+            "false": false,
+            "true": true,
+            "vanilla": false,
+            "off": false,
+            "anywhere": true
+          }
         },
         "mask_shard_randomization": {
           "label": "Mask Shard Randomization",
           "help": "Randomizes the 20 Mask Shards in the game.\n\nfalse: leaves them where they normally are\ntrue: mixes them into the global item pool",
           "kind": "toggle",
-          "default": true
+          "default": true,
+          "aliases": {
+            "false": false,
+            "true": true,
+            "vanilla": false,
+            "off": false,
+            "anywhere": true
+          }
         },
         "spool_fragment_randomization": {
           "label": "Spool Fragment Randomization",
           "help": "Randomizes the 18 Spool Fragments in the game.\n\nfalse: leaves them where they normally are\ntrue: mixes them into the global item pool",
           "kind": "toggle",
-          "default": true
+          "default": true,
+          "aliases": {
+            "false": false,
+            "true": true,
+            "vanilla": false,
+            "off": false,
+            "anywhere": true
+          }
         },
         "silk_heart_randomization": {
           "label": "Silk Heart Randomization",
           "help": "Randomizes the 3 Silk Hearts in the game.\n\nfalse: leaves them where they normally are\ntrue: mixes them into the global item pool",
           "kind": "toggle",
-          "default": true
+          "default": true,
+          "aliases": {
+            "false": false,
+            "true": true,
+            "vanilla": false,
+            "off": false,
+            "anywhere": true
+          }
         },
         "silk_heart_logic": {
           "label": "Silk Heart Logic",
@@ -2279,61 +2433,131 @@
           "label": "Bellway Randomization",
           "help": "Randomizes the 10 Bellways in the game.\n\nfalse: leaves them where they normally are\ntrue: mixes them into the global item pool",
           "kind": "toggle",
-          "default": true
+          "default": true,
+          "aliases": {
+            "false": false,
+            "true": true,
+            "vanilla": false,
+            "off": false,
+            "anywhere": true
+          }
         },
         "ventrica_randomization": {
           "label": "Ventrica Randomization",
           "help": "Randomizes the 6 Ventricas in the game.\n\nfalse: leaves them where they normally are\ntrue: mixes them into the global item pool",
           "kind": "toggle",
-          "default": true
+          "default": true,
+          "aliases": {
+            "false": false,
+            "true": true,
+            "vanilla": false,
+            "off": false,
+            "anywhere": true
+          }
         },
         "map_randomization": {
           "label": "Map Randomization",
           "help": "Randomizes the 28 Maps in the game.\n\nfalse: leaves them where they normally are\ntrue: mixes them into the global item pool",
           "kind": "toggle",
-          "default": true
+          "default": true,
+          "aliases": {
+            "false": false,
+            "true": true,
+            "vanilla": false,
+            "off": false,
+            "anywhere": true
+          }
         },
         "needle_upgrade_randomization": {
           "label": "Needle Upgrade Randomization",
           "help": "Randomizes Plinney's four Needle upgrades.\n\nfalse: leaves them at Plinney\ntrue: mixes them into the global item pool",
           "kind": "toggle",
-          "default": false
+          "default": false,
+          "aliases": {
+            "false": false,
+            "true": true,
+            "vanilla": false,
+            "off": false,
+            "anywhere": true
+          }
         },
         "pale_oil_randomization": {
           "label": "Pale Oil Randomization",
           "help": "Randomizes the three Pale Oils in the game.\n\nfalse: leaves them where they normally are\ntrue: mixes them into the global item pool",
           "kind": "toggle",
-          "default": false
+          "default": false,
+          "aliases": {
+            "false": false,
+            "true": true,
+            "vanilla": false,
+            "off": false,
+            "anywhere": true
+          }
         },
         "melody_randomization": {
           "label": "Melody Randomization",
           "help": "Randomizes the 5 Melodies in the game: \nthe three required to finish Act 2, \nBeastling Call and Elegy of the Deep.\n\nfalse: leaves them where they normally are\ntrue: mixes them into the global item pool",
           "kind": "toggle",
-          "default": true
+          "default": true,
+          "aliases": {
+            "false": false,
+            "true": true,
+            "vanilla": false,
+            "off": false,
+            "anywhere": true
+          }
         },
         "pin_randomization": {
           "label": "Pin Randomization",
           "help": "Randomizes the 4 map-pin types in the game.\n\nfalse: leaves them where they normally are\ntrue: mixes them into the global item pool",
           "kind": "toggle",
-          "default": true
+          "default": true,
+          "aliases": {
+            "false": false,
+            "true": true,
+            "vanilla": false,
+            "off": false,
+            "anywhere": true
+          }
         },
         "relic_randomization": {
           "label": "Relic Randomization",
           "help": "Randomizes the 21 Relics in the game.\n\nfalse: leaves them where they normally are\ntrue: mixes them into the global item pool",
           "kind": "toggle",
-          "default": true
+          "default": true,
+          "aliases": {
+            "false": false,
+            "true": true,
+            "vanilla": false,
+            "off": false,
+            "anywhere": true
+          }
         },
         "crafting_kit_randomization": {
           "label": "Crafting Kit Randomization",
           "help": "Randomizes the 4 Crafting Kits in the game.\n\nfalse: leaves them where they normally are\ntrue: mixes them into the global item pool",
           "kind": "toggle",
-          "default": true
+          "default": true,
+          "aliases": {
+            "false": false,
+            "true": true,
+            "vanilla": false,
+            "off": false,
+            "anywhere": true
+          }
         },
         "major_key_randomization": {
           "label": "Major Key Randomization",
           "help": "Randomizes Key of Indolent, Key of Heretic, Key of Apostate, White Key,\nSurgeon's Key, Architect's Key and Craw Summons.\n\nfalse: leaves them where they normally are\ntrue: mixes them into the global item pool",
           "kind": "toggle",
-          "default": false
+          "default": false,
+          "aliases": {
+            "false": false,
+            "true": true,
+            "vanilla": false,
+            "off": false,
+            "anywhere": true
+          }
         },
         "diving_bell_key_randomization": {
           "label": "Diving Bell Key Randomization",
@@ -2345,127 +2569,274 @@
           "label": "Memory Locket Randomization",
           "help": "Randomizes the 20 Memory Lockets in the game.\n\nIf Crest Slots are randomized, using a Memory Locket will not unlock the\nslot for use, but whatever took its place in that slot remains its AP check.\n\nfalse: leaves them where they normally are\ntrue: mixes them into the global item pool",
           "kind": "toggle",
-          "default": false
+          "default": false,
+          "aliases": {
+            "false": false,
+            "true": true,
+            "vanilla": false,
+            "off": false,
+            "anywhere": true
+          }
         },
         "craftmetal_randomization": {
           "label": "Craftmetal Randomization",
           "help": "Randomizes the 8 Craftmetals in the game.\n\nfalse: leaves them where they normally are\ntrue: mixes them into the global item pool",
           "kind": "toggle",
-          "default": false
+          "default": false,
+          "aliases": {
+            "false": false,
+            "true": true,
+            "vanilla": false,
+            "off": false,
+            "anywhere": true
+          }
         },
         "mossberry_randomization": {
           "label": "Mossberry Randomization",
           "help": "Randomizes the 7 Mossberries in the game. \n\nThree are required for the Moss Druid's quest, \nwhile giving her the remaining four earns another check.\n\nfalse: leaves them where they normally are\ntrue: mixes them into the global item pool",
           "kind": "toggle",
-          "default": false
+          "default": false,
+          "aliases": {
+            "false": false,
+            "true": true,
+            "vanilla": false,
+            "off": false,
+            "anywhere": true
+          }
         },
         "pollip_heart_randomization": {
           "label": "Pollip Heart Randomization",
           "help": "Randomizes the 6 finite Pollip Hearts in the game. \n\nThey are required for Greyroot's quest in Shellwood.\n\nfalse: leaves them where they normally are\ntrue: mixes them into the global item pool",
           "kind": "toggle",
-          "default": false
+          "default": false,
+          "aliases": {
+            "false": false,
+            "true": true,
+            "vanilla": false,
+            "off": false,
+            "anywhere": true
+          }
         },
         "silkeater_randomization": {
           "label": "Silkeater Randomization",
           "help": "Randomizes the 9 Silkeaters in the game.\n\nfalse: leaves them where they normally are\ntrue: mixes them into the global item pool",
           "kind": "toggle",
-          "default": false
+          "default": false,
+          "aliases": {
+            "false": false,
+            "true": true,
+            "vanilla": false,
+            "off": false,
+            "anywhere": true
+          }
         },
         "tool_pouch_randomization": {
           "label": "Tool Pouch Randomization",
           "help": "Randomizes the 4 Tool Pouch upgrades in the game.\n\nfalse: leaves them where they normally are\ntrue: mixes them into the global item pool",
           "kind": "toggle",
-          "default": true
+          "default": true,
+          "aliases": {
+            "false": false,
+            "true": true,
+            "vanilla": false,
+            "off": false,
+            "anywhere": true
+          }
         },
         "lore_tablet_randomization": {
           "label": "Lore Tablet Randomization",
           "help": "Randomizes the 42 Lore Tablets in the game.\n\nfalse: leaves them where they normally are\ntrue: mixes them into the global item pool",
           "kind": "toggle",
-          "default": false
+          "default": false,
+          "aliases": {
+            "false": false,
+            "true": true,
+            "vanilla": false,
+            "off": false,
+            "anywhere": true
+          }
         },
         "frayed_rosary_string_randomization": {
           "label": "Frayed Rosary String Randomization",
           "help": "Randomizes the 19 Frayed Rosary Strings in the game.\n\nfalse: leaves them where they normally are\ntrue: mixes them into the global item pool",
           "kind": "toggle",
-          "default": false
+          "default": false,
+          "aliases": {
+            "false": false,
+            "true": true,
+            "vanilla": false,
+            "off": false,
+            "anywhere": true
+          }
         },
         "rosary_string_randomization": {
           "label": "Rosary String Randomization",
           "help": "Randomizes the 3 Rosary Strings in the game.\n\nfalse: leaves them where they normally are\ntrue: mixes them into the global item pool",
           "kind": "toggle",
-          "default": false
+          "default": false,
+          "aliases": {
+            "false": false,
+            "true": true,
+            "vanilla": false,
+            "off": false,
+            "anywhere": true
+          }
         },
         "rosary_necklace_randomization": {
           "label": "Rosary Necklace Randomization",
           "help": "Randomizes Rosary Necklaces, including wish rewards.\n\nfalse: leaves them where they normally are\ntrue: mixes them into the global item pool",
           "kind": "toggle",
-          "default": false
+          "default": false,
+          "aliases": {
+            "false": false,
+            "true": true,
+            "vanilla": false,
+            "off": false,
+            "anywhere": true
+          }
         },
         "heavy_rosary_necklace_randomization": {
           "label": "Heavy Rosary Necklace Randomization",
           "help": "Randomizes Heavy Rosary Necklaces, including wish rewards and Loddie's second pin challenge.\n\nfalse: leaves them where they normally are\ntrue: mixes them into the global item pool",
           "kind": "toggle",
-          "default": false
+          "default": false,
+          "aliases": {
+            "false": false,
+            "true": true,
+            "vanilla": false,
+            "off": false,
+            "anywhere": true
+          }
         },
         "pale_rosary_necklace_randomization": {
           "label": "Pale Rosary Necklace Randomization",
           "help": "Randomizes the 2 Pale Rosary Necklaces in the game.\n\nfalse: leaves them where they normally are\ntrue: mixes them into the global item pool",
           "kind": "toggle",
-          "default": false
+          "default": false,
+          "aliases": {
+            "false": false,
+            "true": true,
+            "vanilla": false,
+            "off": false,
+            "anywhere": true
+          }
         },
         "rosary_cache_randomization": {
           "label": "Rosary Cache Randomization",
           "help": "Randomizes the 206 Rosary Caches in the game.\n\nIncludes hanging Rosaries, grave markers and other one-time Rosary stashes.\n\nfalse: leaves them where they normally are\ntrue: mixes them into the global item pool",
           "kind": "toggle",
-          "default": false
+          "default": false,
+          "aliases": {
+            "false": false,
+            "true": true,
+            "vanilla": false,
+            "off": false,
+            "anywhere": true
+          }
         },
         "shard_bundle_randomization": {
           "label": "Shard Bundle Randomization",
           "help": "Randomizes the 12 Shard Bundles in the game.\n\nfalse: leaves them where they normally are\ntrue: mixes them into the global item pool",
           "kind": "toggle",
-          "default": false
+          "default": false,
+          "aliases": {
+            "false": false,
+            "true": true,
+            "vanilla": false,
+            "off": false,
+            "anywhere": true
+          }
         },
         "beast_shard_randomization": {
           "label": "Beast Shard Randomization",
           "help": "Randomizes the 7 Beast Shard upgrades in the game.\n\nfalse: leaves them where they normally are\ntrue: mixes them into the global item pool",
           "kind": "toggle",
-          "default": false
+          "default": false,
+          "aliases": {
+            "false": false,
+            "true": true,
+            "vanilla": false,
+            "off": false,
+            "anywhere": true
+          }
         },
         "pristine_core_randomization": {
           "label": "Pristine Core Randomization",
           "help": "Randomizes the 2 Pristine Cores in the game.\n\nfalse: leaves them where they normally are\ntrue: mixes them into the global item pool",
           "kind": "toggle",
-          "default": false
+          "default": false,
+          "aliases": {
+            "false": false,
+            "true": true,
+            "vanilla": false,
+            "off": false,
+            "anywhere": true
+          }
         },
         "shell_shard_cache_randomization": {
           "label": "Shell Shard Cache Randomization",
           "help": "Randomizes the 153 Shell Shard Caches in the game.\n\nThese are the Shards found in fossils that must be hit several times.\n\nfalse: leaves them where they normally are\ntrue: mixes them into the global item pool",
           "kind": "toggle",
-          "default": false
+          "default": false,
+          "aliases": {
+            "false": false,
+            "true": true,
+            "vanilla": false,
+            "off": false,
+            "anywhere": true
+          }
         },
         "journal_randomization": {
           "label": "Journal Randomization",
           "help": "Randomizes the Hunter's Journal and boss journal entries.\nEntries that need multiple kills have separate completion checks and items.\n\nfalse: keeps the usual journal\ntrue: mixes journal items into the multiworld",
           "kind": "toggle",
-          "default": false
+          "default": false,
+          "aliases": {
+            "false": false,
+            "true": true,
+            "vanilla": false,
+            "off": false,
+            "anywhere": true
+          }
         },
         "boss_sanity": {
           "label": "Boss Credit Randomization",
           "help": "Adds boss checks and replaces their filler with boss credit items.\nReceiving a credit grants that boss's story unlocks.\nItems dropped by bosses follow their own randomization settings.\n\nFight difficulty and arena exits stay with the boss you face.\nAct transitions still require their original fights.\n\nfalse: keeps the usual boss progression without extra checks\ntrue: boss credits can appear anywhere in the multiworld",
           "kind": "toggle",
-          "default": false
+          "default": false,
+          "aliases": {
+            "false": false,
+            "true": true,
+            "vanilla": false,
+            "off": false,
+            "anywhere": true
+          }
         },
         "bell_shrine_sanity": {
           "label": "Bell Shrine Randomization",
           "help": "Randomizes the 5 Judge Bell Shrines.",
           "kind": "toggle",
-          "default": false
+          "default": false,
+          "aliases": {
+            "false": false,
+            "true": true,
+            "vanilla": false,
+            "off": false,
+            "anywhere": true
+          }
         },
         "wish_sanity": {
           "label": "Wish Completion Checks",
           "help": "Adds completion checks for wishes without a separately randomized item reward.\nItems earned from bosses and wishes follow their own randomization settings.\n\nfalse: no additional wish completion checks\ntrue: fills wish completion checks from the global item pool",
           "kind": "toggle",
-          "default": false
+          "default": false,
+          "aliases": {
+            "false": false,
+            "true": true,
+            "vanilla": false,
+            "off": false,
+            "anywhere": true
+          }
         },
         "shuffle_wish_offers": {
           "label": "Shuffle Wish Offers",
