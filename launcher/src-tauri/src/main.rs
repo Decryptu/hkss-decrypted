@@ -26,6 +26,7 @@ use tauri::{AppHandle, Emitter, Manager, WebviewWindow};
 const IDLE: u8 = 0;
 const PLAYING: u8 = 1;
 const UPDATING: u8 = 2;
+const MANAGING: u8 = 3;
 static OPERATION: AtomicU8 = AtomicU8::new(IDLE);
 
 struct OperationGuard;
@@ -45,14 +46,20 @@ impl Drop for OperationGuard {
 
 #[cfg(test)]
 #[test]
-fn play_and_update_exclude_each_other() {
+fn launcher_operations_exclude_each_other() {
     let playing = OperationGuard::start(PLAYING).unwrap();
     assert_eq!(OperationGuard::start(UPDATING).err(), Some(PLAYING));
+    assert_eq!(manage_files().err().as_deref(), Some("Close the game first."));
     drop(playing);
 
     let updating = OperationGuard::start(UPDATING).unwrap();
     assert_eq!(OperationGuard::start(PLAYING).err(), Some(UPDATING));
     drop(updating);
+
+    let managing = manage_files().unwrap();
+    assert_eq!(OperationGuard::start(PLAYING).err(), Some(MANAGING));
+    assert_eq!(OperationGuard::start(UPDATING).err(), Some(MANAGING));
+    drop(managing);
 
     assert!(OperationGuard::start(PLAYING).is_ok());
 }
@@ -199,7 +206,11 @@ fn play(app: AppHandle, slot: u8) -> Result<(), String> {
         return Err("Start Steam first.".into());
     }
     let guard = OperationGuard::start(PLAYING).map_err(|active| {
-        if active == UPDATING { "An update is currently being installed." } else { "A run is already open." }
+        match active {
+            UPDATING => "An update is currently being installed.",
+            MANAGING => "Wait for the launcher operation to finish.",
+            _ => "A run is already open.",
+        }
     })?;
     thread::spawn(move || {
         let main = app.get_webview_window("main");
@@ -226,24 +237,24 @@ fn play(app: AppHandle, slot: u8) -> Result<(), String> {
     Ok(())
 }
 
-/// Changes to a run's files wait until no game is open and no update is running.
-fn idle() -> Result<(), String> {
-    match OPERATION.load(Ordering::SeqCst) {
-        PLAYING => Err("Close the game first.".into()),
-        UPDATING => Err("Wait for the update to finish first.".into()),
-        _ => Ok(()),
-    }
+/// Holds exclusive access while changing launcher or run files.
+fn manage_files() -> Result<OperationGuard, String> {
+    OperationGuard::start(MANAGING).map_err(|active| match active {
+        PLAYING => "Close the game first.".into(),
+        UPDATING => "Wait for the update to finish first.".into(),
+        _ => "Wait for the launcher operation to finish.".into(),
+    })
 }
 
 #[tauri::command]
 async fn test_connection(room: room::Room) -> Result<room_check::CheckResult, String> {
-    idle()?;
+    let _guard = manage_files()?;
     room_check::check(room).await
 }
 
 #[tauri::command]
 fn save_room(slot: u8, room: room::Room) -> Result<(), String> {
-    idle()?;
+    let _guard = manage_files()?;
     let room = room.validated()?;
     let dir = runs::dir(slot).map_err(|e| e.to_string())?;
     room::save(&dir, &room).map_err(|e| format!("The room could not be saved: {e}"))
@@ -251,28 +262,28 @@ fn save_room(slot: u8, room: room::Room) -> Result<(), String> {
 
 #[tauri::command]
 fn clear_room(slot: u8) -> Result<(), String> {
-    idle()?;
+    let _guard = manage_files()?;
     let dir = runs::dir(slot).map_err(|e| e.to_string())?;
     room::clear(&dir).map_err(|e| format!("The room could not be removed: {e}"))
 }
 
 #[tauri::command]
 fn delete_run(slot: u8) -> Result<(), String> {
-    idle()?;
+    let _guard = manage_files()?;
     let dir = runs::dir(slot).map_err(|e| e.to_string())?;
     manage::delete_run(&dir).map_err(|e| format!("Run {slot} could not be deleted: {e}"))
 }
 
 #[tauri::command]
 fn reset_run(slot: u8) -> Result<(), String> {
-    idle()?;
+    let _guard = manage_files()?;
     let dir = runs::dir(slot).map_err(|e| e.to_string())?;
     manage::reset_run(&dir).map_err(|e| format!("Run {slot} could not be reset: {e}"))
 }
 
 #[tauri::command]
 fn set_double_steel_soul(slot: u8, enabled: bool) -> Result<(), String> {
-    idle()?;
+    let _guard = manage_files()?;
     let dir = runs::dir(slot).map_err(|e| e.to_string())?;
     runs::set_double_steel_soul(&dir, enabled)
         .map_err(|e| format!("Run {slot} Double Steel Soul setting could not be saved: {e}"))
@@ -280,7 +291,7 @@ fn set_double_steel_soul(slot: u8, enabled: bool) -> Result<(), String> {
 
 #[tauri::command]
 fn remove_game_folders() -> Result<(), String> {
-    idle()?;
+    let _guard = manage_files()?;
     manage::remove_game_folders(&runs::home()).map_err(|e| format!("The modded game folders could not be removed: {e}"))
 }
 
@@ -310,7 +321,7 @@ fn launcher_settings() -> LauncherSettings {
 
 #[tauri::command]
 fn save_launcher_settings(settings: settings::Settings) -> Result<(), String> {
-    idle()?;
+    let _guard = manage_files()?;
     settings::save(&runs::home(), &settings).map_err(|e| format!("The settings could not be saved: {e}"))
 }
 
@@ -322,7 +333,11 @@ async fn check_update() -> Result<Option<updater::UpdateInfo>, String> {
 #[tauri::command]
 async fn install_update(app: AppHandle, info: updater::UpdateInfo) -> Result<(), String> {
     let _guard = OperationGuard::start(UPDATING).map_err(|active| {
-        if active == PLAYING { "Close the game before installing an update." } else { "An update is already in progress." }
+        match active {
+            PLAYING => "Close the game before installing an update.",
+            MANAGING => "Wait for the launcher operation to finish.",
+            _ => "An update is already in progress.",
+        }
     })?;
 
     let app_for_progress = app.clone();
@@ -380,6 +395,24 @@ impl session::Screen for Windows {
 }
 
 fn main() {
+    let _home_lock = match runs::lock_launcher(&runs::home()) {
+        Ok(lock) => lock,
+        Err(e) => {
+            use windows_sys::Win32::UI::WindowsAndMessaging::{MessageBoxW, MB_ICONERROR, MB_OK};
+            let detail = if e.raw_os_error() == Some(32) {
+                "HKSS Launcher is already open for this data folder.".to_string()
+            } else {
+                format!("Could not open the launcher data folder: {e}")
+            };
+            let title: Vec<u16> = "HKSS Launcher".encode_utf16().chain([0]).collect();
+            let message: Vec<u16> = detail.encode_utf16().chain([0]).collect();
+            unsafe {
+                MessageBoxW(std::ptr::null_mut(), message.as_ptr(), title.as_ptr(), MB_OK | MB_ICONERROR);
+            }
+            return;
+        }
+    };
+
     tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![
             status,

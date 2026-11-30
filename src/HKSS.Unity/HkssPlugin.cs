@@ -1,5 +1,6 @@
 using System;
 using System.Diagnostics;
+using System.IO;
 using BepInEx;
 using BepInEx.Logging;
 using HarmonyLib;
@@ -36,6 +37,15 @@ public sealed class HkssPlugin : BaseUnityPlugin
             State = new RunStateStore(Run);
             Signals = new SignalChannel(Run);
             Signals.Send(Signal.Booting);
+            try
+            {
+                State.Load();
+            }
+            catch (Exception e) when (e is InvalidDataException || e is IOException || e is UnauthorizedAccessException)
+            {
+                Abort("The run's state.json could not be read. The run was closed to protect its progress.", e);
+                return;
+            }
 
             _harmony = new Harmony("decryptu.hkss");
             ArchipelagoJsonCompatibility.Install(_harmony);

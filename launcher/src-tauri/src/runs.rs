@@ -4,6 +4,7 @@ use crate::game::Game;
 use serde::{Deserialize, Serialize};
 use std::{
     env, fs, io,
+    os::windows::fs::OpenOptionsExt,
     path::{Path, PathBuf},
 };
 
@@ -125,11 +126,11 @@ pub fn load_goals(dir: &Path) -> RunGoals {
 pub fn set_double_steel_soul(dir: &Path, enabled: bool) -> io::Result<()> {
     fs::create_dir_all(dir)?;
     let path = dir.join("state.json");
-    let mut map = fs::read(&path)
-        .ok()
-        .and_then(|bytes| serde_json::from_slice::<serde_json::Value>(&bytes).ok())
-        .and_then(|val| val.as_object().cloned())
-        .unwrap_or_default();
+    let mut map = match fs::read(&path) {
+        Ok(bytes) => serde_json::from_slice::<serde_json::Map<String, serde_json::Value>>(&bytes)?,
+        Err(e) if e.kind() == io::ErrorKind::NotFound => serde_json::Map::new(),
+        Err(e) => return Err(e),
+    };
     if !enabled
         && map
             .get("steel_soul_defeated")
@@ -165,6 +166,17 @@ pub fn home() -> PathBuf {
     })
 }
 
+/// Keeps another launcher from using the same runs, mirrors, or pending updates.
+pub fn lock_launcher(home: &Path) -> io::Result<fs::File> {
+    fs::create_dir_all(home)?;
+    fs::OpenOptions::new()
+        .write(true)
+        .create(true)
+        .truncate(false)
+        .share_mode(0)
+        .open(home.join("launcher.lock"))
+}
+
 pub fn dir(slot: u8) -> io::Result<PathBuf> {
     if !SLOTS.contains(&slot) {
         return Err(io::Error::other(format!("There is no run {slot}")));
@@ -191,6 +203,15 @@ pub fn save(dir: &Path, run: &Run) -> io::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_launcher_home_has_one_owner() {
+        let temp = tempfile::tempdir().unwrap();
+        let first = lock_launcher(temp.path()).unwrap();
+        assert_eq!(lock_launcher(temp.path()).unwrap_err().raw_os_error(), Some(32));
+        drop(first);
+        assert!(lock_launcher(temp.path()).is_ok());
+    }
 
     #[test]
     fn keeps_where_the_player_is() {
@@ -272,5 +293,16 @@ mod tests {
         assert_eq!(defeated.steel_soul_defeated_scene, "Bone_01");
         assert!(set_double_steel_soul(temp.path(), false).is_err());
         assert!(load_goals(temp.path()).double_steel_soul);
+    }
+
+    #[test]
+    fn double_steel_soul_cannot_replace_malformed_state() {
+        let temp = tempfile::tempdir().unwrap();
+        let state = temp.path().join("state.json");
+        for contents in ["{", "null", "[]"] {
+            fs::write(&state, contents).unwrap();
+            assert!(set_double_steel_soul(temp.path(), true).is_err());
+            assert_eq!(fs::read_to_string(&state).unwrap(), contents);
+        }
     }
 }

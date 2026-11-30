@@ -116,7 +116,7 @@ A combo run needs two modded games that start in the right save and hand over to
 
 A mirror contains junctions into the Steam library. Remove one link by link, never with a recursive delete that follows junctions.
 
-Close the current game before installing an update. Starting a run is blocked while the launcher downloads and starts the installer.
+Close the current game before installing an update or modifying a run from the launcher. Each launcher data folder can be opened by one launcher at a time.
 
 ### 7. Travelling between games
 

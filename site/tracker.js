@@ -11,15 +11,21 @@ function isLocalHost(host) {
 export function roomUrls(address, securePage) {
   const text = address.trim().replace(/^\/connect\s+/i, "").replace(/\/+$/, "");
   if (!text) throw new Error("Enter the room address, such as archipelago.gg:38281.");
-  if (/^wss?:\/\//i.test(text)) return [new URL(text).href];
+  if (/^wss?:\/\//i.test(text)) {
+    const url = new URL(text);
+    if (url.username || url.password) throw new Error("Enter the room password in the Password field.");
+    return [url.href];
+  }
   if (/^[a-z][a-z0-9+.-]*:\/\//i.test(text)) {
     throw new Error("Enter the room address shown on the room page, such as archipelago.gg:38281.");
   }
   const url = new URL(`ws://${text}`);
-  if (!url.hostname || url.pathname !== "/" || url.search || url.hash) {
+  if (!url.hostname || url.username || url.password || url.pathname !== "/" || url.search || url.hash) {
     throw new Error("Enter the room address shown on the room page, such as archipelago.gg:38281.");
   }
-  const host = `${url.hostname}:${url.port || DEFAULT_PORT}`;
+  // URL normalizes away port 80 for ws:, even when the player typed it explicitly.
+  const port = url.port || (/:0*80$/.test(text) ? 80 : DEFAULT_PORT);
+  const host = `${url.hostname}:${port}`;
   // An https page may only open secure sockets, except to this computer.
   if (securePage && !isLocalHost(url.hostname)) return [`wss://${host}/`];
   return [`wss://${host}/`, `ws://${host}/`];
@@ -215,6 +221,9 @@ export class RoomTracker {
     const checked = packet.checked_locations ?? [];
     this.locations = new Set([...(packet.missing_locations ?? []), ...checked]);
     this.found = new Set(checked);
+    // The address can be reused for a different seed. Scout from the new connection's data package.
+    this.items = new Map();
+    this.names.items.clear();
     this.onStatus("connected", `Following ${this.names.players.get(this.ownSlot) ?? this.slot} live.`);
     this.send({ cmd: "GetDataPackage", games: [...games] });
     this.changed([]);

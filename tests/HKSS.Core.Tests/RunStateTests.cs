@@ -46,12 +46,17 @@ public sealed class RunStateTests : IDisposable
         Assert.True(hkStore.Load().BonetownGateOpen);
     }
 
-    [Fact]
-    public void CorruptStateFileFallsBackToDefault()
+    [Theory]
+    [InlineData("{not-json")]
+    [InlineData("null")]
+    public void CorruptStateFilePreventsProgressUpdates(string contents)
     {
-        File.WriteAllText(Path.Combine(_dir, RunStateStore.StateFileName), "{not-json");
+        string path = Path.Combine(_dir, RunStateStore.StateFileName);
+        File.WriteAllText(path, contents);
         var store = new RunStateStore(MakeContext(GameId.HollowKnight));
-        Assert.False(store.Load().BonetownGateOpen);
+        Assert.Throws<InvalidDataException>(() => store.Load());
+        Assert.Throws<InvalidDataException>(() => store.SetProcessedItems(GameId.HollowKnight, 1));
+        Assert.Equal(contents, File.ReadAllText(path));
     }
 
     [Fact]

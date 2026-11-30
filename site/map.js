@@ -544,7 +544,12 @@ Promise.all([loadWorld(), loadMapsMeta()]).then(([world, mapsMeta]) => {
       if (state.recent.length) {
         recent = new Set([...recent, ...state.recent]);
         clearTimeout(litTimer);
-        litTimer = setTimeout(() => { recent = new Set(); }, 4000);
+        litTimer = setTimeout(() => {
+          recent = new Set();
+          for (const root of [atlas, results]) {
+            for (const node of root.querySelectorAll(".lit")) node.classList.remove("lit");
+          }
+        }, 4000);
       }
       render();
     },

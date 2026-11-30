@@ -186,28 +186,30 @@ public sealed class RunStateStore
 
     public RunState Load()
     {
-        for (int attempt = 0; attempt < IoRetryAttempts; attempt++)
+        for (int attempt = 1; ; attempt++)
         {
             try
             {
-                if (!File.Exists(_path)) return new RunState();
-                return JsonConvert.DeserializeObject<RunState>(File.ReadAllText(_path)) ?? new RunState();
+                return JsonConvert.DeserializeObject<RunState>(File.ReadAllText(_path))
+                    ?? throw new InvalidDataException("Run state is empty.");
             }
-            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
-            {
-                if (attempt + 1 < IoRetryAttempts)
-                {
-                    System.Threading.Thread.Sleep(IoRetryDelayMs);
-                    continue;
-                }
-                return new RunState();
-            }
-            catch (JsonException)
+            catch (FileNotFoundException)
             {
                 return new RunState();
+            }
+            catch (DirectoryNotFoundException)
+            {
+                return new RunState();
+            }
+            catch (Exception e) when ((e is IOException || e is UnauthorizedAccessException) && attempt < IoRetryAttempts)
+            {
+                System.Threading.Thread.Sleep(IoRetryDelayMs);
+            }
+            catch (JsonException e)
+            {
+                throw new InvalidDataException("Run state contains invalid JSON.", e);
             }
         }
-        return new RunState();
     }
 
     public void Save(RunState state)
