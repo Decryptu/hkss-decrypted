@@ -177,7 +177,12 @@ def choose_seals(world: "HKSSWorld", count: int) -> list[Seal]:
         area for area, scenes in areas[HOLLOW_KNIGHT].items()
         if hk_start not in scenes
     ]
-    ss_areas = list(areas[SILKSONG].items())
+    # A Silksong start inside a sealed area would put the first arrival behind a seal.
+    ss_start_area = world.get_starting_location_key().replace("_", "-")
+    ss_areas = [
+        (area, data) for area, data in areas[SILKSONG].items()
+        if data.get("area_id") != ss_start_area
+    ]
 
     seals: list[Seal] = []
     rng.shuffle(hk_areas)

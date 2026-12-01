@@ -303,6 +303,10 @@ def _run_cases(
                     assert hk_sd["options"]["EntranceRandoType"] == 3
                     assert ss_sd["entrance_randomization"] == "coupled"
                     assert ss_sd["entrance_randomization_scope"] == "full"
+                if label == "solo_both_seals_ss_start":
+                    ss_seals = [s for s in sd["cross_game_seals"] if s["game"] == "silksong"]
+                    assert ss_seals, sd["cross_game_seals"]
+                    assert all(s["area_id"] != "deep-docks" for s in ss_seals), ss_seals
                 if label == "solo_both_seals":
                     from BaseClasses import CollectionState
 
@@ -569,6 +573,16 @@ CASES: list[tuple[str, dict[str, str]]] = [
             "  games: both\n"
             "  cross_game_seals: 2\n"
             "  shuffle_entrances: within_areas\n"
+        )
+    }),
+    ("solo_both_seals_ss_start", {
+        "ComboSealsStart.yaml": (
+            "name: ComboSealsStart\n"
+            "game: Hollow Knight x Silksong\n"
+            "Hollow Knight x Silksong:\n"
+            "  games: both\n"
+            "  cross_game_seals: 4\n"
+            "  starting_location: deep_docks\n"
         )
     }),
     ("solo_both_cross_game_items", {
