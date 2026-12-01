@@ -74,6 +74,12 @@ public sealed class CrossGameSeals
             return None;
         }
 
+        return ParseRows(rows);
+    }
+
+    internal static CrossGameSeals ParseRows(JArray? rows)
+    {
+        if (rows == null) return None;
         var seals = new List<CrossGameSeal>();
         foreach (JToken token in rows)
         {
@@ -96,6 +102,16 @@ public sealed class CrossGameSeals
         }
         return seals.Count == 0 ? None : new CrossGameSeals(seals);
     }
+
+    internal JArray ToRows() => new(All.Select(seal => new JObject
+    {
+        ["game"] = seal.Game.Key(),
+        ["area"] = seal.Area,
+        ["area_id"] = seal.AreaId,
+        ["scenes"] = new JArray(seal.Scenes),
+        ["key"] = seal.Key,
+        ["key_id"] = seal.KeyId,
+    }));
 
     /// <summary>Area IDs for seals in <paramref name="game"/> whose key has not been received.</summary>
     public HashSet<string> ClosedAreaIds(GameId game, Func<long, bool> hasKey)

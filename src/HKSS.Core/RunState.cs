@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 
 namespace HKSS.Core;
 
@@ -72,6 +73,9 @@ public sealed class RunState
     /// </summary>
     [JsonProperty("seal_keys")]
     public List<long> SealKeys { get; set; } = new();
+
+    [JsonProperty("cross_game_seals", NullValueHandling = NullValueHandling.Ignore)]
+    internal JArray? SealRows { get; set; }
 
     /// <summary>Hollow Knight statistics for the end-of-run summary.</summary>
     [JsonProperty("hk_stats")]
@@ -359,6 +363,17 @@ public sealed class RunStateStore
     }
 
     public IReadOnlyList<long> GetSealKeys() => Load().SealKeys ?? new List<long>();
+
+    public CrossGameSeals LoadSeals() => CrossGameSeals.ParseRows(Load().SealRows);
+
+    public void SaveSeals(CrossGameSeals seals)
+    {
+        RunState state = Load();
+        JArray? rows = seals.All.Count == 0 ? null : seals.ToRows();
+        if (JToken.DeepEquals(state.SealRows, rows)) return;
+        state.SealRows = rows;
+        Save(state);
+    }
 
     /// <summary>Remembers received seal keys. Returns true if any key was new.</summary>
     public bool RecordSealKeys(IEnumerable<long> keyIds)

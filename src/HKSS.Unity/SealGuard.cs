@@ -18,8 +18,8 @@ internal static class SealGuard
 {
     private const float ToastCooldownSeconds = 1.5f;
 
-    private static object? _slotData;
-    private static CrossGameSeals _seals = CrossGameSeals.None;
+    private static CrossGameSeals? _seals;
+    private static HashSet<long>? _sealKeyIds;
     private static readonly HashSet<long> KnownKeys = new();
     private static float _lastToast = -100f;
 
@@ -41,22 +41,31 @@ internal static class SealGuard
 #endif
     }
 
-    /// <summary>Seals for the connected slot. Seals are known once the slot data has been read.</summary>
-    internal static CrossGameSeals Current
+    /// <summary>Seals from the last accepted connection, including after an offline restart.</summary>
+    internal static CrossGameSeals Current => _seals ??= HkssPlugin.State.LoadSeals();
+
+    internal static void ReloadAfterTravel()
     {
-        get
-        {
-            Dictionary<string, object>? slotData = ApManager.Instance?.Client?.SlotData;
-            if (slotData != null && !ReferenceEquals(slotData, _slotData))
-            {
-                _slotData = slotData;
-                _seals = CrossGameSeals.Parse(slotData);
-                KnownKeys.Clear();
-                MissingKeys.Clear();
-                _missingKeysCheckedAt = -100f;
-            }
-            return _seals;
-        }
+        _seals = null;
+        KnownKeys.Clear();
+        MissingKeys.Clear();
+    }
+
+    internal static void SyncSlotData(Dictionary<string, object>? slotData)
+    {
+        CrossGameSeals seals = CrossGameSeals.Parse(slotData);
+        _seals = seals;
+        _sealKeyIds = new HashSet<long>(seals.KeyIds);
+        MissingKeys.Clear();
+        HkssPlugin.State.SaveSeals(seals);
+    }
+
+    internal static void RememberReceivedKey(long id)
+    {
+        if (_sealKeyIds?.Contains(id) != true || KnownKeys.Contains(id)) return;
+        HkssPlugin.State.RecordSealKeys(new[] { id });
+        KnownKeys.Add(id);
+        MissingKeys.Remove(id);
     }
 
     internal static bool HasKey(long keyId)
@@ -66,21 +75,7 @@ internal static class SealGuard
         {
             foreach (long savedId in HkssPlugin.State.GetSealKeys())
                 KnownKeys.Add(savedId);
-            if (KnownKeys.Contains(keyId)) return true;
-
-            var received = ApManager.Instance?.Client?.Session?.Items?.AllItemsReceived;
-            if (received != null)
-            {
-                for (int i = 0; i < received.Count; i++)
-                {
-                    if (received[i].ItemId == keyId)
-                    {
-                        KnownKeys.Add(keyId);
-                        HkssPlugin.State.RecordSealKeys(new[] { keyId });
-                        return true;
-                    }
-                }
-            }
+            return KnownKeys.Contains(keyId);
         }
         catch (Exception e)
         {
@@ -94,7 +89,7 @@ internal static class SealGuard
 
     /// <summary>
     /// Key status for display. Missing keys are rechecked at most once a second, because the
-    /// check reads <c>state.json</c> and scans the received items.
+    /// check reads <c>state.json</c>.
     /// </summary>
     internal static bool HasKeyForDisplay(long keyId)
     {

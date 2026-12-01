@@ -46,6 +46,33 @@ public sealed class RunStateTests : IDisposable
         Assert.True(hkStore.Load().BonetownGateOpen);
     }
 
+    [Fact]
+    public void SealsAndKeysSurviveAnOfflineRestartInEitherGame()
+    {
+        var ssStore = new RunStateStore(MakeContext(GameId.Silksong));
+        var hkStore = new RunStateStore(MakeContext(GameId.HollowKnight));
+        const long keyId = 84200100;
+        var seals = new CrossGameSeals(new[]
+        {
+            new CrossGameSeal(GameId.HollowKnight, "Deepnest", new[] { "Deepnest_01" },
+                "SS Faydown Cloak", keyId, "deepnest")
+        });
+
+        Assert.Empty(hkStore.LoadSeals().All);
+        ssStore.SaveSeals(seals);
+        CrossGameSeals offline = hkStore.LoadSeals();
+        Assert.Contains("deepnest", offline.ClosedAreaIds(GameId.HollowKnight, _ => false));
+        Assert.NotNull(offline.Blocking(GameId.HollowKnight, "Town", "Deepnest_01", _ => false));
+
+        Assert.True(ssStore.RecordSealKeys(new[] { keyId }));
+        Assert.Null(offline.Blocking(GameId.HollowKnight, "Town", "Deepnest_01",
+            id => System.Linq.Enumerable.Contains(hkStore.GetSealKeys(), id)));
+
+        ssStore.SaveSeals(CrossGameSeals.None);
+        Assert.Empty(hkStore.LoadSeals().All);
+        Assert.Equal(new[] { keyId }, hkStore.GetSealKeys());
+    }
+
     [Theory]
     [InlineData("{not-json")]
     [InlineData("null")]

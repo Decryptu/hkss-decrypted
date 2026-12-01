@@ -272,6 +272,7 @@ internal sealed class ApManager : MonoBehaviour
                 HkssPlugin.Log.LogInfo(evt.Message);
                 PushToast($"Connected as {Client.ConnectedSlot}", ToastKind.Info);
                 CheckWorldVersion();
+                SealGuard.SyncSlotData(Client.SlotData);
                 DoubleSteelSoul.SyncFromSlotData(Client.DoubleSteelSoul);
                 FlushQueuedChecks();
                 Client.SyncGoalProgress(
@@ -332,6 +333,7 @@ internal sealed class ApManager : MonoBehaviour
 
             case ApEventKind.ItemReceived:
                 _pendingItems.Enqueue(evt);
+                SealGuard.RememberReceivedKey(evt.ItemId);
                 break;
         }
     }
