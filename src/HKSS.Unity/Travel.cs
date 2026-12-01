@@ -14,6 +14,7 @@ namespace HKSS.Unity;
 internal sealed class Travel : MonoBehaviour
 {
     private const float FadeTime = 0.7f;
+    private const float SaveTimeout = 15f;
     private const float CoverTimeout = 3f;
     private const float ResumePoll = 0.1f;
 
@@ -55,14 +56,6 @@ internal sealed class Travel : MonoBehaviour
         HeroController hero = HeroController.instance;
         PlayerData pd = PlayerData.instance;
         hero.RelinquishControl();
-        gm.cameraCtrl.FadeOut(CameraFadeType.LEVEL_TRANSITION);
-
-        for (float t = 0f; t < FadeTime; t += Time.unscaledDeltaTime)
-        {
-            AudioListener.volume = 1f - t / FadeTime;
-            yield return null;
-        }
-        AudioListener.volume = 0f;
 
         string prevRespawnScene = pd != null ? pd.respawnScene : string.Empty;
         string prevRespawnMarker = pd != null ? pd.respawnMarkerName : string.Empty;
@@ -91,11 +84,26 @@ internal sealed class Travel : MonoBehaviour
             HkssPlugin.Log.LogError($"Could not start the travel save: {e}");
             saved = false;
         }
-        while (saved == null) yield return null;
+        float saveDeadline = Time.realtimeSinceStartup + SaveTimeout;
+        while (saved == null && Time.realtimeSinceStartup < saveDeadline)
+            yield return null;
 
-        string? failure = saved == true ? null : "Saving failed, so travel was cancelled.";
+        string? failure = saved switch
+        {
+            true => null,
+            false => "Saving failed, so travel was cancelled.",
+            null => "The save did not respond, so travel was cancelled.",
+        };
         if (failure == null)
         {
+            gm.cameraCtrl.FadeOut(CameraFadeType.LEVEL_TRANSITION);
+            for (float t = 0f; t < FadeTime; t += Time.unscaledDeltaTime)
+            {
+                AudioListener.volume = 1f - t / FadeTime;
+                yield return null;
+            }
+            AudioListener.volume = 0f;
+
             try
             {
                 HkssPlugin.Signals.Send(Signal.Travel, HkssPlugin.ThisGame.Other());
@@ -124,8 +132,11 @@ internal sealed class Travel : MonoBehaviour
             // Never leave with unsaved progress: give the player the game back.
             HkssPlugin.Log.LogError(failure);
             ApManager.Instance?.PushToast(failure, ToastKind.Error);
-            AudioListener.volume = 1f;
-            gm.cameraCtrl.FadeSceneIn();
+            if (saved == true)
+            {
+                AudioListener.volume = 1f;
+                gm.cameraCtrl.FadeSceneIn();
+            }
             hero.RegainControl();
             _travelling = false;
             yield break;
