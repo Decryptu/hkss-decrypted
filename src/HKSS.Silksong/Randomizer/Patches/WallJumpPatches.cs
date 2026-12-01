@@ -3,25 +3,13 @@
 using HarmonyLib;
 using SilksongRandomizer;
 using System;
+using System.Collections.Generic;
+using System.Reflection;
+using System.Reflection.Emit;
 using HutongGames.PlayMaker.Actions;
 
 internal static class HeroControllerWallJumpPatch
 {
-    private static void Apply(HeroController hero, PlayerData playerData, out bool oldValue)
-    {
-        oldValue = playerData.hasWalljump;
-        SaveState state = SaveState.Instance;
-        if (state != null && state.IsRandomized(ItemType.Skill))
-        {
-            playerData.hasWalljump = state.canWallJump && DirectionalAbilities.Cling(state, DirectionalAbilities.WallRight(hero));
-        }
-    }
-
-    private static void Restore(PlayerData playerData, bool oldValue)
-    {
-        playerData.hasWalljump = oldValue;
-    }
-
     [HarmonyPatch(typeof(PlayerDataVariableTest), nameof(PlayerDataVariableTest.OnEnter))]
     private static class DrifterWallSlide
     {
@@ -77,62 +65,57 @@ internal static class HeroControllerWallJumpPatch
         }
     }
 
-    [HarmonyPatch(typeof(HeroController), "TryQueueWallJumpInterrupt")]
-    private static class TryQueueWallJumpInterruptPatch
+    [HarmonyPatch]
+    private static class WallJumpAvailability
     {
-        private static void Prefix(HeroController __instance, PlayerData ___playerData, out bool __state)
+        private static IEnumerable<MethodBase> TargetMethods()
         {
-            Apply(__instance, ___playerData, out __state);
+            yield return AccessTools.Method(typeof(HeroController), "TryQueueWallJumpInterrupt");
+            yield return AccessTools.Method(typeof(HeroController), nameof(HeroController.IsFacingNearSlideableWall));
+            yield return AccessTools.Method(typeof(HeroController), "CanWallJump", new[] { typeof(bool) });
+            yield return AccessTools.Method(typeof(HeroController), "CanWallScramble");
         }
 
-        private static void Postfix(PlayerData ___playerData, bool __state)
+        private static IEnumerable<CodeInstruction> Transpiler(
+            IEnumerable<CodeInstruction> instructions, MethodBase __originalMethod)
         {
-            Restore(___playerData, __state);
-        }
-    }
+            var nativeFlag = AccessTools.Field(typeof(PlayerData), nameof(PlayerData.hasWalljump));
+            bool usesFacing = __originalMethod.Name == nameof(HeroController.IsFacingNearSlideableWall);
+            var readAbility = AccessTools.Method(typeof(WallJumpAvailability), nameof(HasWallJump));
+            int replaced = 0;
+            foreach (var instruction in instructions)
+            {
+                if (!instruction.LoadsField(nativeFlag))
+                {
+                    yield return instruction;
+                    continue;
+                }
 
-    [HarmonyPatch(typeof(HeroController), "IsFacingNearSlideableWall")]
-    private static class IsFacingNearSlideableWallPatch
-    {
-        private static void Prefix(HeroController __instance, PlayerData ___playerData, out bool __state)
+                // PlayerData is already on the stack. Keep the native field untouched
+                // so a movement query cannot affect the vanilla pickup or another patch.
+                instruction.opcode = OpCodes.Ldarg_0;
+                instruction.operand = null;
+                yield return instruction;
+                yield return new CodeInstruction(usesFacing ? OpCodes.Ldc_I4_1 : OpCodes.Ldc_I4_0);
+                yield return new CodeInstruction(OpCodes.Call, readAbility);
+                replaced++;
+            }
+
+            if (replaced != 1)
+                throw new InvalidOperationException(
+                    $"Expected one wall jump ability read in {__originalMethod.Name}, found {replaced}.");
+        }
+
+        private static bool HasWallJump(PlayerData playerData, HeroController hero, bool usesFacing)
         {
-            __state = ___playerData.hasWalljump;
             SaveState state = SaveState.Instance;
-            if (state != null && state.IsRandomized(ItemType.Skill))
-                ___playerData.hasWalljump = state.canWallJump && DirectionalAbilities.Cling(state, __instance.cState.facingRight);
-        }
+            if (state == null || !state.IsRandomized(ItemType.Skill))
+                return playerData.hasWalljump;
+            if (!state.canWallJump || !state.directionalClingGrip)
+                return state.canWallJump;
 
-        private static void Postfix(PlayerData ___playerData, bool __state)
-        {
-            Restore(___playerData, __state);
-        }
-    }
-
-    [HarmonyPatch(typeof(HeroController), "CanWallJump", typeof(bool))]
-    private static class CanWallJumpPatch
-    {
-        private static void Prefix(HeroController __instance, PlayerData ___playerData, out bool __state)
-        {
-            Apply(__instance, ___playerData, out __state);
-        }
-
-        private static void Postfix(PlayerData ___playerData, bool __state)
-        {
-            Restore(___playerData, __state);
-        }
-    }
-
-    [HarmonyPatch(typeof(HeroController), "CanWallScramble")]
-    private static class CanWallScramblePatch
-    {
-        private static void Prefix(HeroController __instance, PlayerData ___playerData, out bool __state)
-        {
-            Apply(__instance, ___playerData, out __state);
-        }
-
-        private static void Postfix(PlayerData ___playerData, bool __state)
-        {
-            Restore(___playerData, __state);
+            bool right = usesFacing ? hero.cState.facingRight : DirectionalAbilities.WallRight(hero);
+            return DirectionalAbilities.Cling(state, right);
         }
     }
 }
