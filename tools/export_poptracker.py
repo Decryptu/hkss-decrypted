@@ -209,7 +209,8 @@ def build(archive: Path, ap_dir: Path, out: Path) -> dict:
                 sections = []
                 for check in chunk:
                     sections.append({"name": check["name"], "item_count": 1,
-                                     "access_rules": [f"$hkss_reach|{check['id']}"]})
+                                     "access_rules": [f"$hkss_reach|{check['id']}"],
+                             "visibility_rules": [f"$hkss_in_seed|{check['id']}"]})
                     location_names[check["id"]] = check["key"]
                     location_mapping.setdefault(check["id"], []).append(f"@{map_name}/{location_name}/{check['name']}")
                 children.append({
@@ -237,7 +238,8 @@ def build(archive: Path, ap_dir: Path, out: Path) -> dict:
         sections = []
         for check in ordered:
             sections.append({"name": check["name"], "item_count": 1,
-                             "access_rules": [f"$hkss_reach|{check['id']}"]})
+                             "access_rules": [f"$hkss_reach|{check['id']}"],
+                             "visibility_rules": [f"$hkss_in_seed|{check['id']}"]})
             location_mapping.setdefault(check["id"], []).append(f"@{WHITE_PALACE_MAP}/{location_name}/{check['name']}")
         wp_children.append({
             "name": location_name,

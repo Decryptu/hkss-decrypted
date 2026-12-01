@@ -214,7 +214,14 @@ class PackRunner:
 
         if absent_id is not None:
             absent_obj = g.Tracker.FindObjectForCode(g.Tracker, g.LOCATION_MAPPING[absent_id][1])
-            assert absent_obj.AvailableChestCount == 0, "Absent location should be cleared on connect"
+            assert absent_obj.AvailableChestCount == 1, "Absent location should not be shown as done"
+            assert not g.hkss_in_seed(str(absent_id)), "Absent location should be hidden on connect"
+        assert all(g.hkss_in_seed(str(lid)) for lid in present_ids), "Seed locations should stay visible"
+        for game_node in locs_json:
+            for group in game_node.get("children", []):
+                for section in group.get("sections", []):
+                    rules = section.get("visibility_rules", [])
+                    assert len(rules) == 1 and rules[0].startswith("$hkss_in_seed|"),                         f"Section {section['name']} needs a seed visibility rule"
 
         for loc_id in (hk_loc_id, ss_loc_id):
             obj = g.Tracker.FindObjectForCode(g.Tracker, g.LOCATION_MAPPING[loc_id][1])

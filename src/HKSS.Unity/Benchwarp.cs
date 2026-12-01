@@ -170,7 +170,7 @@ internal sealed class Benchwarp : MonoBehaviour
             {
                 SceneName = pd.respawnScene,
                 MarkerName = pd.respawnMarkerName,
-                RespawnType = pd.respawnType > 0 ? pd.respawnType : 1,
+                RespawnType = Math.Max(pd.respawnType, 0),
                 DisplayName = "Last Bench",
             };
             return TryWarpToBench(current);
@@ -237,7 +237,8 @@ internal sealed class Benchwarp : MonoBehaviour
 
         pd.respawnScene = bench.SceneName;
         pd.respawnMarkerName = bench.MarkerName;
-        pd.respawnType = bench.RespawnType > 0 ? bench.RespawnType : 1;
+        // Type 0 is a standing respawn (random starts): forcing 1 would wait for a bench that is not there.
+        pd.respawnType = Math.Max(bench.RespawnType, 0);
         pd.atBench = false;
 
         if (!string.IsNullOrWhiteSpace(bench.MapZoneName)

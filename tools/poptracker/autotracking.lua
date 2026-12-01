@@ -27,9 +27,10 @@ local function reset_locations()
     end
 end
 
--- Checks that are not in this slot (excluded by its options) are shown as done.
-local function clear_absent_locations()
+-- Checks that are not in this slot (excluded by its options) are hidden (see hkss_in_seed).
+local function collect_seed_locations()
     if not Archipelago.MissingLocations or not Archipelago.CheckedLocations then
+        LOGIC.in_seed = nil
         return
     end
     local present = {}
@@ -39,16 +40,7 @@ local function clear_absent_locations()
     for _, id in ipairs(Archipelago.CheckedLocations) do
         present[id] = true
     end
-    for id, entry in pairs(LOCATION_MAPPING) do
-        if not present[id] then
-            for _, target in ipairs(entry) do
-                local object = Tracker:FindObjectForCode(target)
-                if object then
-                    object.AvailableChestCount = 0
-                end
-            end
-        end
-    end
+    LOGIC.in_seed = present
 end
 
 -- Logic is re-evaluated on the next frame (see logic.lua).
@@ -63,7 +55,7 @@ function onClear(slot_data)
     LOGIC.set_slot(slot_data)
     reset_locations()
     reset_items()
-    clear_absent_locations()
+    collect_seed_locations()
     touch_logic()
 end
 

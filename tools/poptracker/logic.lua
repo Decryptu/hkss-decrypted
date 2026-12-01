@@ -11,6 +11,7 @@ LOGIC = {
     dirty = true,
     running = false,
     reachable = nil,    -- [location id] = true, from the last finished evaluation
+    in_seed = nil,      -- [location id] = true for the connected slot's locations
 }
 
 function LOGIC.changed()
@@ -88,6 +89,12 @@ end
 function hkss_reach(id)
     if not LOGIC.reachable then return true end
     return LOGIC.reachable[tonumber(id)] == true
+end
+
+-- Checks the slot's options left out are hidden rather than shown as done.
+function hkss_in_seed(id)
+    if not LOGIC.in_seed then return true end
+    return LOGIC.in_seed[tonumber(id)] == true
 end
 
 ScriptHost:AddOnFrameHandler("hkss logic", function()

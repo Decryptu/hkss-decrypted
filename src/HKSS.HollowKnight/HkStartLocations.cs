@@ -5,6 +5,7 @@ using System.IO;
 using GlobalEnums;
 using HKSS.Unity;
 using ItemChanger;
+using ItemChanger.Util;
 using ItemChanger.Extensions;
 using ItemChanger.Modules;
 using Newtonsoft.Json;
@@ -88,11 +89,37 @@ public sealed class HkStartLocationSceneEditsModule : Module
     public override void Initialize()
     {
         ToggleSceneHooks(true);
+        Events.OnEnterGame += ReapplyStartSceneFlags;
+        Events.OnBeginSceneTransition += ReapplyStartSceneFlags;
     }
 
     public override void Unload()
     {
         ToggleSceneHooks(false);
+        Events.OnEnterGame -= ReapplyStartSceneFlags;
+        Events.OnBeginSceneTransition -= ReapplyStartSceneFlags;
+    }
+
+    private void ReapplyStartSceneFlags(Transition _) => ReapplyStartSceneFlags();
+
+    // The flags are first written when the run is set up, but they only reach the save file with
+    // the game's next save. After a crash or Alt+F4 before that, the vine would be back up and,
+    // with only the downward nail, the start would be a soft lock. Writing them again is harmless.
+    private void ReapplyStartSceneFlags()
+    {
+        if (GameManager.instance == null) return;
+        switch (StartLocationName)
+        {
+            case HkStartLocationNames.FarGreenpath:
+                SceneDataUtil.Save(SceneNames.Fungus1_13, "Vine Platform (1)");
+                SceneDataUtil.Save(SceneNames.Fungus1_13, "Vine Platform (2)");
+                break;
+
+            case HkStartLocationNames.LowerGreenpath:
+                if (RandomizeNail)
+                    SceneDataUtil.Save(SceneNames.Fungus1_13, "Vine Platform");
+                break;
+        }
     }
 
     private void ToggleSceneHooks(bool enable)
