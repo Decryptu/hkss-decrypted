@@ -28,6 +28,9 @@ SS_FALLBACK_ROOMS = {
     "Underworks: Needolin Lore #1": "Library_12b",
 }
 
+# The unillustrated crest chamber is entered through the Ruined Chapel interior.
+SS_INTERIOR_TO_MAP_ROOM = {"Tut_05": "Tut_04"}
+
 DEFAULT_ROOMS = (
     REPO_ROOT / "local/reference/hk-randomizermod/RandomizerMod/Resources/Data/rooms.json"
 )
@@ -351,6 +354,11 @@ def export(archive: Path, ap_dir: Path, rooms_path: Path) -> dict:
                     elif room.lower() in ss_mapped_ci:
                         map_room = ss_mapped_ci[room.lower()]
                 label = raw
+            if not map_room and room in SS_INTERIOR_TO_MAP_ROOM:
+                anchor = SS_INTERIOR_TO_MAP_ROOM[room]
+                if anchor in ss_map_areas:
+                    map_room = anchor
+                    areas = {ss_map_areas[anchor]}
         entry = {
             "id": code, "key": name, "game": game, "name": label,
             "areas": sorted(areas), "types": sorted(check_types),
