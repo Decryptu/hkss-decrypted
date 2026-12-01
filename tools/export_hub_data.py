@@ -19,6 +19,14 @@ from test_apworld import DEFAULT_AP_DIR, DEFAULT_APWORLD, REPO_ROOT
 SS_MARKER_MANIFEST = REPO_ROOT / "src/HKSS.Silksong/Randomizer/CheckMapMarkerManifest.cs"
 MAP_GEOMETRY = REPO_ROOT / "data/map_geometry.json"
 
+# Checks missing room assignments in the marker manifest and room graph.
+SS_FALLBACK_ROOMS = {
+    "Fleatopia - Rosary Necklace": "Aqueduct_05",
+    "Fleatopia - Rosary String": "Aqueduct_05",
+    "Grand bellway hidden chest": "Song_24",
+    "Underworks: Needolin Lore": "Under_20",
+    "Underworks: Needolin Lore #1": "Library_12b",
+}
 
 DEFAULT_ROOMS = (
     REPO_ROOT / "local/reference/hk-randomizermod/RandomizerMod/Resources/Data/rooms.json"
@@ -191,7 +199,8 @@ def export(archive: Path, ap_dir: Path, rooms_path: Path) -> dict:
         if transition.target.room_id and transition.is_compilable
     )
     geom = json.loads(MAP_GEOMETRY.read_text(encoding="utf-8")) if MAP_GEOMETRY.exists() else {}
-    ss_mapped_rooms = {r["id"] for r in geom.get("SS", {}).get("rooms", [])}
+    ss_map_areas = {r["id"]: r["area"] for r in geom.get("SS", {}).get("rooms", [])}
+    ss_mapped_rooms = set(ss_map_areas)
     hk_mapped_rooms = {r["id"] for r in geom.get("HK", {}).get("rooms", [])} | {
         r["id"] for r in geom.get("HK", {}).get("whitePalace", {}).get("rooms", [])
     }
@@ -332,6 +341,10 @@ def export(archive: Path, ap_dir: Path, rooms_path: Path) -> dict:
                     "First Kill" if raw.startswith("First Kill: ") else "Other"
                 }
                 room = ss_manifest_rooms.get(raw) or ss_check_rooms.get(raw) or first_kill_rooms.get(raw)
+                if not room and (fallback_room := SS_FALLBACK_ROOMS.get(raw)):
+                    room = fallback_room
+                    if areas == {"Unmapped"} and room in ss_map_areas:
+                        areas = {ss_map_areas[room]}
                 if room:
                     if room in ss_mapped_rooms:
                         map_room = room
