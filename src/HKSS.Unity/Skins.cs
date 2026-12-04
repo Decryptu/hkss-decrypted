@@ -82,11 +82,12 @@ internal sealed class Skins : MonoBehaviour
         if (!string.IsNullOrEmpty(_applied)) _applier.OnSceneChanged();
     }
 
-    internal void Rescan()
+    /// <summary>Lists the skins again. <paramref name="reapply"/> also reloads the worn one from disk.</summary>
+    internal void Rescan(bool reapply = true)
     {
         _skins = SkinLibrary.List(_root, HkssPlugin.ThisGame);
         HkssPlugin.Log.LogInfo($"[Skins] {_skins.Count} skin(s) in {Folder}.");
-        _applied = null;
+        if (reapply) _applied = null;
     }
 
     private static string Wanted
@@ -159,7 +160,8 @@ internal sealed class Skins : MonoBehaviour
             HkssPlugin.Log.LogWarning($"[Skins] Could not update {marker}: {e.Message}");
         }
         HkssPlugin.Log.LogInfo($"[Skins] Example skin written in {timer.ElapsedMilliseconds} ms.");
-        Rescan();
+        // A new folder next to the worn skin does not change it, so it is not loaded again.
+        Rescan(reapply: false);
     }
 
     private void LateUpdate()
