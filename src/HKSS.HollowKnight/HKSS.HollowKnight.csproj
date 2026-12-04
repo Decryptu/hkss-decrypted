@@ -10,5 +10,6 @@
     <ProjectReference Include="..\HKSS.HollowKnight.ItemChanger\HKSS.HollowKnight.ItemChanger.csproj" />
     <Reference Include="TeamCherry.Localization" HintPath="$(GameManaged)\TeamCherry.Localization.dll" Private="false" />
     <EmbeddedResource Include="Data\starts.json" LogicalName="HKSS.HollowKnight.Data.starts.json" />
+    <EmbeddedResource Include="Data\legacy-layouts.json" LogicalName="HKSS.HollowKnight.Data.legacy-layouts.json" />
   </ItemGroup>
 </Project>

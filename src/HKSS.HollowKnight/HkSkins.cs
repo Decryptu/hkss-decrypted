@@ -2,7 +2,8 @@
 // CustomKnight/Skin/Base/SkinManager.cs and Skin/Base/SkinableItems/** at
 // 46cf73415dd29baa2fed98a9939f58f0c488bf12, MIT License, Copyright (c) 2024 CustomKnight.
 // The skin folder layout and the objects each sheet belongs to are Custom Knight's, so existing
-// Custom Knight skins work unchanged. Preloaded objects (Cloak, Shriek, Wings, ...), per-object
+// Custom Knight skins work unchanged (sheets drawn on 1.5.78's layout are moved to the current
+// one by HkLegacyLayouts). Preloaded objects (Cloak, Shriek, Wings, ...), per-object
 // swaps and inventory icons other than charms are not covered.
 using System;
 using System.Collections.Generic;
@@ -88,6 +89,7 @@ internal sealed class HkSkins : ISkinApplier
     {
         RestoreCharms();
         SkinTextures.RestoreAll();
+        HkLegacyLayouts.Reset();
         _skin = skin;
         _reportedMisses.Clear();
         if (skin == null) return;
@@ -191,7 +193,7 @@ internal sealed class HkSkins : ISkinApplier
                 foreach (Material? material in find())
                 {
                     if (material == null) continue;
-                    SkinTextures.SetTexture(material, tex);
+                    SkinTextures.SetTexture(material, HkLegacyLayouts.Upgrade(material, tex, sheet));
                     applied++;
                 }
             }
