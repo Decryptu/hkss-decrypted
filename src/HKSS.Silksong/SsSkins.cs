@@ -14,7 +14,7 @@ using Object = UnityEngine.Object;
 namespace HKSS.Silksong;
 
 /// <summary>
-/// Puts a Patchwork or Stitchwork pack on Hornet, her effects and the HUD: tk2d atlases are rebuilt
+/// Puts a Patchwork, Stitchwork or Customizer pack on Hornet, her effects and the HUD: tk2d atlases are rebuilt
 /// from the pack's sheets and sprite images, and Unity sprites (T2D) are swapped where they show.
 /// </summary>
 internal sealed class SsSkins : ISkinApplier
@@ -31,6 +31,7 @@ internal sealed class SsSkins : ISkinApplier
     private readonly Dictionary<Sprite, Sprite> _t2dOriginals = new();
     private readonly HashSet<SpriteRenderer> _watchedRenderers = new();
     private readonly HashSet<Image> _watchedImages = new();
+    private readonly HashSet<string> _reportedSheets = new(StringComparer.OrdinalIgnoreCase);
     private float _nextScan;
 
     public bool Ready
@@ -76,6 +77,7 @@ internal sealed class SsSkins : ISkinApplier
         SkinTextures.RestoreAll();
         _atlases.Clear();
         _t2d.Clear();
+        _reportedSheets.Clear();
         _index = skin == null ? SkinPackIndex.Empty : SkinPackIndex.Load(skin.ContentDir);
         if (skin == null) return;
 
@@ -109,6 +111,7 @@ internal sealed class SsSkins : ISkinApplier
         + "  Stitchwork\\Sprites\\T2D\\<Atlas>\\<Sprite>.png    one HUD or effect sprite\r\n"
         + "  Stitchwork\\pack.json                           the name shown in the Skins tab\r\n"
         + "A pack downloaded from Thunderstore can be extracted here as it is.\r\n"
+        + "Customizer packs (a folder per collection such as Knight\\atlas0.png, plus a Texture2D folder) work as they are too.\r\n"
         + "\r\n"
         + "To add a pack, put its folder next to this one, then pick it in the F6 Skins tab (Rescan if the game is open).\r\n"
         + "Delete this folder if you do not want the example; it will not come back.\r\n";
@@ -215,9 +218,9 @@ internal sealed class SsSkins : ISkinApplier
             if (written.Count >= 3) break;
             Sprite sprite = renderer.sprite;
             string textureName = sprite.texture.name ?? string.Empty;
-            bool packed = textureName.Contains("-BC7-") || textureName.Contains("DXT5|BC3-");
+            bool packed = SkinPackIndex.IsPackedTexture(textureName);
             string file = packed
-                ? System.IO.Path.Combine("T2D", CleanTextureName(textureName), sprite.name + ".png")
+                ? System.IO.Path.Combine("T2D", SkinPackIndex.AtlasName(textureName), sprite.name + ".png")
                 : System.IO.Path.Combine("T2D", textureName + ".png");
             HkssPlugin.Log.LogInfo($"[dev] texture '{textureName}' sprite '{sprite.name}' rect {sprite.rect} tex {sprite.texture.width}x{sprite.texture.height}");
             if (!written.Add(file)) continue;
@@ -347,43 +350,32 @@ internal sealed class SsSkins : ISkinApplier
         Texture2D? texture = original.texture;
         if (texture == null) return null;
         string textureName = texture.name ?? string.Empty;
-        bool packed = textureName.Contains("-BC7-") || textureName.Contains("DXT5|BC3-");
-        string atlas = packed ? CleanTextureName(textureName) : textureName;
+        bool packed = SkinPackIndex.IsPackedTexture(textureName);
 
         string? path = packed
-            ? _index.T2DSprite(atlas, original.name)
+            ? _index.T2DSprite(SkinPackIndex.AtlasName(textureName), original.name)
             : _index.T2DSprite(null, textureName) ?? _index.T2DSprite(null, original.name);
         if (path != null && SkinTextures.Load(path) is Texture2D image)
             return SkinTextures.MakeSprite(image, original);
 
-        // A whole replacement atlas keeps every sprite's rectangle.
-        string? sheetPath = _index.T2DSheet(atlas);
+        // A whole replacement texture keeps every sprite's rectangle, scaled if the sheet was redrawn
+        // at another resolution with the same proportions.
+        string? sheetPath = _index.T2DSheetFor(textureName);
         if (sheetPath == null || SkinTextures.Load(sheetPath) is not Texture2D sheet) return null;
-        if (sheet.width != texture.width || sheet.height != texture.height)
+        float scale = (float)sheet.width / texture.width;
+        if (Mathf.Abs(sheet.height - texture.height * scale) > 1f)
         {
-            HkssPlugin.Log.LogWarning($"[Skins] {sheetPath} must be {texture.width}x{texture.height} like the game's atlas.");
+            if (_reportedSheets.Add(sheetPath))
+                HkssPlugin.Log.LogWarning($"[Skins] {sheetPath} must have the proportions of the game's {texture.width}x{texture.height} texture.");
             return null;
         }
-        Rect rect = original.textureRect;
+        Rect source = original.textureRect;
+        var rect = new Rect(source.x * scale, source.y * scale, source.width * scale, source.height * scale);
         Vector2 pivot = new(original.pivot.x / original.rect.width, original.pivot.y / original.rect.height);
-        Sprite sprite = Sprite.Create(sheet, rect, pivot, original.pixelsPerUnit);
+        Sprite sprite = Sprite.Create(sheet, rect, pivot, original.pixelsPerUnit * scale);
         sprite.name = original.name;
         SkinTextures.TrackOwned(sprite);
         return sprite;
-    }
-
-    // "sactx-0-2048x2048-BC7-Hud-1a2b3c4d" -> "Hud": the atlas name without its prefix and hash.
-    private static string CleanTextureName(string textureName)
-    {
-        foreach (string marker in new[] { "-BC7-", "DXT5|BC3-" })
-        {
-            int at = textureName.IndexOf(marker, StringComparison.Ordinal);
-            if (at < 0) continue;
-            string rest = textureName.Substring(at + marker.Length);
-            int dash = rest.LastIndexOf('-');
-            return dash > 0 ? rest.Substring(0, dash) : rest;
-        }
-        return textureName;
     }
 
     private void RestoreT2D()

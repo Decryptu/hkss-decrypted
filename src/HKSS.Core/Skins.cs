@@ -27,7 +27,8 @@ public sealed class SkinInfo
     /// <summary>
     /// The folder that holds the images. For Hollow Knight it is the Custom Knight skin folder (with
     /// <c>Knight.png</c> and the rest); for Silksong it is the pack's <c>Stitchwork</c> or
-    /// <c>Patchwork</c> folder, which holds <c>Sprites</c> and <c>Spritesheets</c>.
+    /// <c>Patchwork</c> folder, which holds <c>Sprites</c> and <c>Spritesheets</c>, or the folder of a
+    /// Customizer pack, which holds one folder per tk2d collection and a <c>Texture2D</c> folder.
     /// </summary>
     public string ContentDir { get; }
 }
@@ -35,7 +36,7 @@ public sealed class SkinInfo
 /// <summary>
 /// Finds installed skins. Skins are shared by every run: they live in the HKSS folder, next to
 /// <c>runs</c>, in <c>skins/hollow_knight</c> (Custom Knight skin folders) and <c>skins/silksong</c>
-/// (Patchwork or Stitchwork packs).
+/// (Patchwork, Stitchwork or Customizer packs).
 /// </summary>
 public static class SkinLibrary
 {
@@ -149,7 +150,7 @@ public static class SkinLibrary
     }
 
     private static bool IsPackContent(string dir) =>
-        Directory.Exists(Path.Combine(dir, "Sprites")) || Directory.Exists(Path.Combine(dir, "Spritesheets"));
+        SkinPackIndex.IsPatchworkLayout(dir) || SkinPackIndex.IsCustomizerLayout(dir);
 
     private static bool HasPng(string dir)
     {
@@ -184,6 +185,13 @@ public static class SkinLibrary
 /// <item><c>Sprites/T2D/{Atlas}/{Sprite}.png</c> or <c>Sprites/T2D/{Sprite}.png</c>: one Unity sprite</item>
 /// <item><c>Spritesheets/T2D/{Atlas}.png</c>: a whole Unity sprite atlas</item>
 /// </list>
+/// Customizer packs use their own layout, read into the same index:
+/// <list type="bullet">
+/// <item><c>{Collection}/{Material}.png</c>: a whole tk2d atlas</item>
+/// <item><c>Texture2D/{Texture}.png</c>: a whole Unity texture, named as the game names it
+/// (<c>sactx-0-2048x2048-BC7-Hud-1a2b3c4d</c>, with <c>|</c> written as <c>_</c>)</item>
+/// <item><c>layered_images/{Sprite}.png</c>: one Unity sprite</item>
+/// </list>
 /// Names are matched without regard to case.
 /// </summary>
 public sealed class SkinPackIndex
@@ -201,16 +209,51 @@ public sealed class SkinPackIndex
 
     public int SpriteCount { get; private set; }
     public int SheetCount => _sheets.Values.Sum(m => m.Count);
-    public int T2DCount => _t2dFlat.Count + _t2dSprites.Values.Sum(a => a.Count) + _t2dSheets.Count;
+    public int T2DCount => _t2dFlat.Count + _t2dSprites.Values.Sum(a => a.Count) + _t2dSheets.Values.Distinct(Names).Count();
     public bool HasT2D => T2DCount > 0;
+
+    private const string CustomizerTextures = "Texture2D";
+    private const string CustomizerSprites = "layered_images";
 
     public static SkinPackIndex Load(string contentDir)
     {
         var index = new SkinPackIndex();
-        index.ScanSprites(Path.Combine(contentDir, "Sprites"));
-        index.ScanSheets(Path.Combine(contentDir, "Spritesheets"));
+        if (IsPatchworkLayout(contentDir))
+        {
+            index.ScanSprites(Path.Combine(contentDir, "Sprites"));
+            index.ScanSheets(Path.Combine(contentDir, "Spritesheets"));
+        }
+        else
+        {
+            index.ScanCustomizer(contentDir);
+        }
         return index;
     }
+
+    public static bool IsPatchworkLayout(string dir) =>
+        Directory.Exists(Path.Combine(dir, "Sprites")) || Directory.Exists(Path.Combine(dir, "Spritesheets"));
+
+    /// <summary>A Customizer pack: a Texture2D folder, or collection folders holding atlas sheets.</summary>
+    public static bool IsCustomizerLayout(string dir)
+    {
+        if (Directory.Exists(Path.Combine(dir, CustomizerTextures))) return true;
+        foreach (string sub in SkinLibrary.SafeDirectories(dir))
+        {
+            try
+            {
+                if (Directory.EnumerateFiles(sub, "atlas*.png").Any(f => IsAtlasName(Path.GetFileNameWithoutExtension(f))))
+                    return true;
+            }
+            catch (Exception)
+            {
+                // An unreadable folder is not part of a pack.
+            }
+        }
+        return false;
+    }
+
+    private static bool IsAtlasName(string name) =>
+        name.Length > 5 && name.StartsWith("atlas", StringComparison.OrdinalIgnoreCase) && name.Substring(5).All(char.IsDigit);
 
     /// <summary>True when the pack changes anything in this tk2d collection.</summary>
     public bool Touches(string collection) => _sprites.ContainsKey(collection) || _sheets.ContainsKey(collection);
@@ -231,6 +274,50 @@ public sealed class SkinPackIndex
     }
 
     public string? T2DSheet(string atlas) => _t2dSheets.TryGetValue(atlas, out string path) ? path : null;
+
+    /// <summary>
+    /// The whole-texture replacement for a game texture. Tries the exact name, then the name without
+    /// its hash, then (for the first page of a packed atlas only) the bare atlas name Patchwork uses.
+    /// Later pages of a multi-page atlas never fall back to the bare name, which means page 0.
+    /// </summary>
+    public string? T2DSheetFor(string textureName)
+    {
+        if (string.IsNullOrEmpty(textureName) || _t2dSheets.Count == 0) return null;
+        string name = FileSafe(textureName);
+        if (T2DSheet(name) is string exact) return exact;
+        if (!TryParsePacked(name, out int page, out string atlas, out string withoutHash)) return null;
+        return T2DSheet(withoutHash) ?? (page == 0 ? T2DSheet(atlas) : null);
+    }
+
+    /// <summary>"sactx-0-2048x2048-BC7-Hud-1a2b3c4d" -> "Hud": a packed atlas name without prefix and hash.</summary>
+    public static string AtlasName(string textureName) =>
+        TryParsePacked(FileSafe(textureName), out _, out string atlas, out _) ? atlas : textureName;
+
+    /// <summary>True for the game's packed sprite atlases (<c>sactx-{page}-{w}x{h}-{format}-{atlas}-{hash}</c>).</summary>
+    public static bool IsPackedTexture(string textureName) => TryParsePacked(FileSafe(textureName), out _, out _, out _);
+
+    private static string FileSafe(string name) => name.Replace('|', '_');
+
+    private static bool TryParsePacked(string name, out int page, out string atlas, out string withoutHash)
+    {
+        page = 0;
+        atlas = withoutHash = name;
+        if (!name.StartsWith("sactx-", StringComparison.OrdinalIgnoreCase)) return false;
+        // sactx-0-2048x2048-BC7-Hud-1a2b3c4d / sactx-0-512x512-DXT5_BC3-Hornet_Frost-89c4a0ee
+        string[] parts = name.Split('-');
+        if (parts.Length < 6 || !int.TryParse(parts[1], out page)) return false;
+        int hashAt = name.LastIndexOf('-');
+        withoutHash = name.Substring(0, hashAt);
+        int formatEnd = 0;
+        for (int i = 0, dashes = 0; i < name.Length; i++)
+        {
+            if (name[i] != '-') continue;
+            if (++dashes == 4) { formatEnd = i; break; }
+        }
+        if (formatEnd <= 0 || formatEnd >= hashAt) return false;
+        atlas = name.Substring(formatEnd + 1, hashAt - formatEnd - 1);
+        return atlas.Length > 0;
+    }
 
     private void ScanSprites(string root)
     {
@@ -254,6 +341,33 @@ public sealed class SkinPackIndex
         }
     }
 
+    private void ScanCustomizer(string root)
+    {
+        foreach (string[] parts in PngParts(root))
+        {
+            string name = parts[parts.Length - 1];
+            if (Names.Equals(parts[0], CustomizerTextures))
+            {
+                if (parts.Length == 2) AddT2DSheet(name, Join(root, parts));
+                continue;
+            }
+            if (Names.Equals(parts[0], CustomizerSprites))
+            {
+                if (parts.Length == 2) _t2dFlat[name] = Join(root, parts);
+                continue;
+            }
+            if (parts.Length == 2 && IsAtlasName(name)) Add(_sheets, parts[0], name, Join(root, parts));
+        }
+    }
+
+    // A texture's hash changes between game builds, so a packed name is also found without it.
+    private void AddT2DSheet(string name, string path)
+    {
+        _t2dSheets[name] = path;
+        if (TryParsePacked(name, out _, out _, out string withoutHash) && !_t2dSheets.ContainsKey(withoutHash))
+            _t2dSheets[withoutHash] = path;
+    }
+
     private void ScanSheets(string root)
     {
         foreach (string[] parts in PngParts(root))
@@ -261,7 +375,7 @@ public sealed class SkinPackIndex
             string name = parts[parts.Length - 1];
             if (Names.Equals(parts[0], T2D) && parts.Length == 2)
             {
-                _t2dSheets[name] = Join(root, parts);
+                AddT2DSheet(name, Join(root, parts));
                 continue;
             }
             if (parts.Length < 2) continue;

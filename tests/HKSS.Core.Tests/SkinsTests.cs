@@ -103,6 +103,46 @@ public sealed class SkinsTests : IDisposable
         Assert.Equal(3, index.T2DCount);
     }
 
+    [Fact]
+    public void CustomizerPack_IsFoundAndIndexed()
+    {
+        string sheet = Touch("silksong", "White-Hornet", "White Knight", "Knight", "atlas0.png");
+        Touch("silksong", "White-Hornet", "White Knight", "Knight", "info.png");
+        string hud = Touch("silksong", "White-Hornet", "White Knight", "Texture2D", "sactx-0-2048x2048-BC7-HUD_evolve-3a10e012.png");
+        string page1 = Touch("silksong", "White-Hornet", "White Knight", "Texture2D", "sactx-1-2048x2048-BC7-Hornet-5bdf1644.png");
+        string bare = Touch("silksong", "White-Hornet", "White Knight", "Texture2D", "diving_bell_bench_grab0001.png");
+        string layered = Touch("silksong", "White-Hornet", "White Knight", "layered_images", "Inv_0029_spell.png");
+
+        var skins = SkinLibrary.List(_root, GameId.Silksong);
+        Assert.Single(skins);
+        Assert.EndsWith("White Knight", skins[0].ContentDir);
+
+        var index = SkinPackIndex.Load(skins[0].ContentDir);
+        Assert.True(index.Touches("Knight"));
+        Assert.Equal(sheet, index.Sheet("Knight", "atlas0"));
+        Assert.Null(index.Sheet("Knight", "info"));
+        Assert.Equal(hud, index.T2DSheetFor("sactx-0-2048x2048-BC7-HUD_evolve-3a10e012"));
+        Assert.Equal(hud, index.T2DSheetFor("sactx-0-2048x2048-BC7-HUD_evolve-ffffffff"));
+        Assert.Equal(page1, index.T2DSheetFor("sactx-1-2048x2048-BC7-Hornet-5bdf1644"));
+        Assert.Null(index.T2DSheetFor("sactx-0-4096x4096-BC7-Hornet-5bdf1644"));
+        Assert.Equal(bare, index.T2DSheetFor("diving_bell_bench_grab0001"));
+        Assert.Equal(layered, index.T2DSprite("Inventory", "Inv_0029_spell"));
+    }
+
+    [Fact]
+    public void T2DSheet_PatchworkNameOnlyCoversTheFirstPage()
+    {
+        string content = Path.Combine(_root, "pack");
+        string sheet = Touch("pack", "Spritesheets", "T2D", "Abyss_Last_Dive.png");
+        var index = SkinPackIndex.Load(content);
+
+        Assert.Equal(sheet, index.T2DSheetFor("sactx-0-2048x2048-BC7-Abyss_Last_Dive-bbfc1606"));
+        Assert.Null(index.T2DSheetFor("sactx-2-2048x2048-BC7-Abyss_Last_Dive-bbfc1606"));
+        Assert.Equal(sheet, index.T2DSheetFor("sactx-0-512x512-DXT5|BC3-Abyss_Last_Dive-bbfc1606"));
+        Assert.Equal("Hornet Frost", SkinPackIndex.AtlasName("sactx-0-512x512-DXT5|BC3-Hornet Frost-89c4a0ee"));
+        Assert.False(SkinPackIndex.IsPackedTexture("atlas0"));
+    }
+
     private static string[] Ids(System.Collections.Generic.IReadOnlyList<SkinInfo> skins)
     {
         var ids = new string[skins.Count];

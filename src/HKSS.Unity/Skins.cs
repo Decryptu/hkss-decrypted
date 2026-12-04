@@ -252,7 +252,7 @@ internal sealed class Skins : MonoBehaviour
     internal void DrawTab(GUIStyle section, GUIStyle label, Color accent)
     {
         string character = HkssPlugin.ThisGame == GameId.HollowKnight ? "the Knight" : "Hornet";
-        string format = HkssPlugin.ThisGame == GameId.HollowKnight ? "Custom Knight skins" : "Patchwork or Stitchwork packs";
+        string format = HkssPlugin.ThisGame == GameId.HollowKnight ? "Custom Knight skins" : "Patchwork, Stitchwork or Customizer packs";
 
         GUILayout.Label($"Skin for {character}", section);
         PlayerOptions.RandomSkinAtBench.Value = GUILayout.Toggle(PlayerOptions.RandomSkinAtBench.Value,
