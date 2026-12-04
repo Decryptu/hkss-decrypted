@@ -10,12 +10,10 @@ pub struct Install {
     pub beta: Option<String>,
 }
 
+/// Steam's own process is the test. Its `ActiveProcess\pid` registry value is not: a second
+/// `steam.exe` started with a `steam://` link resets it to 0 on exit while Steam keeps running.
 pub fn is_running() -> bool {
-    let reg_active = RegKey::predef(HKEY_CURRENT_USER)
-        .open_subkey(r"Software\Valve\Steam\ActiveProcess")
-        .and_then(|key| key.get_value::<u32, _>("pid"))
-        .is_ok_and(|pid| pid != 0);
-    reg_active && process::is_running("steam.exe")
+    process::is_running("steam.exe")
 }
 
 pub fn find(game: Game) -> Option<Install> {
