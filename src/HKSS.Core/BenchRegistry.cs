@@ -199,27 +199,27 @@ public static class BenchCatalog
     private static readonly Dictionary<string, (string Area, string Name)> HkBenchesByScene = new(StringComparer.OrdinalIgnoreCase)
     {
         ["Town"] = ("Dirtmouth", "Dirtmouth"),
-        ["Room_Mato"] = ("Howling Cliffs", "Mato's Hut"),
+        ["Room_nailmaster"] = ("Howling Cliffs", "Mato's Hut"),
         ["Crossroads_04"] = ("Forgotten Crossroads", "Salubra"),
         ["Crossroads_30"] = ("Forgotten Crossroads", "Hot Springs"),
         ["Crossroads_47"] = ("Forgotten Crossroads", "Crossroads Stag"),
         ["Crossroads_ShamanTemple"] = ("Forgotten Crossroads", "Ancestral Mound"),
         ["Room_Final_Boss_Atrium"] = ("Forgotten Crossroads", "Black Egg Temple"),
         ["Fungus1_01b"] = ("Greenpath", "Waterfall"),
-        ["Fungus1_15"] = ("Greenpath", "Stone Sanctuary"),
+        ["Fungus1_37"] = ("Greenpath", "Stone Sanctuary"),
         ["Fungus1_16_alt"] = ("Greenpath", "Greenpath Stag"),
         ["Fungus1_31"] = ("Greenpath", "Toll Bench"),
-        ["Fungus1_37"] = ("Greenpath", "Nailmaster Sheo"),
+        ["Fungus1_15"] = ("Greenpath", "Nailmaster Sheo"),
         ["Room_Slug_Shrine"] = ("Greenpath", "Lake of Unn"),
         ["Fungus3_archive"] = ("Fog Canyon", "Teacher's Archives"),
         ["Fungus2_02"] = ("Fungal Wastes", "Queen's Station"),
-        ["Fungus2_13"] = ("Fungal Wastes", "Leg Eater"),
-        ["Fungus2_26"] = ("Fungal Wastes", "Bretta"),
+        ["Fungus2_26"] = ("Fungal Wastes", "Leg Eater"),
+        ["Fungus2_13"] = ("Fungal Wastes", "Bretta"),
         ["Fungus2_31"] = ("Fungal Wastes", "Mantis Village"),
         ["Ruins1_02"] = ("City of Tears", "Quirrel"),
-        ["Ruins1_18"] = ("City of Tears", "Toll Bench"),
+        ["Ruins1_31"] = ("City of Tears", "Toll Bench"),
         ["Ruins1_29"] = ("City of Tears", "City Storerooms"),
-        ["Ruins1_31"] = ("City of Tears", "Watcher's Spire"),
+        ["Ruins1_18"] = ("City of Tears", "Watcher's Spire"),
         ["Ruins2_08"] = ("City of Tears", "King's Station"),
         ["Ruins_Bathhouse"] = ("City of Tears", "Pleasure House"),
         ["Waterways_02"] = ("Royal Waterways", "Waterways Bench"),
@@ -235,14 +235,13 @@ public static class BenchCatalog
         ["Deepnest_Spider_Town"] = ("Deepnest", "Beast's Den"),
         ["Abyss_18"] = ("Ancient Basin", "Basin Toll"),
         ["Abyss_22"] = ("Ancient Basin", "Hidden Station"),
-        ["Deepnest_East_06"] = ("Kingdom's Edge", "Camp Bench"),
-        ["Deepnest_East_13"] = ("Kingdom's Edge", "Colosseum"),
+        ["Deepnest_East_06"] = ("Kingdom's Edge", "Oro's Bench"),
+        ["Deepnest_East_13"] = ("Kingdom's Edge", "Camp Bench"),
         ["Room_Colosseum_02"] = ("Kingdom's Edge", "Colosseum Bench"),
-        ["Room_nailmaster"] = ("Kingdom's Edge", "Oro's Hut"),
         ["Hive_01"] = ("The Hive", "Hive Bench"),
-        ["Fungus3_40"] = ("Queen's Gardens", "Cornifer"),
+        ["Fungus1_24"] = ("Queen's Gardens", "Cornifer"),
         ["Fungus3_50"] = ("Queen's Gardens", "Gardens Toll"),
-        ["Fungus1_24"] = ("Queen's Gardens", "Gardens Stag"),
+        ["Fungus3_40"] = ("Queen's Gardens", "Gardens Stag"),
         ["White_Palace_01"] = ("White Palace", "Palace Entrance"),
         ["White_Palace_03_hub"] = ("White Palace", "Palace Atrium"),
         ["White_Palace_06"] = ("White Palace", "Palace Balcony"),
@@ -266,6 +265,16 @@ public static class BenchCatalog
         ["Slab_06"] = ("The Slab", "The Slab"),
     };
 
+    /// <summary>
+    /// Optional per-game room names (area, room) for benches missing from the curated tables.
+    /// Silksong sets this from its room geometry so uncatalogued benches get their sub-zone.
+    /// </summary>
+    public static Func<string, (string Area, string Room)?>? RoomNames { get; set; }
+
+    /// <summary>Scenes of the catalogued benches for a game.</summary>
+    public static IEnumerable<string> KnownScenes(GameId game) =>
+        (game == GameId.HollowKnight ? HkBenchesByScene : SsBenchesByScene).Keys;
+
     public static bool IsIgnoredMarker(string sceneName, string markerName)
     {
         if (string.IsNullOrWhiteSpace(sceneName) || string.IsNullOrWhiteSpace(markerName))
@@ -285,9 +294,21 @@ public static class BenchCatalog
         string? mapZoneName = null)
     {
         var table = game == GameId.HollowKnight ? HkBenchesByScene : SsBenchesByScene;
+        (string Area, string Room)? room = RoomNames?.Invoke(sceneName);
+        if (room is (string knownArea, _) && string.IsNullOrWhiteSpace(knownArea)) room = null;
+
         if (table.TryGetValue(sceneName, out var exact))
         {
-            return exact;
+            // The room data's sub-zone keeps catalogued and uncatalogued benches in the same groups.
+            return room is (string subZone, _) ? (subZone.Trim(), exact.Name) : exact;
+        }
+
+        if (room is (string roomArea, string roomName) && !string.IsNullOrWhiteSpace(roomName))
+        {
+            string trimmed = roomName.StartsWith(roomArea + " ", StringComparison.OrdinalIgnoreCase)
+                ? roomName.Substring(roomArea.Length + 1).Trim()
+                : roomName.Trim();
+            return (roomArea.Trim(), trimmed.Length > 0 ? trimmed : roomName.Trim());
         }
 
         string area = !string.IsNullOrWhiteSpace(mapZoneName)

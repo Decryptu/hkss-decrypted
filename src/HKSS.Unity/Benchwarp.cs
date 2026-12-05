@@ -13,6 +13,7 @@ namespace HKSS.Unity;
 /// Unified bench discovery tracker and Benchwarp manager for both Hollow Knight and Silksong.
 /// - F7 toggles the Benchwarp panel.
 /// - F8 warps immediately to the last rested bench.
+/// - On the map, the bench under the pointer warps with F7 (see <see cref="MapBenchPicker"/>).
 /// - Persists discovered benches per run in <c>saves/&lt;game&gt;/benches.json</c>.
 /// </summary>
 internal sealed class Benchwarp : MonoBehaviour
@@ -24,6 +25,9 @@ internal sealed class Benchwarp : MonoBehaviour
     private BenchStore _store = null!;
     private string _savePath = string.Empty;
     private bool _warping;
+    private bool _mapWarpPending;
+    private const float MapCloseDelay = 0.35f;
+    private const float MapCloseTimeout = 3f;
     private bool _panelOpen;
     private float _nextPollTime;
     private string _lastObservedKey = string.Empty;
@@ -80,7 +84,10 @@ internal sealed class Benchwarp : MonoBehaviour
         {
             if (PlayerOptions.Pressed(Shortcut.Benchwarp))
             {
-                SetPanelOpen(!_panelOpen);
+                if (!_panelOpen && MapBenchPicker.Hovered is BenchEntry aimed)
+                    TryWarpFromMap(aimed);
+                else
+                    SetPanelOpen(!_panelOpen);
             }
             else if (PlayerOptions.Pressed(Shortcut.LastBench) && !ApOverlay.IsPanelOpen && !_panelOpen)
             {
@@ -219,6 +226,33 @@ internal sealed class Benchwarp : MonoBehaviour
         _warping = true;
         StartCoroutine(WarpToBenchRoutine(bench));
         return true;
+    }
+
+    /// <summary>
+    /// Warp picked on the map: closes the inventory first, then warps once the player has control
+    /// back. The usual travel checks still apply and explain any refusal.
+    /// </summary>
+    internal bool TryWarpFromMap(BenchEntry bench)
+    {
+        if (bench == null || _warping || _mapWarpPending) return false;
+        string? currentScene = GameManager._instance?.GetSceneNameString();
+        if (SealGuard.ShouldBlock(currentScene, bench.SceneName)) return false;
+        StartCoroutine(WarpAfterMapCloses(bench));
+        return true;
+    }
+
+    private IEnumerator WarpAfterMapCloses(BenchEntry bench)
+    {
+        _mapWarpPending = true;
+        // The game sends this before its own scene transitions: it closes the inventory and leaves
+        // input locked for the transition to restore, so the warp skips only the input-lock check.
+        GameManager._instance?.inventoryFSM?.SendEvent("INVENTORY CANCEL");
+        float start = Time.unscaledTime;
+        yield return new WaitForSecondsRealtime(MapCloseDelay);
+        while (Time.unscaledTime < start + MapCloseTimeout && !TravelGuard.CanLeave(out _, recoverInputLock: true))
+            yield return null;
+        _mapWarpPending = false;
+        TryWarpToBench(bench, recoverInputLock: true);
     }
 
     private IEnumerator WarpToBenchRoutine(BenchEntry bench)

@@ -245,6 +245,16 @@ internal static class HkCheckMap
 
     internal static void MarkDirty() => _dirty = true;
 
+    /// <summary>The room sprite a scene is drawn as on the world map (interiors resolve to their parent room).</summary>
+    internal static bool TryGetMapRoom(string sceneName, out Transform room)
+    {
+        room = null!;
+        if (_indexedMap == null || string.IsNullOrEmpty(sceneName)) return false;
+        if (!RoomLookup.TryGetValue(ResolveMapRoom(sceneName), out var info) || info.Room == null) return false;
+        room = info.Room;
+        return true;
+    }
+
     internal static void RefreshIfOpen()
     {
         if (_indexedMap != null && IsAnyMapOpen)
@@ -392,8 +402,14 @@ internal static class HkCheckMap
 
     private static void RefreshPins(GameMap map)
     {
-        if (map == null || Ref.Settings?.Placements == null) return;
+        if (map == null) return;
+        // Index rooms even without a seed: the bench picker uses them too.
         EnsureIndexed(map);
+        if (Ref.Settings?.Placements == null)
+        {
+            SetPinsVisible(false);
+            return;
+        }
 
         if (VisibilityMode == HkMapVisibilityMode.Off)
         {

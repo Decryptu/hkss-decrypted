@@ -31,9 +31,16 @@ internal sealed class HkCheckMapOverlay : MonoBehaviour
         }
     }
 
-    private bool _usingMousePointer;
-    private Vector2 _lastMousePos;
+    private static bool _usingMousePointer;
+    private static Vector2 _lastMousePos;
     private float _lastMouseMoveTime;
+
+    /// <summary>The world-map pointer in screen pixels: the mouse while it moves, the centre crosshair otherwise.</summary>
+    internal static Vector2 Pointer => _usingMousePointer
+        ? _lastMousePos
+        : new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
+
+    internal static bool UsingMousePointer => _usingMousePointer;
 
     private Texture2D? _bgTex;
     private Texture2D? _btnTex;
@@ -185,9 +192,7 @@ internal sealed class HkCheckMapOverlay : MonoBehaviour
         EnsureStyles();
         DrawFilterBar();
 
-        Vector2 pointer = _usingMousePointer
-            ? _lastMousePos
-            : new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
+        Vector2 pointer = Pointer;
 
         if (!_usingMousePointer)
         {

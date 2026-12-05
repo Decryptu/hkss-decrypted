@@ -7,6 +7,43 @@ namespace HKSS.Core.Tests;
 
 public sealed class BenchAndLinkTests
 {
+    [Theory]
+    [InlineData("Room_nailmaster", "Howling Cliffs", "Mato's Hut")]
+    [InlineData("Fungus1_15", "Greenpath", "Nailmaster Sheo")]
+    [InlineData("Fungus1_37", "Greenpath", "Stone Sanctuary")]
+    [InlineData("Fungus2_13", "Fungal Wastes", "Bretta")]
+    [InlineData("Ruins1_18", "City of Tears", "Watcher's Spire")]
+    [InlineData("Deepnest_East_06", "Kingdom's Edge", "Oro's Bench")]
+    [InlineData("Fungus1_24", "Queen's Gardens", "Cornifer")]
+    public void BenchCatalog_NamesHollowKnightBenchesByTheirScene(string scene, string area, string name)
+    {
+        Assert.Equal((area, name), BenchCatalog.ResolveNames(GameId.HollowKnight, scene, "RestBench"));
+    }
+
+    [Fact]
+    public void BenchCatalog_UsesRoomSubZonesWhenProvided()
+    {
+        BenchCatalog.RoomNames = scene => scene switch
+        {
+            "Song_Enclave" => ("Choral Chambers", "Songclave"),
+            "Dock_01" => ("Deep Docks", "Deep Docks Bench Shaft"),
+            _ => null,
+        };
+        try
+        {
+            // Catalogued benches keep their name but take the room's sub-zone.
+            Assert.Equal(("Choral Chambers", "Songclave"), BenchCatalog.ResolveNames(GameId.Silksong, "Song_Enclave", "RestBench"));
+            // Uncatalogued benches are named after their room, without repeating the sub-zone.
+            Assert.Equal(("Deep Docks", "Bench Shaft"), BenchCatalog.ResolveNames(GameId.Silksong, "Dock_01", "RestBench"));
+            // Unknown rooms fall back to the map zone.
+            Assert.Equal(("Hunters Nest", "Ant 04"), BenchCatalog.ResolveNames(GameId.Silksong, "Ant_04", "RestBench", "HUNTERS_NEST"));
+        }
+        finally
+        {
+            BenchCatalog.RoomNames = null;
+        }
+    }
+
     [Fact]
     public void BenchStore_RecordsDeduplicatesGroupsAndSerializes()
     {

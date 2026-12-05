@@ -1481,6 +1481,9 @@ namespace SilksongRandomizer.Patches
             }
             if (MarkersByLocation.Count == 0)
             {
+                // Map picks (benchwarp) still aim with the crosshair when no check is pinned.
+                if (Event.current?.type == EventType.Repaint)
+                    DrawMapCrosshair(new Vector2(Screen.width * 0.5f, Screen.height * 0.5f));
                 return;
             }
             if (!tooltipMapWasActive)
@@ -1676,6 +1679,20 @@ namespace SilksongRandomizer.Patches
             {
                 GUI.color = previousColor;
             }
+        }
+
+        /// <summary>The inventory map while it is on screen, with its camera and the crosshair position in pixels.</summary>
+        internal static bool TryGetOpenMapView(out GameMap map, out Camera camera, out Vector2 pointer)
+        {
+            map = currentMap;
+            camera = null;
+            pointer = Vector2.zero;
+            if (map == null || !map.gameObject.activeInHierarchy)
+                return false;
+            camera = GetMapCamera(map);
+            if (camera == null || !camera.isActiveAndEnabled)
+                return false;
+            return TryGetTooltipPointer(map, camera, out pointer);
         }
 
         private static Camera GetMapCamera(GameMap map)

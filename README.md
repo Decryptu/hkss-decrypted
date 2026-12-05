@@ -19,6 +19,7 @@ First playtest release: follow the [setup checklist](https://decryptu.github.io/
 - **One mod for both games** on BepInEx 5: Hollow Knight's randomizer and [Silksong Decrypted](https://github.com/Decryptu/silksong-decrypted) ported to the current Steam builds.
 - **One Archipelago game**, `Hollow Knight x Silksong`: one YAML and one slot covering both games, with single-game modes.
 - **HKSS Launcher**: runs modded copies of both games (your Steam installs stay vanilla), keeps each run's saves apart, travels between games behind a loading screen, and exports bug reports.
+- **Benchwarp** in both games: `F7` lists your discovered benches by sub-zone. On the in-game map, each discovered bench gets a ring. Point at one to see its sub-zone and name, then press `F7`, click, or press R3 to warp there.
 - **Skins**: Custom Knight skins for the Knight and Patchwork, Stitchwork or Customizer packs for Hornet, chosen in the `F6` **Skins** tab, with an option for a random skin at each bench.
 
 ## Credits & license

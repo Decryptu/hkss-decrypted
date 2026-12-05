@@ -80,7 +80,11 @@ public sealed class HkssPlugin : BaseUnityPlugin
         gameObject.AddComponent<Travel>();
         gameObject.AddComponent<TownGate>();
         gameObject.AddComponent<TownWarp>();
+#if SILKSONG
+        HKSS.Silksong.SsBenchNames.Install();
+#endif
         gameObject.AddComponent<Benchwarp>();
+        gameObject.AddComponent<MapBenchPicker>();
         gameObject.AddComponent<ApManager>();
         gameObject.AddComponent<ApOverlay>();
         gameObject.AddComponent<RunStatsTracker>();
