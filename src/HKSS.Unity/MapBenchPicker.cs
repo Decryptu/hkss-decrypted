@@ -303,6 +303,16 @@ internal sealed class MapBenchPicker : MonoBehaviour
             markers.Add(marker.name);
         HkssPlugin.Log.LogInfo($"[dev] respawn markers in {scene}: {string.Join(", ", markers)}");
         yield return DevShotRoutine(System.Environment.GetEnvironmentVariable("HKSS_DEV_SCREENSHOT_DIR") ?? ".", "after-warp", 4f);
+        for (int i = 0; i < 10; i++)
+        {
+            bool ok = TravelGuard.CanLeave(out string why);
+            var h = HeroController.instance;
+            if (i == 3)
+                foreach (PlayMakerFSM f in UnityEngine.Object.FindObjectsByType<PlayMakerFSM>(FindObjectsSortMode.None))
+                    if (f.FsmName == "Bench Control") { HkssPlugin.Log.LogInfo($"[dev] bench {f.gameObject.name} in {f.ActiveStateName}, sending GET UP"); f.SendEvent("GET UP"); }
+            HkssPlugin.Log.LogInfo($"[dev] after warp +{i * 2}s: canLeave {ok} ({why}), input {h?.CanInput()}, disablePause {PlayerData.instance?.disablePause}, timeScale {Time.timeScale}, warping {Benchwarp.Instance?.IsWarping}");
+            yield return new WaitForSecondsRealtime(2f);
+        }
         yield return DevReopenAfterWarp();
     }
 
@@ -386,10 +396,29 @@ internal sealed class MapBenchPicker : MonoBehaviour
         HkssPlugin.Log.LogInfo($"[dev] fsm dump ({tag}):" + System.Environment.NewLine + string.Join(System.Environment.NewLine, lines));
     }
 
+    private static void DevDumpBench()
+    {
+        var lines = new List<string>();
+        foreach (PlayMakerFSM fsm in UnityEngine.Object.FindObjectsByType<PlayMakerFSM>(FindObjectsSortMode.None))
+        {
+            if (fsm.FsmName != "Bench Control") continue;
+            lines.Add($"{fsm.gameObject.name} state={fsm.ActiveStateName}");
+            foreach (var st in fsm.FsmStates)
+            {
+                var tr = new List<string>();
+                foreach (var t in st.Transitions) tr.Add($"{t.EventName}->{t.ToState}");
+                var acts = new List<string>();
+                foreach (var a in st.Actions) acts.Add(DescribeAction(a));
+                lines.Add($"    {st.Name}: {string.Join(", ", tr)} | {string.Join(",", acts)}");
+            }
+        }
+        HkssPlugin.Log.LogInfo("[dev] bench dump:" + System.Environment.NewLine + string.Join(System.Environment.NewLine, lines));
+    }
+
     private static string DescribeAction(HutongGames.PlayMaker.FsmStateAction a)
     {
         string name = a.GetType().Name;
-        if (name is not ("SetFsmBool" or "BoolTest" or "SetBoolValue" or "GetFsmBool")) return name;
+        if (name is not ("SetFsmBool" or "BoolTest" or "SetBoolValue" or "GetFsmBool" or "SetPlayerDataBool" or "CallMethodProper" or "SendEventByName" or "SendMessage")) return name;
         var parts = new List<string>();
         foreach (var f in a.GetType().GetFields())
         {
@@ -399,6 +428,7 @@ internal sealed class MapBenchPicker : MonoBehaviour
                 HutongGames.PlayMaker.FsmBool b => b.UseVariable ? "$" + b.Name + "=" + b.Value : b.Value.ToString(),
                 HutongGames.PlayMaker.FsmString str => str.Value,
                 HutongGames.PlayMaker.FsmEvent ev => ev.Name,
+                HutongGames.PlayMaker.FsmEventTarget et => et.target.ToString(),
                 HutongGames.PlayMaker.FsmOwnerDefault o => o.OwnerOption == HutongGames.PlayMaker.OwnerDefaultOption.UseOwner ? "owner" : o.GameObject.Value?.name ?? "?",
                 HutongGames.PlayMaker.FsmGameObject g => g.Value?.name ?? g.Name,
                 _ => "",
@@ -478,7 +508,7 @@ internal sealed class MapBenchPicker : MonoBehaviour
             }
             var seeds = new List<BenchEntry>();
             foreach (string scene in BenchCatalog.KnownScenes(HkssPlugin.ThisGame))
-                seeds.Add(new BenchEntry { SceneName = scene, MarkerName = "RestBench" });
+                seeds.Add(new BenchEntry { SceneName = scene, MarkerName = "RestBench", RespawnType = 1 });
             if (!string.IsNullOrWhiteSpace(pd.respawnScene) && !string.IsNullOrWhiteSpace(pd.respawnMarkerName))
                 seeds.Add(new BenchEntry { SceneName = pd.respawnScene, MarkerName = pd.respawnMarkerName, RespawnType = pd.respawnType });
             int added = benchwarp.MergeExternalBenches(seeds);
@@ -522,7 +552,11 @@ internal sealed class MapBenchPicker : MonoBehaviour
             Target? pick = null;
             var centre = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
             foreach (Target t in _targets)
-                if (t.OnScreen && t.Bench.SceneName != GameManager._instance?.GetSceneNameString()
+                if (System.Environment.GetEnvironmentVariable("HKSS_DEV_MAP_BENCH_TARGET") is string want && want.Length > 0)
+                {
+                    if (t.Bench.SceneName == want) pick = t;
+                }
+                else if (t.OnScreen && t.Bench.SceneName != GameManager._instance?.GetSceneNameString()
                     // Seeds use the usual bench marker; Bellway stations only get theirs once unlocked.
                     && !t.Bench.SceneName.StartsWith("Bellway", StringComparison.Ordinal) && (pick == null || (t.Screen - centre).sqrMagnitude < (pick.Screen - centre).sqrMagnitude)) pick = t;
             if (pick != null)
@@ -537,7 +571,8 @@ internal sealed class MapBenchPicker : MonoBehaviour
         else if (_devAim != null && _devWarpAt > 0f && Time.unscaledTime > _devWarpAt)
         {
             _devWarpAt = -1f;
-            BenchEntry? target = Hovered;
+            string? wantScene = System.Environment.GetEnvironmentVariable("HKSS_DEV_MAP_BENCH_TARGET");
+            BenchEntry? target = string.IsNullOrEmpty(wantScene) ? Hovered : _targets.Find(t => t.Bench.SceneName == wantScene)?.Bench;
             bool started = target != null && benchwarp.TryWarpFromMap(target);
             HkssPlugin.Log.LogInfo($"[dev] map bench test: warp to {target?.SceneName ?? "nothing"} started={started}.");
             if (started) StartCoroutine(DevShotAfterWarp(target!.SceneName));

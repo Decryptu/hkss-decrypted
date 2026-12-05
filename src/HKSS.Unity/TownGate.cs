@@ -439,6 +439,7 @@ internal sealed class TownGate : MonoBehaviour
         private bool _heroInside;
         private PromptMarker? _prompt;
         private GameObject? _promptPrefab;
+        private string? _lastRefusal;
 
         private void OnTriggerEnter2D(Collider2D other)
         {
@@ -464,11 +465,17 @@ internal sealed class TownGate : MonoBehaviour
         {
             if (!_heroInside) return;
 
-            if (!TravelGuard.CanLeave(out _))
+            if (!TravelGuard.CanLeave(out string reason))
             {
+                if (reason != _lastRefusal)
+                {
+                    _lastRefusal = reason;
+                    HkssPlugin.Log.LogInfo($"[Gate] Closed: {reason}");
+                }
                 HidePrompt();
                 return;
             }
+            _lastRefusal = null;
 
             if (_prompt == null) ShowPrompt();
 

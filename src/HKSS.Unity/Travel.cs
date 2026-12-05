@@ -39,7 +39,11 @@ internal sealed class Travel : MonoBehaviour
 
     internal bool Begin(bool fromGate = false)
     {
-        if (_travelling) return false;
+        if (_travelling)
+        {
+            HkssPlugin.Log.LogInfo("Travel refused: already travelling.");
+            return false;
+        }
         if (!TravelGuard.CanLeave(out string reason))
         {
             HkssPlugin.Log.LogInfo($"Travel refused: {reason}.");
