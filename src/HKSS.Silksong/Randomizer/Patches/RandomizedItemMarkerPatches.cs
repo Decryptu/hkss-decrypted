@@ -380,6 +380,13 @@ namespace SilksongRandomizer.Patches
                 return false;
             }
 
+            // A check in Hallownest has no place on the Pharloom map.
+            if (locationName.StartsWith(HKSS.Core.IdSpace.HollowKnightPrefix, StringComparison.Ordinal))
+            {
+                locationName = string.Empty;
+                return false;
+            }
+
             string canonicalName = LocationSet.GetCanonicalLocationName(locationName);
             if (state.locations.Locations.Any(location =>
                 location.Type == ItemType.CrestSlot &&

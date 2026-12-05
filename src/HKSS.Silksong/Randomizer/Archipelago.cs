@@ -1211,10 +1211,9 @@ namespace SilksongRandomizer
             if (!string.IsNullOrEmpty(ContentScope)) saveState.contentScope = ContentScope;
             saveState.fasterSilkheartAnimation = FasterSilkheartAnimation;
 
-            foreach (HintData hint in GetOfficialHintsForCurrentSlot())
-            {
-                saveState.CacheHint(hint);
-            }
+            // The hint tracker fetches current hints asynchronously at
+            // connect; a blocking read here can time out on the socket thread.
+            ImportTrackedHints();
 
             saveState.SetRoomLocationNames(GetRoomLocationNames());
             saveState.mapLogicPayloadJson =
@@ -4224,33 +4223,6 @@ namespace SilksongRandomizer
                 official = true,
                 found = hint.Found,
             };
-        }
-
-        internal IEnumerable<HintData> GetOfficialHintsForCurrentSlot()
-        {
-            if (!Connected || session == null ||
-                session.DataStorage == null)
-            {
-                return Array.Empty<HintData>();
-            }
-
-            try
-            {
-                return session.DataStorage.GetHints()
-                    .Where(hint => hint != null &&
-                        hint.FindingPlayer == Slot)
-                    .Select(hint => ConvertOfficialHint(session, hint))
-                    .Where(hint => hint != null)
-                    .ToArray();
-            }
-            catch (Exception ex)
-            {
-                RandomizerPlugin.Log?.LogWarning(
-                    "[RANDOMIZER] Could not import server hints: " +
-                    ex.Message
-                );
-                return Array.Empty<HintData>();
-            }
         }
     }
 }
