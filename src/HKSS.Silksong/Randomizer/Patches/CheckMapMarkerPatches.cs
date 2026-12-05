@@ -1448,6 +1448,16 @@ namespace SilksongRandomizer.Patches
                             scrollArea.size.y / markerScale.y, scrollArea.size.z)));
                 }
 
+                // The game stops panning half a screen short of the map's edges; let the crosshair reach
+                // every corner, so pins and benches there can be aimed at too.
+                // Benches too, so the map bench picker can aim at those near the map's edges.
+                foreach (Transform anchor in HKSS.Unity.MapBenchPicker.BenchAnchors(map))
+                {
+                    Vector3 position = map.transform.InverseTransformPoint(anchor.position);
+                    focusBounds.Encapsulate(new Vector3(cameraCentre.x / zoomScale.x - position.x,
+                        cameraCentre.y / zoomScale.y - position.y, focusBounds.center.z));
+                }
+
                 ZoomedBoundsField.SetValue(map, focusBounds);
                 MapMarkerBoundsField.SetValue(map, markerBounds);
             }

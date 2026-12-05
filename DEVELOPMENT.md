@@ -53,7 +53,7 @@ npm run release   # after tools/build-payload.ps1 -Configuration Release: NSIS i
 |---|---|
 | `HKSS_PAYLOAD` | Mod files to use, normally `local/payload`. Overrides the payload bundled with the installed launcher. |
 | `HKSS_HOME` | Replaces `%LOCALAPPDATA%\HKSS`. Use a short path for tests. |
-| `HKSS_DEV_PLAY` | Starts that run slot without a click; the launcher exits when it ends. |
+| `HKSS_DEV_PLAY` | Starts that run slot without a click and without the travel screen; the launcher exits when it ends. |
 | `HKSS_DEV_AUTOTRAVEL` | Debug plugins only: travels this many seconds after the game is ready, once the player has control. F8 travels at once. |
 | `HKSS_DEV_START_IN_TOWN` | Debug plugins only: `hk`, `ss`, or `both` warps a fresh run from the tutorial scene straight to that game's town gate behind the travel screen. |
 | `HKSS_DEV_COMBAT_TEST` | Debug plugins only: `1` turns on the combat display, brings the three nearest enemies next to the player and hits them a few times. Combine it with `HKSS_DEV_SCREENSHOT_DIR` to check numbers and bars. |

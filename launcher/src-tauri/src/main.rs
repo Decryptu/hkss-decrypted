@@ -215,7 +215,9 @@ fn play(app: AppHandle, slot: u8) -> Result<(), String> {
     thread::spawn(move || {
         let main = app.get_webview_window("main");
         let result = payload(&app).and_then(|payload| {
-            let screen = Windows { cover: app.get_webview_window("cover") };
+            // Test runs started with HKSS_DEV_PLAY travel without the fullscreen, always-on-top cover.
+            let cover = if std::env::var_os("HKSS_DEV_PLAY").is_some() { None } else { app.get_webview_window("cover") };
+            let screen = Windows { cover };
             if let Some(main) = &main {
                 let _ = main.hide();
             }

@@ -303,6 +303,154 @@ internal sealed class MapBenchPicker : MonoBehaviour
             markers.Add(marker.name);
         HkssPlugin.Log.LogInfo($"[dev] respawn markers in {scene}: {string.Join(", ", markers)}");
         yield return DevShotRoutine(System.Environment.GetEnvironmentVariable("HKSS_DEV_SCREENSHOT_DIR") ?? ".", "after-warp", 4f);
+        yield return DevReopenAfterWarp();
+    }
+
+    private bool _devGraphDumped;
+    private bool _devCornersShot;
+
+    // Pans to two opposite corners as far as the game allows, to show the crosshair reaches the edges.
+    private System.Collections.IEnumerator DevCornerShots()
+    {
+#if HOLLOW_KNIGHT
+        GameMap? map = GameManager.instance?.gameMap?.GetComponent<GameMap>();
+#else
+        CheckMapMarkerManager.TryGetOpenMapView(out GameMap map, out _, out _);
+#endif
+        if (map == null) yield break;
+        yield return new WaitForSecondsRealtime(3f); // past the opening zoom
+        Transform t = map.transform;
+        Vector3 start = t.localPosition;
+        {
+            var where = new List<string>();
+            if (TryGetView(out Camera cam, out _, out _, out _, out _))
+                foreach (Target target in _targets)
+                    if (target.Anchor != null) where.Add($"{target.Bench.DisplayName}@{(Vector2)cam.WorldToScreenPoint(target.Anchor.position)}");
+            HkssPlugin.Log.LogInfo($"[dev] corner start: map at {t.localPosition} scale {t.localScale}; {string.Join(", ", where)}");
+        }
+        foreach (float sign in new[] { 1f, -1f })
+        {
+            yield return new WaitForSecondsRealtime(0.6f);
+#if HOLLOW_KNIGHT
+            t.position = new Vector3(sign > 0 ? map.panMaxX : map.panMinX, sign > 0 ? map.panMaxY : map.panMinY, t.position.z);
+#else
+            t.localPosition = new Vector3(sign * 1000f, sign * 1000f, start.z);
+            map.KeepWithinBounds(t.localScale);
+#endif
+            yield return null;
+            var where = new List<string>();
+            if (TryGetView(out Camera cam, out _, out _, out _, out _))
+                foreach (Target target in _targets)
+                    if (target.Anchor != null) where.Add($"{target.Bench.DisplayName}@{(Vector2)cam.WorldToScreenPoint(target.Anchor.position)}");
+            HkssPlugin.Log.LogInfo($"[dev] corner {sign}: map at {t.localPosition} (world {t.position}); {string.Join(", ", where)}");
+            DevShot(sign > 0 ? "corner-bottom-left" : "corner-top-right", 1.5f);
+            yield return new WaitForSecondsRealtime(2f);
+        }
+        t.localPosition = start;
+    }
+
+    // Logs every inventory state machine and its active state; the first call also logs the map ones' graphs.
+    private void DevDumpFsms(string tag)
+    {
+        Transform? root = GameManager._instance?.inventoryFSM?.transform;
+        while (root != null && root.parent != null && root.parent.GetComponent<Camera>() == null) root = root.parent;
+        if (root == null) return;
+        var lines = new List<string>();
+        foreach (PlayMakerFSM fsm in root.GetComponentsInChildren<PlayMakerFSM>(true))
+        {
+            string path = fsm.gameObject.name;
+            for (Transform t = fsm.transform.parent; t != null && t != root.parent; t = t.parent) path = t.name + "/" + path;
+            bool mapRelated = path.IndexOf("Map", StringComparison.OrdinalIgnoreCase) >= 0 || fsm.FsmName.IndexOf("Map", StringComparison.OrdinalIgnoreCase) >= 0;
+            if (!mapRelated && fsm != GameManager._instance!.inventoryFSM) continue;
+            lines.Add($"{path} [{fsm.FsmName}] active={fsm.gameObject.activeInHierarchy} state={fsm.ActiveStateName}");
+            var bools = new List<string>();
+            foreach (var b in fsm.FsmVariables.BoolVariables) bools.Add($"{b.Name}={b.Value}");
+            if (bools.Count > 0) lines.Add($"    BOOLS: {string.Join(", ", bools)}");
+            if (_devGraphDumped) continue;
+            var globals = new List<string>();
+            foreach (var t in fsm.FsmGlobalTransitions) globals.Add($"{t.EventName}->{t.ToState}");
+            lines.Add($"    GLOBAL: {string.Join(", ", globals)}");
+            foreach (var st in fsm.FsmStates)
+            {
+                var tr = new List<string>();
+                foreach (var t in st.Transitions) tr.Add($"{t.EventName}->{t.ToState}");
+                var acts = new List<string>();
+                foreach (var a in st.Actions) acts.Add(DescribeAction(a));
+                lines.Add($"    {st.Name}: {string.Join(", ", tr)} | {string.Join(",", acts)}");
+            }
+        }
+        _devGraphDumped = true;
+#if HOLLOW_KNIGHT
+        lines.Add($"worldMapOpen={HkCheckMap.IsWorldMapOpen}");
+#endif
+        HkssPlugin.Log.LogInfo($"[dev] fsm dump ({tag}):" + System.Environment.NewLine + string.Join(System.Environment.NewLine, lines));
+    }
+
+    private static string DescribeAction(HutongGames.PlayMaker.FsmStateAction a)
+    {
+        string name = a.GetType().Name;
+        if (name is not ("SetFsmBool" or "BoolTest" or "SetBoolValue" or "GetFsmBool")) return name;
+        var parts = new List<string>();
+        foreach (var f in a.GetType().GetFields())
+        {
+            object? v = f.GetValue(a);
+            string text = v switch
+            {
+                HutongGames.PlayMaker.FsmBool b => b.UseVariable ? "$" + b.Name + "=" + b.Value : b.Value.ToString(),
+                HutongGames.PlayMaker.FsmString str => str.Value,
+                HutongGames.PlayMaker.FsmEvent ev => ev.Name,
+                HutongGames.PlayMaker.FsmOwnerDefault o => o.OwnerOption == HutongGames.PlayMaker.OwnerDefaultOption.UseOwner ? "owner" : o.GameObject.Value?.name ?? "?",
+                HutongGames.PlayMaker.FsmGameObject g => g.Value?.name ?? g.Name,
+                _ => "",
+            };
+            if (text.Length > 0) parts.Add($"{f.Name}:{text}");
+        }
+        return $"{name}({string.Join(" ", parts)})";
+    }
+
+    private static bool MapOpenFlag()
+    {
+#if HOLLOW_KNIGHT
+        return HkCheckMap.IsWorldMapOpen;
+#else
+        return false;
+#endif
+    }
+
+    private System.Collections.IEnumerator DevReopenAfterWarp()
+    {
+        yield return new WaitForSecondsRealtime(3f);
+        DevDumpFsms("after warp");
+        string? openEvent = System.Environment.GetEnvironmentVariable("HKSS_DEV_MAP_BENCH_OPEN");
+        if (string.IsNullOrEmpty(openEvent)) yield break;
+        // Opens the inventory the usual way (the button), not through the map shortcut.
+        GameManager._instance?.inventoryFSM?.SendEvent("BUTTON PRESSED");
+        yield return new WaitForSecondsRealtime(2.5f);
+        DevDumpFsms("reopened");
+        DevShot("reopened", 0f);
+        yield return DevCloseLikePlayer("reopened");
+    }
+
+    // Presses cancel on the world map, then close on the inventory, as the player would.
+    private System.Collections.IEnumerator DevCloseLikePlayer(string tag)
+    {
+        PlayMakerFSM? world = null;
+        foreach (PlayMakerFSM f in GameManager._instance!.inventoryFSM.GetComponentsInChildren<PlayMakerFSM>(true))
+            if (f.FsmName == "UI Control" && f.gameObject.name == "World Map") world = f;
+        PlayMakerFSM inv = GameManager._instance!.inventoryFSM;
+        world?.SendEvent("UI CANCEL");
+        for (int i = 0; i < 8; i++)
+        {
+            yield return new WaitForSecondsRealtime(0.5f);
+            HkssPlugin.Log.LogInfo($"[dev] close ({tag}) +{(i + 1) * 0.5f:0.0}s: world {world?.ActiveStateName}, inventory {inv.ActiveStateName}, worldMapOpen {MapOpenFlag()}");
+        }
+        inv.SendEvent("CLOSE");
+        for (int i = 0; i < 6; i++)
+        {
+            yield return new WaitForSecondsRealtime(0.5f);
+            HkssPlugin.Log.LogInfo($"[dev] close ({tag}) after CLOSE +{(i + 1) * 0.5f:0.0}s: world {world?.ActiveStateName}, inventory {inv.ActiveStateName}, control {HeroController.instance?.CanInput()}");
+        }
+        DevShot("closed-" + tag.Replace(' ', '-'), 0f);
     }
 
     private int _devLoggedFor = -1;
@@ -363,8 +511,13 @@ internal sealed class MapBenchPicker : MonoBehaviour
         else if (_devOpenedAt < 0f)
         {
             _devOpenedAt = Time.unscaledTime;
+            if (!_devCornersShot)
+            {
+                _devCornersShot = true;
+                StartCoroutine(DevCornerShots());
+            }
         }
-        else if (_devAim == null && Time.unscaledTime - _devOpenedAt > 3f)
+        else if (_devAim == null && Time.unscaledTime - _devOpenedAt > 11f)
         {
             Target? pick = null;
             var centre = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
@@ -378,6 +531,7 @@ internal sealed class MapBenchPicker : MonoBehaviour
                 _devWarpAt = Time.unscaledTime + 4f;
                 HkssPlugin.Log.LogInfo($"[dev] map bench test: aiming at {pick.Bench.AreaName} / {pick.Bench.DisplayName}.");
                 DevShot("map-aim", 1.5f);
+                DevDumpFsms("map open");
             }
         }
         else if (_devAim != null && _devWarpAt > 0f && Time.unscaledTime > _devWarpAt)
@@ -442,6 +596,20 @@ internal sealed class MapBenchPicker : MonoBehaviour
     private static Transform? FindAnchor(BenchEntry bench)
     {
         if (!CheckMapMarkerManager.TryGetOpenMapView(out GameMap map, out _, out _)) return null;
+        return FindAnchor(map, bench);
+    }
+
+    /// <summary>Where each discovered bench sits on this map, so its panning can reach them all.</summary>
+    internal static IEnumerable<Transform> BenchAnchors(GameMap map)
+    {
+        BenchStore? store = Benchwarp.Instance?.Store;
+        if (store == null || map == null) yield break;
+        foreach (BenchEntry bench in store.Discovered)
+            if (FindAnchor(map, bench) is Transform anchor) yield return anchor;
+    }
+
+    private static Transform? FindAnchor(GameMap map, BenchEntry bench)
+    {
         if (_scenes == null || _scenesFor != map)
         {
             _scenes = new Dictionary<string, GameMapScene>(StringComparer.OrdinalIgnoreCase);

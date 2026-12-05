@@ -339,7 +339,7 @@ internal sealed class ApManager : MonoBehaviour
     }
 
     // Earlier apworld versions whose seeds this release still plays unchanged.
-    private static readonly string[] CompatibleWorldVersions = { "0.1.40", "0.1.41" };
+    private static readonly string[] CompatibleWorldVersions = { "0.1.40", "0.1.41", "0.1.42" };
 
     private void CheckWorldVersion()
     {

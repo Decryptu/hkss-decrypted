@@ -983,11 +983,37 @@ internal static class HkCheckMap
             }
 
             RefreshPins(__instance);
+            LetCrosshairReachRooms(__instance);
 
             if (HkWhitePalaceMap.AreaObject != null && HkWhitePalaceMap.AreaObject.activeSelf)
             {
                 __instance.panMaxY = Math.Max(__instance.panMaxY, 21.5f);
                 HkWhitePalaceMap.PositionCompassIfInside(__instance);
+            }
+        }
+
+        /// <summary>
+        /// The game stops panning before rooms at the map's edges reach the centre crosshair. Widens the
+        /// pan range so every shown room can sit under it, for check pins and the bench picker alike.
+        /// </summary>
+        private static void LetCrosshairReachRooms(GameMap map)
+        {
+            Camera? camera = GameCameras.instance?.hudCamera;
+            if (camera == null) return;
+            Vector3 mapPos = map.transform.position;
+            Vector3 centre = camera.ViewportToWorldPoint(new Vector3(0.5f, 0.5f, mapPos.z - camera.transform.position.z));
+            foreach (var info in RoomLookup.Values)
+            {
+                if (info.Room == null || !info.Room.gameObject.activeInHierarchy
+                    || info.Room.name.StartsWith("Area Name", StringComparison.Ordinal)) continue;
+                // A room's pivot can be a corner: its drawn centre is what the crosshair should reach.
+                Renderer? sprite = info.Room.GetComponent<Renderer>();
+                Vector3 roomCentre = sprite != null ? sprite.bounds.center : info.Room.position;
+                Vector3 target = centre - (roomCentre - mapPos);
+                map.panMinX = Math.Min(map.panMinX, target.x);
+                map.panMaxX = Math.Max(map.panMaxX, target.x);
+                map.panMinY = Math.Min(map.panMinY, target.y);
+                map.panMaxY = Math.Max(map.panMaxY, target.y);
             }
         }
 

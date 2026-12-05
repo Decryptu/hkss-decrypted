@@ -10,7 +10,8 @@ namespace HKSS.Unity;
 /// </summary>
 internal static class TravelGuard
 {
-    internal static bool CanLeave(out string reason, bool recoverInputLock = false)
+    /// <param name="fromOpenMap">The inventory map is open: it stops time, which the warp ends by closing it.</param>
+    internal static bool CanLeave(out string reason, bool recoverInputLock = false, bool fromOpenMap = false)
     {
         if (!AutoLoad.IsReady)
         {
@@ -41,7 +42,7 @@ internal static class TravelGuard
             return false;
         }
 
-        if (gm.IsInSceneTransition || !gm.IsGameplayScene() || Time.timeScale <= 0f)
+        if (gm.IsInSceneTransition || !gm.IsGameplayScene() || (!fromOpenMap && Time.timeScale <= 0f))
         {
             reason = "scene transition or paused";
             return false;
@@ -66,7 +67,7 @@ internal static class TravelGuard
         }
 #endif
 
-        if (pd.disablePause)
+        if (pd.disablePause && !fromOpenMap) // the open inventory sets it; cutscenes cannot open it
         {
             reason = "cutscene or scripted sequence in progress";
             return false;
@@ -92,7 +93,9 @@ internal static class TravelGuard
         if (gm.sm != null)
         {
             MapZone zone = gm.sm.mapZone;
-            if (zone == MapZone.DREAM_WORLD || zone == MapZone.GODS_GLORY || zone == MapZone.FINAL_BOSS)
+            // The Black Egg Temple's bench room shares the final boss's zone but holds no fight.
+            bool eggBenchRoom = zone == MapZone.FINAL_BOSS && gm.sceneName == "Room_Final_Boss_Atrium";
+            if ((zone == MapZone.DREAM_WORLD || zone == MapZone.GODS_GLORY || zone == MapZone.FINAL_BOSS) && !eggBenchRoom)
             {
                 reason = $"in memory or boss zone ({zone})";
                 return false;

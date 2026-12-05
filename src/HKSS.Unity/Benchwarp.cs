@@ -237,6 +237,13 @@ internal sealed class Benchwarp : MonoBehaviour
         if (bench == null || _warping || _mapWarpPending) return false;
         string? currentScene = GameManager._instance?.GetSceneNameString();
         if (SealGuard.ShouldBlock(currentScene, bench.SceneName)) return false;
+        // Refuse before closing the map: once it is closed this way, only a warp gives control back.
+        if (!TravelGuard.CanLeave(out string reason, recoverInputLock: true, fromOpenMap: true))
+        {
+            ApManager.Instance?.PushToast($"Benchwarp refused: {reason}", ToastKind.Error);
+            HkssPlugin.Log.LogInfo($"[Benchwarp] Refused from the map: {reason}");
+            return false;
+        }
         StartCoroutine(WarpAfterMapCloses(bench));
         return true;
     }
@@ -251,9 +258,36 @@ internal sealed class Benchwarp : MonoBehaviour
         yield return new WaitForSecondsRealtime(MapCloseDelay);
         while (Time.unscaledTime < start + MapCloseTimeout && !TravelGuard.CanLeave(out _, recoverInputLock: true))
             yield return null;
+        ReleaseInventoryCloseLock();
         _mapWarpPending = false;
-        TryWarpToBench(bench, recoverInputLock: true);
+        if (!TryWarpToBench(bench, recoverInputLock: true))
+        {
+            // The map closed the way scene changes close it, which leaves the hero waiting for one.
+            HeroController? hero = HeroController.instance;
+            if (hero != null)
+            {
+                hero.RegainControl();
+                hero.StartAnimationControl();
+            }
+        }
     }
+
+    /// <summary>
+    /// The zoomed world map holds the inventory open with a flag that only its zoom-out clears. Closing
+    /// it straight from the zoomed map leaves the flag set, and the next inventory could not be closed.
+    /// </summary>
+    private static void ReleaseInventoryCloseLock()
+    {
+        PlayMakerFSM? inventory = GameManager._instance?.inventoryFSM;
+        if (inventory == null) return;
+        foreach (string name in InventoryCloseLocks)
+        {
+            HutongGames.PlayMaker.FsmBool? flag = inventory.FsmVariables.FindFsmBool(name);
+            if (flag != null) flag.Value = false;
+        }
+    }
+
+    private static readonly string[] InventoryCloseLocks = { "Do Not Close" };
 
     private IEnumerator WarpToBenchRoutine(BenchEntry bench)
     {
