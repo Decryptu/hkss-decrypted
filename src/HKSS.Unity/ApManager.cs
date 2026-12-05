@@ -338,6 +338,9 @@ internal sealed class ApManager : MonoBehaviour
         }
     }
 
+    // Earlier apworld versions whose seeds this release still plays unchanged.
+    private static readonly string[] CompatibleWorldVersions = { "0.1.40" };
+
     private void CheckWorldVersion()
     {
         string? worldVersion = Client.WorldVersion?.TrimStart('v', 'V');
@@ -348,7 +351,8 @@ internal sealed class ApManager : MonoBehaviour
             PushToast(msg, ToastKind.Error);
             return;
         }
-        if (!string.Equals(worldVersion, HkssPlugin.PluginVersion, StringComparison.OrdinalIgnoreCase))
+        if (!string.Equals(worldVersion, HkssPlugin.PluginVersion, StringComparison.OrdinalIgnoreCase) &&
+            Array.IndexOf(CompatibleWorldVersions, worldVersion) < 0)
         {
             string msg = $"Version mismatch: room uses apworld v{worldVersion}, mod is v{HkssPlugin.PluginVersion}.";
             HkssPlugin.Log.LogWarning(msg);
