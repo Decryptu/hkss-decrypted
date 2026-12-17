@@ -20,6 +20,7 @@ namespace SilksongRandomizer
             "architect",
             "witch",
             "shaman",
+            "seafarer",
             "naked",
         };
 
@@ -48,6 +49,8 @@ namespace SilksongRandomizer
                     return "Witch";
                 case "shaman":
                     return "Spell";
+                case "seafarer":
+                    return "Seafarer";
                 default:
                     return null;
             }
@@ -73,6 +76,8 @@ namespace SilksongRandomizer
                     return "Architect";
                 case "Spell":
                     return "Shaman";
+                case "Seafarer_v2":
+                    return "Seafarer";
                 default:
                     return internalName;
             }
@@ -86,11 +91,13 @@ namespace SilksongRandomizer
 
         internal static string GetItemNameFromInternal(string internalName)
         {
+            if (SeaOfSorrowContent.IsSeafarer(internalName)) return SeaOfSorrowContent.SeafarerItem;
             return CrestItemPrefix + GetPublicCrestName(internalName);
         }
 
         internal static string GetLocationNameFromInternal(string internalName)
         {
+            if (internalName == "Seafarer_v2") return "Crest Upgrade: Seafarer";
             return CrestLocationPrefix + GetPublicCrestName(internalName);
         }
 
@@ -98,7 +105,8 @@ namespace SilksongRandomizer
         {
             return receivedItems != null && receivedItems.Any(
                 itemName => !string.IsNullOrEmpty(itemName) &&
-                            itemName.StartsWith(CrestItemPrefix, StringComparison.OrdinalIgnoreCase)
+                            (itemName.StartsWith(CrestItemPrefix, StringComparison.OrdinalIgnoreCase) ||
+                             itemName == SeaOfSorrowContent.SeafarerItem)
             );
         }
     }

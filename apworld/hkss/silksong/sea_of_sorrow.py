@@ -1,28 +1,52 @@
 """Sea of Sorrow (Silksong 1.1 expansion) catalogue.
 
-The item catalogue (names, IDs and assets) follows BatAtVideoGames' Silksong
-Archipelago Randomizer (MIT) so both projects share IDs. Locations, entrances
-and rules are HKSS's and come from tools/export_sea_of_sorrow.py.
+Items, fish and fishing groups come from BatAtVideoGames' Silksong Archipelago
+Randomizer (MIT), so both projects share IDs. HKSS adds the locations, entrances
+and fishing spots that tools/export_sea_of_sorrow.py reads from the game.
 """
 
-from __future__ import annotations
-
 import json
-import pkgutil
+from importlib.resources import files
 
-CATALOGUE = json.loads(pkgutil.get_data(__package__, "sea_of_sorrow.json").decode("utf-8"))
+from Options import OptionError
 
-# Items keep their own category so no existing category option adds them to the pool.
-ITEM_CATEGORY = "SeaOfSorrow"
-ITEMS = {row["name"]: row for row in CATALOGUE["items"]}
+
+CATALOGUE = json.loads(files(__package__).joinpath('sea_of_sorrow.json').read_text(encoding='utf-8'))
+ITEMS = {row['name']: row for row in CATALOGUE['items']}
+FISH = {row['location']: row for row in CATALOGUE['fish']}
+FISHING_GROUPS = frozenset(CATALOGUE['fishing_groups'])
+CONTENT_MAPPED = True
+SEAFARER_ITEM = 'Progressive Seafarer Crest'
+
 LOCATIONS = {}
-for _row in CATALOGUE["locations"]:
-    LOCATIONS.setdefault(_row["name"], _row)
-ENTRANCE_NODES = tuple(row["node"] for row in CATALOGUE["entrances"])
-
-# Items the locations hand out that already exist in the base game's tables.
-BASE_GAME_ITEMS = frozenset({"Memory Locket"})
+for _row in CATALOGUE['locations']:
+    LOCATIONS.setdefault(_row['name'], _row)
+ENTRANCE_NODES = tuple(row['node'] for row in CATALOGUE['entrances'])
+FISHING_SPOTS = CATALOGUE.get('fishing_spots', {})
 
 
-def location_id(name: str) -> int:
-    return LOCATIONS[name]["id"]
+def fish_for_group(group, lure):
+    if group not in FISHING_GROUPS:
+        raise KeyError('Unknown fishing group: ' + group)
+    if lure not in (0, 1, 2):
+        raise ValueError('Unknown linecaster lure: ' + str(lure))
+    return frozenset(name for name, fish in FISH.items()
+                     if any(catch['group'] == group and catch['weight'] > 0
+                            and catch['lure'] in (-1, lure) for catch in fish['catches']))
+
+
+def validate_item(name):
+    if not CONTENT_MAPPED and name in ITEMS and name != SEAFARER_ITEM:
+        raise OptionError('Sea of Sorrow items are not available in seeds yet. Their routes are still being mapped.')
+
+
+def validate_options(options):
+    # The Linecaster and both lures are found in the expansion.
+    if options.fish_sanity and not options.include_sea_of_sorrow:
+        raise OptionError('Fish-sanity needs include_sea_of_sorrow: the Linecaster is found in Pharloom Bay.')
+    if CONTENT_MAPPED:
+        return
+    requested = set(options.start_inventory.value) | set(options.start_inventory_from_pool.value)
+    if requested & (ITEMS.keys() - {SEAFARER_ITEM}):
+        raise OptionError('Sea of Sorrow items are not available in seeds yet. Their routes are still being mapped.')
+

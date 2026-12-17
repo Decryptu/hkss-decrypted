@@ -477,6 +477,7 @@ namespace SilksongRandomizer
             // Bone Bottom Wishwall turn-ins use its bonebottom_quest_board root.
             new MapCheckPosition("Wish: Bone Bottom Repairs", "Bonetown", 287.3506f, 9.782682f, 315f, 90f, MapMarkerPositionConfidence.ExactUpstream),
             new MapCheckPosition("Wish: A Lifesaving Bridge", "Bonetown", 287.3506f, 9.782682f, 315f, 90f, MapMarkerPositionConfidence.ExactUpstream),
+            new MapCheckPosition("hornet statuette", "Bonetown", 290.82f, 7.37f, 315f, 90f, MapMarkerPositionConfidence.ExactUpstream),
             new MapCheckPosition("Wish: An Icon of Hope", "Bonetown", 287.3506f, 9.782682f, 315f, 90f, MapMarkerPositionConfidence.ExactUpstream),
             new MapCheckPosition("Wish: Garb of the Pilgrims", "Bonetown", 287.3506f, 9.782682f, 315f, 90f, MapMarkerPositionConfidence.ExactUpstream),
             new MapCheckPosition("Wish: Volatile Flintbeetles", "Bonetown", 287.3506f, 9.782682f, 315f, 90f, MapMarkerPositionConfidence.ExactUpstream),
@@ -563,6 +564,8 @@ namespace SilksongRandomizer
             new MapCheckPosition("Boss: Tormented Trobbio", "Library_13", 77.059998f, 16.299999f, 124f, 56f, MapMarkerPositionConfidence.ExactUpstream),
             new MapCheckPosition("Boss: Cogwork Dancers", "Cog_Dancers", 49.789999f, 32.330000f, 80f, 45f, MapMarkerPositionConfidence.ExactUpstream),
             new MapCheckPosition("Boss: Second Sentinel", "Hang_17b", 30.220001f, 0.090000f, 55f, 21f, MapMarkerPositionConfidence.ExactUpstream),
+            new MapCheckPosition("Boss: Garmond and Zaza", "Library_09", 74.96f, 16.74f, 160f, 106f, MapMarkerPositionConfidence.ExactUpstream),
+            new MapCheckPosition("Boss: Shakra", "Greymoor_08", 33.26f, 5.68f, 161f, 38f, MapMarkerPositionConfidence.ExactUpstream),
             new MapCheckPosition("Boss: Palestag", "Clover_19", 31.100000f, 14.060000f, 100f, 30f, MapMarkerPositionConfidence.ExactUpstream),
             new MapCheckPosition("Boss: Clover Dancers", "Clover_01", 119.220001f, 8.160000f, 175f, 22f, MapMarkerPositionConfidence.ExactUpstream),
             new MapCheckPosition("Boss: Skarrsinger Karmelita", "Ant_Queen", 28.986334f, 22.675333f, 55f, 34f, MapMarkerPositionConfidence.ExactUpstream),
@@ -854,13 +857,16 @@ namespace SilksongRandomizer
 
         internal static IEnumerable<MapCheckPosition> GetPositions(bool includeChecked = false)
         {
-            foreach (MapCheckPosition position in EnemySoulMapMarkers.Positions(SaveState.Instance, includeChecked))
+            foreach (MapCheckPosition position in JournalRandomization.MapPositions(StaticPositions))
+                yield return position;
+
+            foreach (MapCheckPosition position in SeaOfSorrowContent.MapPositions())
                 yield return position;
 
             foreach (MapCheckPosition position in HKSS.Silksong.SsExtraChecks.Positions(SaveState.Instance, includeChecked))
                 yield return position;
 
-            foreach (MapCheckPosition position in JournalRandomization.MapPositions(StaticPositions))
+            foreach (MapCheckPosition position in GetSharedShakraPositions())
                 yield return position;
 
             foreach (MapCheckPosition position in StaticPositions)
@@ -1085,6 +1091,38 @@ namespace SilksongRandomizer
                     lore.SceneHeight,
                     MapMarkerPositionConfidence.ExactUpstream
                 );
+            }
+        }
+
+        private static IEnumerable<MapCheckPosition> GetSharedShakraPositions()
+        {
+            var maps = new HashSet<string>(StringComparer.Ordinal)
+            {
+                "Map Purchase: The Marrow",
+                "Map Purchase: Deep Docks", "Map Purchase: Far Fields",
+                "Map Purchase: Wormways", "Map Purchase: Hunter's March",
+                "Map Purchase: Greymoor", "Map Purchase: Bellhart",
+                "Map Purchase: Shellwood", "Map Purchase: Blasted Steps",
+                "Map Purchase: Sinner's Road", "Map Purchase: Mount Fay",
+                "Map Purchase: Sands of Karak", "Map Purchase: Bilewater"
+            };
+            string[] stock =
+            {
+                "Item: Quill", "Compass", "Pin Purchase: Bench Pins",
+                "Pin Purchase: Bellway Pins", "Pin Purchase: Vendor Pins",
+                "Pin Purchase: Ventrica Pins"
+            };
+            foreach (MapCheckPosition shop in StaticPositions)
+            {
+                if (!maps.Contains(shop.LocationName)) continue;
+                foreach (string location in stock)
+                {
+                    if (Array.Exists(StaticPositions, p => p.LocationName == location
+                        && p.SceneName == shop.SceneName && p.PositionInScene == shop.PositionInScene)) continue;
+                    yield return new MapCheckPosition(location, shop.SceneName,
+                        shop.PositionInScene.x, shop.PositionInScene.y,
+                        shop.SceneSize.x, shop.SceneSize.y, shop.Confidence);
+                }
             }
         }
 

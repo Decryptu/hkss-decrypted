@@ -8,6 +8,7 @@ using System.Reflection;
 using HarmonyLib;
 using TeamCherry.Localization;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using System.IO;
 using System.Linq;
 
@@ -1436,7 +1437,7 @@ namespace SilksongRandomizer
                 if (pages != null)
                 {
                     if (owner == null || hero != owner || saveOwner != SaveState.Instance ||
-                        owner.gameObject.scene.handle != sceneHandle ||
+                        SceneManager.GetActiveScene().handle != sceneHandle ||
                         HeroController.ControlVersion != controlVersion ||
                         (!owner.controlReqlinquished && !recoveringFromHit) ||
                         !IsGameplayReady(owner) || Time.unscaledTime - openedAt >= 60f)
@@ -1476,7 +1477,7 @@ namespace SilksongRandomizer
                 var dialogue = new List<string>(Dialogues[UnityEngine.Random.Range(0, Dialogues.Count)]);
                 owner = hero;
                 saveOwner = SaveState.Instance;
-                sceneHandle = hero.gameObject.scene.handle;
+                sceneHandle = SceneManager.GetActiveScene().handle;
                 pages = dialogue;
                 CreateDisplay();
                 try { hero.RelinquishControl(); }
@@ -1519,7 +1520,7 @@ namespace SilksongRandomizer
                     HeroController.ControlVersion == controlVersion && hero.controlReqlinquished &&
                     hero.cState != null && !hero.cState.dead && !hero.cState.hazardDeath &&
                     !hero.cState.hazardRespawning && !hero.cState.transitioning &&
-                    hero.gameObject.scene.handle == sceneHandle &&
+                    SceneManager.GetActiveScene().handle == sceneHandle &&
                     GameManager.SilentInstance != null && !GameManager.SilentInstance.RespawningHero &&
                     !GameManager.SilentInstance.IsInSceneTransition &&
                     !GameManager.SilentInstance.IsLoadingSceneTransition && !BossSceneController.IsTransitioning)

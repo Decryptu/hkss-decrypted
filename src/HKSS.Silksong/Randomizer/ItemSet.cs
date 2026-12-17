@@ -123,6 +123,11 @@ namespace SilksongRandomizer
                 new System.Collections.Generic.Dictionary<string, string>(
                     System.StringComparer.OrdinalIgnoreCase)
                 {
+                    { "Tool: Treasure Tracker", "Trextant" },
+                    { "Tool: Dustpilo", "Saltpillo" },
+                    { "Seafarer Slot: Red 0 -2", "Crest Slot: Seafarer (Red 1)" },
+                    { "Seafarer Slot: Blue -1 -1", "Crest Slot: Seafarer (Blue 1)" },
+                    { "Seafarer Slot: Yellow 1 0", "Crest Slot: Seafarer (Yellow 1)" },
                     { "Voltstone", "Voltridian" },
                     { "Skill: Double Jump", "Ability: Faydown Cloak" },
                     { "Skill: Charge Slash", "Ability: Needle Strike" },
@@ -581,9 +586,9 @@ namespace SilksongRandomizer
             new Item("Architect Bind", ItemType.InnateAbility, null),
             new Item("Witch Bind", ItemType.InnateAbility, null),
             new Item("Shaman Bind", ItemType.InnateAbility, null),
+            new Item("Seafarer Bind", ItemType.InnateAbility, null),
 
-            // Optional repeatable traps. The APWorld replaces an equal number
-            // of currency fillers, so enabling these never changes pool size.
+            // Each trap takes a filler slot
             new Item("Stagger Trap", ItemType.Trap, TrapManager.TriggerStagger, true),
             new Item("Rosary Spill Trap", ItemType.Trap, TrapManager.TriggerRosarySpill, true),
             new Item("Darkness Trap", ItemType.Trap, TrapManager.TriggerDarkness, true),
@@ -941,6 +946,7 @@ namespace SilksongRandomizer
             new Item("Bell: Greymoor", ItemType.BellShrine, ItemGrants.GrantBell),
             new Item("Bell: Shellwood", ItemType.BellShrine, ItemGrants.GrantBell),
             new Item("Bell: Bellhart", ItemType.BellShrine, ItemGrants.GrantBell),
+            new Item("Hornet Statuette", ItemType.Resource, () => ItemGrants.GrantCollectable("Fixer Idol"), true),
         }))).ToArray();
 
         private static System.Collections.Generic.IEnumerable<Item> EnemySoulItems() =>

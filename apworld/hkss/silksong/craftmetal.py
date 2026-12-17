@@ -43,6 +43,7 @@ class SpendingAudit:
         ))
         self.indices = {location: index for index, location in enumerate(self.purchases)}
         self.free = tuple(location for location in self.locations if location not in self.indices)
+        self.sweep_locations = self.free
         self.reach_cache = {}
         self.masks = {player: 0 for player in self.worlds}
         self.repairs = self.masks.copy()
@@ -60,6 +61,7 @@ class SpendingAudit:
                         if world.options.accessibility == 'minimal'}
         self.baseline_locations = set()
         self.baseline_purchases = (1 << len(self.purchases)) - 1
+        self.baseline_preserved = False
         self.goals = set()
         self.alternatives = {
             location for location in self.purchases
@@ -97,12 +99,17 @@ class SpendingAudit:
 
     def buy(self, state, bought, index):
         location = self.purchases[index]
-        state.collect(location.item, True, location)
+        changed = state.collect(location.item, True, location)
         state.advancements.add(location)
-        return bought | (1 << index)
+        # Other games can update extra state without reporting an item change.
+        return bought | (1 << index), changed or location.item.player not in self.worlds
 
     def sweep(self, state):
-        state.sweep_for_advancements(locations=self.free)
+        state.sweep_for_advancements(locations=self.sweep_locations)
+
+    def trim_sweep(self, state):
+        self.sweep_locations = tuple(location for location in self.sweep_locations
+                                     if location not in state.advancements)
 
     def reachable_purchases(self, state):
         reachable = 0
@@ -116,9 +123,13 @@ class SpendingAudit:
             reachable |= cached
         return reachable
 
-    def settle(self, state, bought):
+    def settle(self, state, bought, swept=False):
         while True:
-            self.sweep(state)
+            if self.fully_funded(state, bought):
+                return bought
+            if not swept:
+                self.sweep(state)
+            swept = True
             reachable = self.reachable_purchases(state)
             funded = {
                 player for player in self.worlds
@@ -136,11 +147,14 @@ class SpendingAudit:
                 if repairs & bit and not self.refunds[player]:
                     continue
                 if player in funded or self.filler & bit:
-                    bought = self.buy(state, bought, index)
+                    bought, changed = self.buy(state, bought, index)
+                    swept &= not changed
             if bought == previous:
                 return bought
 
     def finished(self, state, bought):
+        if self.fully_funded(state, bought):
+            return True
         if not all(self.multiworld.has_beaten_game(state, player) for player in self.goals):
             return False
         for location in self.required:
@@ -152,14 +166,20 @@ class SpendingAudit:
                 return False
         return True
 
+    def fully_funded(self, state, bought):
+        # The baseline already proves the routes once every wallet can cover the rest.
+        return (self.baseline_preserved and not self.alternatives
+                and all(self.available(player, state, bought) >= self.remaining_cost(player, bought)
+                        for player in self.worlds))
+
     def covered(self, bought, sleeping):
         return any(previous & sleeping == previous for previous in self.visited.get(bought, ()))
 
-    def search(self, state, bought=0, sleeping=0):
+    def search(self, state, bought=0, sleeping=0, *, swept=False):
         if self.covered(bought, sleeping):
             return None
         incoming = bought
-        bought = self.settle(state, bought)
+        bought = self.settle(state, bought, swept)
         for player, mask in self.masks.items():
             if (bought ^ incoming) & mask:
                 sleeping &= ~mask
@@ -192,35 +212,43 @@ class SpendingAudit:
                 sleeping |= bit
                 continue
             next_state = state.copy()
-            failure = self.search(next_state, self.buy(next_state, bought, index), next_sleeping)
+            next_bought, changed = self.buy(next_state, bought, index)
+            failure = self.search(next_state, next_bought, next_sleeping, swept=not changed)
             if failure is not None:
                 return failure
             sleeping |= bit
         return None
 
-    def update_baseline(self, initial_state=None):
+    def update_baseline(self, initial_state=None, *, swept=False):
         state = initial_state.copy() if initial_state is not None else CollectionState(self.multiworld)
         bought = 0
         while True:
-            self.sweep(state)
+            if not swept:
+                self.sweep(state)
+            swept = True
             reachable = self.reachable_purchases(state)
             previous = bought
             for index in range(len(self.purchases)):
                 if reachable & (1 << index) and not bought & (1 << index):
-                    bought = self.buy(state, bought, index)
+                    bought, changed = self.buy(state, bought, index)
+                    swept &= not changed
             if bought == previous:
                 break
+        reached = {location for location in self.locations
+                   if location in state.advancements or location.can_reach(state)}
+        goals = {player for player in self.multiworld.player_ids
+                 if self.multiworld.has_beaten_game(state, player)}
+        self.baseline_preserved = self.baseline_locations <= reached and self.goals <= goals
         # Keep earlier guarantees when a repair moves a reward.
-        self.baseline_locations.update(location for location in self.locations
-                                       if location in state.advancements or location.can_reach(state))
+        self.baseline_locations.update(reached)
         self.baseline_purchases = sum(1 << index for index, location in enumerate(self.purchases)
                                       if location in self.baseline_locations)
-        self.goals.update(player for player in self.multiworld.player_ids
-                          if self.multiworld.has_beaten_game(state, player))
+        self.goals.update(goals)
 
     def prepare_search(self, state_limit=None):
         self.visited.clear()
         self.reach_cache.clear()
+        self.sweep_locations = tuple(location for location in self.free if location.advancement)
         self.run_states = 0
         self.run_limit = self.state_limit if state_limit is None else min(state_limit, self.state_limit)
         # Reachable filler purchases spend the same coin without opening anything.
@@ -229,21 +257,24 @@ class SpendingAudit:
                           and location.address is not None and not self.repairs[location.player] & (1 << index))
 
     def resume(self, failure, state_limit=None):
+        self.baseline_preserved = False
         self.prepare_search(state_limit)
+        self.trim_sweep(failure.state)
         return self.search(failure.state.copy(), failure.bought)
 
     def run(self, base_state=None, *, state_limit=None):
         self.prepare_search(state_limit)
         initial_state = base_state.copy() if base_state is not None else CollectionState(self.multiworld)
         self.sweep(initial_state)
-        self.update_baseline(initial_state)
+        self.trim_sweep(initial_state)
+        self.update_baseline(initial_state, swept=True)
         self.required = tuple(
             location for location in self.locations
             if location in self.baseline_locations
             and location not in self.alternatives and (location.player in self.full or (
                 location.advancement and location.item.player not in self.minimal))
         )
-        return self.search(initial_state)
+        return self.search(initial_state, swept=True)
 
     def repair_sources(self, failure, ranks):
         sources = sorted(
@@ -251,13 +282,14 @@ class SpendingAudit:
              if not failure.bought & (1 << index)
              and location in self.baseline_locations
              and location.address is not None and not location.locked
-             and location.item.advancement and strip_ss_prefix(location.item.name) != MEMORY_LOCKET_ITEM),
+             and location.item.advancement),
             key=lambda location: strip_ss_prefix(location.item.name) == CRAFTMETAL_ITEM,
         )
+        lockets = [location for location in sources if strip_ss_prefix(location.item.name) == MEMORY_LOCKET_ITEM]
+        sources = [location for location in sources if strip_ss_prefix(location.item.name) != MEMORY_LOCKET_ITEM]
         sources.extend(sorted(
             (location for location in self.free
-             if location in self.baseline_locations
-             and location.address is not None and not location.locked
+             if location.address is not None and not location.locked
              and strip_ss_prefix(location.item.name) == CRAFTMETAL_ITEM
              and any(self.available(player, failure.state, failure.bought)
                      < self.remaining_cost(player, failure.bought)
@@ -273,7 +305,7 @@ class SpendingAudit:
              and not location.can_reach(failure.state)),
             key=lambda location: (ranks.get(location, -1), location.player, strip_ss_prefix(location.name)),
         )
-        return chain(sources, self.funding_sources(failure, ranks), optional_rewards)
+        return chain(sources, self.funding_sources(failure, ranks), optional_rewards, lockets)
 
     def repair(self, failure, ranks, *, allow_progression=True):
         self.can_resume = False
@@ -418,7 +450,8 @@ def audit_craftmetal_spending(multiworld, worlds, *, finalized=True, base_state=
         return
     repairs = []
     ranks = None
-    probe_limit = min(audit.state_limit, max(64, audit.state_limit // len(audit.worlds) ** 2))
+    probe_limit = min(audit.state_limit, max(64,
+        audit.state_limit // (len(audit.worlds) * len(multiworld.player_ids))))
     failure = audit.run(base_state, state_limit=probe_limit)
     while failure is not None:
         if ranks is None:
@@ -464,8 +497,6 @@ def audit_craftmetal_spending(multiworld, worlds, *, finalized=True, base_state=
         failure = audit.resume(failure, probe_limit) if audit.can_resume else None
         if failure is None:
             failure = audit.run(state_limit=probe_limit)
-        if failure is None:
-            failure = audit.run()
     previous = getattr(multiworld, '_silksong_craftmetal_audit', {'states': 0, 'repairs': []})
     multiworld._silksong_craftmetal_audit = {
         'states': previous['states'] + audit.states,

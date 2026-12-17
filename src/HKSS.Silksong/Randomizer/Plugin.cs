@@ -28,8 +28,8 @@ namespace SilksongRandomizer
             Instance != null && Instance.showConnectionGui;
         public const string PluginGuid = "moriko.silksong.randomizer";
         public const string PluginName = "HKSS Silksong";
-        public const string PluginVersion = "0.5.5";
-        public const string ReleaseLabel = "0.5.5-rc.2";
+        public const string PluginVersion = "0.6.1";
+        public const string ReleaseLabel = "0.6.1";
 
         public static bool OverrideUnlock { get; set; } = true;
 
@@ -78,10 +78,13 @@ namespace SilksongRandomizer
         private ConfigEntry<int> mapMarkerTooltipFontSize;
         private ConfigEntry<bool> showMapMarkerLogic;
         private ConfigEntry<string> mapMarkerFilter;
+        private ConfigEntry<bool> showMapTricks;
         private ConfigEntry<bool> recentItemsDisplayEnabled;
         private ConfigEntry<bool> deathLinkEnabled;
         private ConfigEntry<string> deathLinkCocoon;
         private volatile bool deathLinkSettingsChanged;
+        private ConfigEntry<bool> knockbackLinkEnabled;
+        private volatile bool knockbackLinkSettingsChanged;
         private string connectionStatus = string.Empty;
         private GUIStyle faqLinkStyle;
         private ArchipelagoWindowTab selectedWindowTab =
@@ -178,6 +181,7 @@ namespace SilksongRandomizer
             LoadSavedConnectionDetails();
             LoadClientDisplaySettings();
             LoadDeathLinkSettings();
+            LoadKnockbackLinkSettings();
             RouteLocationOverlay.Initialize(Config);
             SaveFolderManager.Initialize(Config);
             PlaytestDiagnostics.Initialize();
@@ -250,11 +254,15 @@ namespace SilksongRandomizer
                                 ? "Show unchecked locations in areas whose maps you own."
                                 : "Show all unchecked locations on your map."));
             locationMapMarkers.SettingChanged += (_, __) => mapMarkerSettingsChanged = true;
-            mapMarkerStyle = Config.Bind("Map Markers", "Marker Style", "Rosary AP",
+            mapMarkerStyle = Config.Bind("Map Markers", "Marker Style", "Category Icons",
                 ModMenuOptions.Describe("Map Markers", "Marker Style",
                     "Choose Rosary AP icons or pins for each location's original category.",
                     new AcceptableValueList<string>("Rosary AP", "Category Icons")));
             mapMarkerStyle.SettingChanged += (_, __) => mapMarkerSettingsChanged = true;
+            showMapTricks = Config.Bind("Map Markers", "Show Trick Routes", false,
+                ModMenuOptions.Describe("Map Markers", "Show Trick Routes",
+                    "Mark checks reachable with tricks beyond your logic settings with a ! badge."));
+            showMapTricks.SettingChanged += (_, __) => mapMarkerSettingsChanged = true;
             mapMarkerTooltipFontSize = Config.Bind(
                 "Map Markers",
                 "Tooltip Font Size",
@@ -281,7 +289,7 @@ namespace SilksongRandomizer
                     new AcceptableValueList<string>("Unchecked", "Reachable", "Blocked", "Unknown", "Checked")));
             mapMarkerFilter.SettingChanged += (_, __) => mapMarkerSettingsChanged = true;
             recentItemsDisplayEnabled = Config.Bind(
-                "Recent Items Display", "Enable Recent Items Display", false,
+                "Recent Items Display", "Enable Recent Items Display", true,
                 ModMenuOptions.Describe("Recent Items Display", "Recent Items Display",
                     "Show your five most recent sent and received items. Toggle with the Recent Items shortcut."));
         }
@@ -303,11 +311,51 @@ namespace SilksongRandomizer
                         : deathLinkCocoon.Value == "Cocoonless"
                             ? "Received deaths leave your cocoon and Rosaries untouched."
                             : "Received deaths keep an existing cocoon and Rosaries, or create a cocoon."));
-            deathLinkEnabled.SettingChanged += (_, __) => deathLinkSettingsChanged = true;
+            deathLinkEnabled.SettingChanged += (_, __) =>
+            {
+                SaveState state = SaveState.Instance;
+                if (state != null) state.deathLinkEnabled = deathLinkEnabled.Value;
+                deathLinkSettingsChanged = true;
+            };
             deathLinkCocoon.SettingChanged += (_, __) => deathLinkSettingsChanged = true;
         }
 
+        private void LoadKnockbackLinkSettings()
+        {
+            knockbackLinkEnabled = Config.Bind("Knockback Link", "Enabled", false,
+                ModMenuOptions.Describe("Knockback Link", "Knockback Link",
+                    "Share knockback with other Knockback Link players. Changes apply while connected."));
+            knockbackLinkEnabled.SettingChanged += (_, __) =>
+            {
+                SaveState state = SaveState.Instance;
+                if (state != null) state.knockbackLinkEnabled = knockbackLinkEnabled.Value;
+                knockbackLinkSettingsChanged = true;
+            };
+        }
+
+        internal bool KnockbackLinkEnabled => knockbackLinkEnabled?.Value == true;
+
+        internal void RestoreKnockbackLinkSetting(SaveState state, bool enabled)
+        {
+            if (state != null)
+            {
+                state.knockbackLinkEnabled ??= enabled;
+                enabled = state.knockbackLinkEnabled.Value;
+            }
+            if (knockbackLinkEnabled != null) knockbackLinkEnabled.Value = enabled;
+        }
+
         internal bool DeathLinkEnabled => deathLinkEnabled?.Value == true;
+
+        internal void RestoreDeathLinkSetting(SaveState state, bool enabled)
+        {
+            if (state != null)
+            {
+                state.deathLinkEnabled ??= enabled;
+                enabled = state.deathLinkEnabled.Value;
+            }
+            if (deathLinkEnabled != null) deathLinkEnabled.Value = enabled;
+        }
 
         internal string DeathLinkCocoon => deathLinkCocoon?.Value == "Vanilla"
             ? Archipelago.DeathLinkCocoonVanilla
@@ -315,6 +363,7 @@ namespace SilksongRandomizer
                 ? Archipelago.DeathLinkCocoonless : Archipelago.DeathLinkCocoonProtected;
 
         internal bool UseCategoryMapIcons => mapMarkerStyle?.Value == "Category Icons";
+        internal bool ShowMapTricks => showMapTricks?.Value == true;
 
         internal CheckMapMarkerMode LocationMapMarkers => locationMapMarkers?.Value switch
         {
@@ -838,6 +887,7 @@ namespace SilksongRandomizer
 
             TrapManager.Update();
             StartingCrestFix.UpdateNakedStart();
+            CloakSelection.Update();
             SlabCaptureWarpSafety.Update();
             MossMotherWarpSafety.Update();
             BellhomePhaseManager.Update();
@@ -845,6 +895,11 @@ namespace SilksongRandomizer
             {
                 deathLinkSettingsChanged = false;
                 Archipelago.Instance?.ApplyDeathLinkSettings();
+            }
+            if (knockbackLinkSettingsChanged)
+            {
+                knockbackLinkSettingsChanged = false;
+                Archipelago.Instance?.ApplyKnockbackLinkSettings();
             }
             if (mapMarkerSettingsChanged)
             {

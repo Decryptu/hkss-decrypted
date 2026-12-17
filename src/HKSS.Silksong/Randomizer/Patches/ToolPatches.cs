@@ -81,7 +81,6 @@ namespace SilksongRandomizer.Patches
         }
 
         private const string NeedlePhialInternalName = "Extractor";
-        private const string AlchemistAssistantQuest = "Extractor Blue";
 
         public static bool canUnlockedCrestBeEquipped = false;
         public static bool canCrestBeUnlockedByRandomizer = false;
@@ -133,27 +132,6 @@ namespace SilksongRandomizer.Patches
                    state.receivedItems.Contains("Shell Satchel");
         }
 
-        private static bool IsConsumedNeedlePhial(ToolItem tool)
-        {
-            PlayerData playerData = PlayerData.instance;
-            if (tool == null ||
-                playerData?.QuestCompletionData == null ||
-                !string.Equals(
-                    tool.name,
-                    NeedlePhialInternalName,
-                    StringComparison.Ordinal))
-            {
-                return false;
-            }
-
-            QuestCompletionData.Completion completion =
-                playerData.QuestCompletionData.GetData(
-                    AlchemistAssistantQuest
-                );
-            return (completion.IsCompleted || completion.WasEverCompleted) &&
-                   tool.SavedData.IsHidden;
-        }
-
         internal static ItemType GetRandomizedItemType(ToolItem tool)
         {
             if (tool != null && ReferenceEquals(tool, GlobalSettings.Gameplay.CompassTool))
@@ -172,7 +150,7 @@ namespace SilksongRandomizer.Patches
             out string locationName)
         {
             locationName = null;
-            if (state == null || tool == null)
+            if (state == null || tool == null || SeaOfSorrowContent.IsGranting)
             {
                 return false;
             }
@@ -673,6 +651,9 @@ namespace SilksongRandomizer.Patches
                     return false;
                 }
 
+                if (SeaOfSorrowContent.IsSeafarer(crest.name) && !crest.IsBaseVersion)
+                    return crest.SaveData.IsUnlocked && SeaOfSorrowContent.IsSeafarer(PlayerData.instance?.CurrentCrestID);
+
                 if (CrestNames.IsHunterInternalName(crest.name) &&
                     !crest.IsBaseVersion)
                 {
@@ -928,14 +909,15 @@ namespace SilksongRandomizer.Patches
             private static bool Prefix(ToolItem __instance)
             {
                 SaveState state = SaveState.Instance;
-                if (state != null && state.IsRandomized(ItemType.Tool) &&
+                if (state?.IsRoomBound == true &&
                     __instance != null && __instance.name == NeedlePhialInternalName &&
-                    HasReceivedToolItem(state, __instance))
+                    (state.IsRandomized(ItemType.Tool) ? HasReceivedToolItem(state, __instance) : __instance.IsUnlockedNotHidden))
                 {
-                    // The hidden flag needs an entry even if the phial's source was skipped.
                     var data = __instance.SavedData;
                     data.IsUnlocked = true;
+                    data.IsHidden = false;
                     __instance.SavedData = data;
+                    return false;
                 }
                 if (state == null ||
                     !state.IsRandomized(ItemType.Tool) ||
@@ -1004,6 +986,8 @@ namespace SilksongRandomizer.Patches
                 // inventory visibility. The base prerequisite remains true after
                 // its second tier is received while the upgrade requires two
                 // progressive copies.
+                if (__instance.name == "Curve Claws" || __instance.name == "Curve Claws Upgraded")
+                    level = state.curveclawLevel;
                 __result = level >= requiredLevel ? 1 : 0;
                 return false;
             }
@@ -1073,13 +1057,6 @@ namespace SilksongRandomizer.Patches
                     state,
                     __instance
                 );
-
-                if (itemType == ItemType.Tool &&
-                    IsConsumedNeedlePhial(__instance))
-                {
-                    __result = false;
-                    return false;
-                }
 
                 bool hasActiveSource = TryGetActiveToolSource(
                     state,

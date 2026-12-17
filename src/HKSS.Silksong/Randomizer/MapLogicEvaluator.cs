@@ -13,6 +13,7 @@ namespace SilksongRandomizer
         Unknown = 0,
         Reachable = 1,
         Unreachable = 2,
+        TrickOnly = 3,
     }
 
     internal sealed class LogicTooltipLine
@@ -43,6 +44,10 @@ namespace SilksongRandomizer
 
         private sealed class LogicPayload
         {
+            [JsonProperty("tool_refill_cost")]
+            internal string ToolRefillCost { get; set; } = "normal";
+            [JsonProperty("tricks")]
+            internal TrickRules Tricks { get; set; }
             [JsonProperty("skips")]
             internal int SkipsTier { get; set; }
 
@@ -159,9 +164,13 @@ namespace SilksongRandomizer
             internal readonly string[] AbstractNames;
             internal readonly LogicRequirement[] EvaluationRules;
             internal readonly Dictionary<string, int[]> AbstractDependents, ItemDependents;
+            internal readonly TrickRules Tricks;
+            internal readonly string ToolRefillCost;
 
             internal ParsedPayload(LogicPayload payload)
             {
+                Tricks = payload?.Tricks;
+                ToolRefillCost = payload?.ToolRefillCost ?? "normal";
                 Requirements = CanonicalizeLocationKeys(
                     payload?.Requirements
                 );
@@ -189,10 +198,8 @@ namespace SilksongRandomizer
                 SkipsTier = payload?.SkipsTier ?? 0;
                 if (payload != null && !payload.ScuttlebraceLogic)
                 {
-                    RemoveScuttlebraceAlternatives(Requirements);
-                    RemoveScuttlebraceAlternatives(
-                        AbstractRequirements
-                    );
+                    AbstractRequirements[UsableScuttlebraceRequirement] = new LogicRequirement
+                        { Alternatives = new List<LogicRequirement>() };
                 }
                 AbstractNames = AbstractRequirements.Keys.ToArray();
                 EvaluationRules = AbstractNames.Select(name => AbstractRequirements[name])
@@ -216,7 +223,9 @@ namespace SilksongRandomizer
                         string canonical = ItemSet.GetCanonicalItemName(name);
                         Item(canonical);
                         if (Dependencies.TryGetValue(canonical, out var required))
-                            foreach (string dependency in required) Item(dependency);
+                            foreach (string dependency in required)
+                                if (AbstractRequirements.ContainsKey(dependency)) Add(abstracts, dependency);
+                                else Item(dependency);
                         if (canonical == "Silk Soar" || canonical == "Clawline" || canonical == "Faydown Cloak" ||
                             canonical == "Drifter's Cloak" || canonical == "Needolin" || canonical == "Needle Strike")
                             foreach (string crest in CrestItemNames) Item(crest);
@@ -311,6 +320,7 @@ namespace SilksongRandomizer
             "Crest: Architect",
             "Crest: Witch",
             "Crest: Shaman",
+            SeaOfSorrowContent.SeafarerItem,
         };
 
         private static readonly string[] NonArchitectCrestItemNames =
@@ -423,7 +433,8 @@ namespace SilksongRandomizer
             MapCheckReachability
         > EvaluateAll(
             SaveState state,
-            IEnumerable<string> locationNames
+            IEnumerable<string> locationNames,
+            bool showTricks = false
         )
         {
             var requestedLocations = (locationNames ?? Enumerable.Empty<string>())
@@ -432,9 +443,6 @@ namespace SilksongRandomizer
                 requestedLocations.Concat(JournalRandomization.MarkerSources
                     .Where(marker => requestedLocations.Contains(marker.Value.Location))
                     .Select(marker => marker.Key))
-                    .Concat(EnemySoulMapMarkers.Sources
-                        .Where(marker => requestedLocations.Contains(marker.Value.Location))
-                        .Select(marker => marker.Key))
                     .Where(name => !string.IsNullOrWhiteSpace(name))
                     .Distinct(StringComparer.OrdinalIgnoreCase)
                     .ToArray();
@@ -496,6 +504,7 @@ namespace SilksongRandomizer
                     ? MapCheckReachability.Reachable
                     : MapCheckReachability.Unreachable;
             }
+            if (showTricks) AddTrickLocations(state, payload, results);
             return results;
         }
 
@@ -516,8 +525,6 @@ namespace SilksongRandomizer
                    requirement.LogicUnknown;
         }
 
-        // Setting this to 2 to lower adjacencies in massive rooms like Bone Bottom town.
-        private const int MaxAdjacentRooms = 2;
         private const string RoomNodePrefix = "Room Node: ";
         private const string RoomEventPrefix = "Room Event: ";
         // Mint Green
@@ -525,7 +532,7 @@ namespace SilksongRandomizer
             new Color(0.45f, 0.92f, 0.52f, 1f);
         // Grey already used in repository. ^-^
         private static readonly Color NeedLogicColor =
-            new Color(0.58f, 0.58f, 0.58f, 1f);
+            new Color(0.82f, 0.82f, 0.82f, 1f);
 
         private static ParsedPayload cachedExplainPayload;
         private static string cachedHoverCheckedSources = string.Empty;
@@ -547,7 +554,8 @@ namespace SilksongRandomizer
         // This calls CollectAccessDelta and returns the lines for the logic tooltip.
         internal static IReadOnlyList<LogicTooltipLine> Explain(
             SaveState state,
-            string locationName
+            string locationName,
+            MapCheckReachability reachability = MapCheckReachability.Unknown
         )
         {
             List<LogicTooltipLine> lines = new List<LogicTooltipLine>();
@@ -579,6 +587,8 @@ namespace SilksongRandomizer
                     );
                     return lines;
                 }
+                if (reachability == MapCheckReachability.TrickOnly)
+                    return ExplainTricks(state, payload, group);
                 HoverLogicContext context = GetHoverLogicContext(
                     state,
                     payload
@@ -654,299 +664,47 @@ namespace SilksongRandomizer
             return cachedHoverContext;
         }
 
-        // This walks the logic graph using logical AND and OR operators to find the items needed to access the location.
-        // Tested the most against Deep Docks - Mask Shard which led me to use 4 adjacent rooms as the maximum so the tooltip doesn't go on forever.
-        private static List<LogicTooltipLine> CollectAccessDelta(
-            HoverLogicContext context,
-            LogicRequirement startGroup
-        )
-        {
-            List<List<string>> found = new List<List<string>>();
-            Queue<Tuple<LogicRequirement, int>> pending =
-                new Queue<Tuple<LogicRequirement, int>>();
-            HashSet<string> visited = new HashSet<string>(
-                StringComparer.OrdinalIgnoreCase
-            );
-            pending.Enqueue(Tuple.Create(startGroup, 0));
-            int foundHop = -1;
-            while (pending.Count > 0)
-            {
-                Tuple<LogicRequirement, int> next = pending.Dequeue();
-                LogicRequirement group = next.Item1;
-                int hop = next.Item2;
-                if (group == null || hop > MaxAdjacentRooms)
-                {
-                    continue;
-                }
-                if (foundHop >= 0 && hop > foundHop)
-                {
-                    break;
-                }
-
-                List<LogicRequirement> alternatives =
-                    GetAlternatives(group).ToList();
-                if (alternatives.Count == 0)
-                {
-                    alternatives.Add(group);
-                }
-                List<string> walk = new List<string>();
-                int simpleNoneCount = 0;
-                bool addedItems = false;
-                foreach (LogicRequirement alternative in alternatives)
-                {
-                    List<string> roomRefs = new List<string>();
-                    List<string> items = new List<string>();
-                    SplitAccess(alternative, roomRefs, items);
-                    if (items.Count > 0)
-                    {
-                        found.Add(items);
-                        addedItems = true;
-                        continue;
-                    }
-                    if (roomRefs.Count == 1 &&
-                        roomRefs[0].StartsWith(
-                            RoomNodePrefix,
-                            StringComparison.OrdinalIgnoreCase
-                        ))
-                    {
-                        simpleNoneCount++;
-                    }
-                    foreach (string roomRef in roomRefs)
-                    {
-                        if (!walk.Contains(roomRef))
-                        {
-                            walk.Add(roomRef);
-                        }
-                    }
-                }
-                if (addedItems)
-                {
-                    if (foundHop < 0)
-                    {
-                        foundHop = hop;
-                    }
-                    continue;
-                }
-                if (simpleNoneCount >= 2 || hop >= MaxAdjacentRooms)
-                {
-                    continue;
-                }
-                foreach (string roomRef in walk)
-                {
-                    if (!visited.Add(roomRef) ||
-                        !TryGetNamedGroup(
-                            context.Payload,
-                            roomRef,
-                            out LogicRequirement nextGroup
-                        ))
-                    {
-                        continue;
-                    }
-                    pending.Enqueue(Tuple.Create(nextGroup, hop + 1));
-                }
-            }
-
-            List<LogicTooltipLine> lines = new List<LogicTooltipLine>();
-            foreach (List<string> items in found)
-            {
-                if (items == null || items.Count == 0)
-                {
-                    continue;
-                }
-                string text = string.Join(" + ", items.Select(DisplayAccessName));
-                if (lines.Any(line =>
-                        string.Equals(
-                            line.Text,
-                            text,
-                            StringComparison.OrdinalIgnoreCase
-                        )))
-                {
-                    continue;
-                }
-                bool met = items.All(item => IsAccessItemMet(context, item));
-                lines.Add(
-                    new LogicTooltipLine(
-                        text,
-                        met ? MetLogicColor : NeedLogicColor
-                    )
-                );
-            }
-            return lines;
-        }
-
-        // Checks over the requirements and splits them into references for rooms and items.
-        private static string DisplayAccessName(string name)
-        {
-            if (name != null && name.StartsWith("Renewable Rosaries: ", StringComparison.Ordinal))
-                return "Renewable Rosaries available here";
-            if (name != null && name.StartsWith("Silk (", StringComparison.Ordinal))
-            {
-                int end = name.IndexOf("): ", StringComparison.Ordinal);
-                if (end > 6 && int.TryParse(name.Substring(6, end - 6), out int amount))
-                    return amount + " silk available";
-            }
-            return name;
-        }
-
-        private static void SplitAccess(
-            LogicRequirement requirement,
-            List<string> roomRefs,
-            List<string> items
-        )
-        {
-            if (requirement == null)
-            {
-                return;
-            }
-            if (requirement.RequireSilkSpear)
-            {
-                items.Add("Usable Silkspear");
-            }
-            foreach (LogicItemCount itemCount in
-                requirement.ItemCounts ?? new List<LogicItemCount>())
-            {
-                string formatted = FormatItemCount(itemCount);
-                if (!string.IsNullOrWhiteSpace(formatted))
-                {
-                    items.Add(formatted);
-                }
-            }
-
-            List<string> anyOfItems = new List<string>();
-            foreach (string name in
-                (requirement.AllOf ?? new List<string>()).Concat(
-                    requirement.RequiredLocations ?? new List<string>()
-                ))
-            {
-                ClassifyAccessName(name, roomRefs, items);
-            }
-            foreach (string name in requirement.AnyOf ?? new List<string>())
-            {
-                ClassifyAccessName(name, roomRefs, anyOfItems);
-            }
-            if (anyOfItems.Count == 1)
-            {
-                items.Add(anyOfItems[0]);
-            }
-            else if (anyOfItems.Count > 1)
-            {
-                items.Add("(" + string.Join(" or ", anyOfItems) + ")");
-            }
-        }
-
-        // Classifying if the name of the requirement is a room or an item for adjacent room walks.
-        private static void ClassifyAccessName(
-            string name,
-            List<string> roomRefs,
-            List<string> items
-        )
-        {
-            string trimmed = (name ?? string.Empty).Trim();
-            if (string.IsNullOrWhiteSpace(trimmed))
-            {
-                return;
-            }
-            if (IsRoomGraphReference(trimmed))
-            {
-                roomRefs.Add(trimmed);
-                return;
-            }
-            if (!trimmed.StartsWith("Path: ", StringComparison.Ordinal))
-            {
-                items.Add(trimmed);
-            }
-        }
-
-        // Checks the inventory and requirements to see if the item is available.
-        private static bool IsAccessItemMet(
-            HoverLogicContext context,
-            string item
-        )
-        {
-            if (string.Equals(
-                    item,
-                    "Usable Silkspear",
-                    StringComparison.OrdinalIgnoreCase
-                ))
-            {
-                return context.HasSilkSpear;
-            }
-            if (item != null &&
-                item.StartsWith("(", StringComparison.Ordinal) &&
-                item.EndsWith(")", StringComparison.Ordinal) &&
-                item.IndexOf(" or ", StringComparison.Ordinal) >= 0)
-            {
-                return item.Substring(1, item.Length - 2)
-                    .Split(new[] { " or " }, StringSplitOptions.None)
-                    .Any(part => IsAccessItemMet(context, part.Trim()));
-            }
-            return HasNamedRequirement(
-                item,
-                context.AbstractValues,
-                context.Inventory,
-                context.Payload.Dependencies
-            );
-        }
-
-        // Resolves the conditionals in the logic graph to a logical group to assign to the logic walk / tooltip.
         private static bool TryGetNamedGroup(
             ParsedPayload payload,
             string name,
             out LogicRequirement group
         )
         {
-            if (payload.AbstractRequirements.TryGetValue(name, out group))
-            {
-                return true;
-            }
-            string canonicalLocationName =
-                LocationSet.GetCanonicalLocationName(name);
-            return !string.IsNullOrWhiteSpace(canonicalLocationName) &&
-                   payload.Requirements.TryGetValue(
-                       canonicalLocationName,
-                       out group
-                   );
+            return payload.AbstractRequirements.TryGetValue(name, out group);
         }
 
-        // This checks if the name is a room graph reference for classifying adjacent room walks.
-        private static bool IsRoomGraphReference(string name)
-        {
-            return !string.IsNullOrWhiteSpace(name) &&
-                   (name.StartsWith(
-                        RoomNodePrefix,
-                        StringComparison.OrdinalIgnoreCase
-                    ) ||
-                    name.StartsWith(
-                        RoomEventPrefix,
-                        StringComparison.OrdinalIgnoreCase
-                    ));
-        }
-
-        // Formats the amount of items required for the tooltip. If there's only one, it's just the item.
-        private static string FormatItemCount(LogicItemCount itemCount)
-        {
-            if (itemCount?.Items == null)
-            {
-                return string.Empty;
-            }
-            List<string> items = itemCount.Items
-                .Where(name => !string.IsNullOrWhiteSpace(name))
-                .Select(name => name.Trim())
-                .ToList();
-            if (items.Count == 0)
-            {
-                return string.Empty;
-            }
-            string names = items.Count == 1
-                ? items[0]
-                : "(" + string.Join(" or ", items) + ")";
-            int minimum = Math.Max(0, itemCount.Minimum);
-            return minimum <= 1 ? names : names + " x" + minimum;
-        }
 
         internal static void PreparePayload(SaveState state)
         {
             GetPayload(state);
+        }
+
+        internal static bool HasFreeToolRefill(SaveState state, string nativeToolName)
+        {
+            if (state?.IsRoomBound != true) return false;
+            var payload = GetPayload(state);
+            if (payload?.ToolRefillCost == "free") return true;
+            if (payload?.ToolRefillCost != "free_only_for_enabled_skips") return false;
+
+            bool Enabled(string name) => payload.AbstractRequirements.TryGetValue(name, out var rule) &&
+                !rule.LogicUnknown && GetAlternatives(rule).Any();
+            if (Enabled("Technique: Smart Tool Usage 1")) return true;
+            string tool = ItemSet.GetCanonicalItemName("Tool: " + nativeToolName);
+            switch (tool)
+            {
+                case "Flea Brew":
+                    return Enabled("Option: Flea Brew Jump Logic") || Enabled("Technique: Flea Brew Stall 1");
+                case "Voltvessels":
+                    return Enabled("Technique: Voltvessel Water Pogo 1") || Enabled("Technique: Voltvessels Stall 1");
+                case "Delver's Drill":
+                    return Enabled("Technique: Drill Crystal Pogo 1") || Enabled("Technique: Delver's Drill Stall 1");
+                case "Flintslate":
+                case "Plasmium Phial":
+                case "Silkshot (Original)":
+                    return Enabled("Technique: " + tool + " Stall 1");
+                default:
+                    return false;
+            }
         }
 
         private static ParsedPayload GetPayload(SaveState state)
@@ -989,17 +747,6 @@ namespace SilksongRandomizer
                             AllOf = marker.Value.Events.ToList(),
                             RequiredLocations = new List<string> { marker.Value.Location }
                         } }
-                    };
-                }
-                foreach (var marker in EnemySoulMapMarkers.Sources)
-                {
-                    if (!payload.Requirements.TryGetValue(marker.Value.Location, out var original)) continue;
-                    string room = RoomNodePrefix + marker.Value.Room + "#";
-                    var alternatives = original.Alternatives.Where(rule =>
-                        rule.AllOf?.Any(name => name.StartsWith(room, StringComparison.Ordinal)) == true).ToList();
-                    payload.Requirements[marker.Key] = new LogicRequirement {
-                        LogicUnknown = original.LogicUnknown || alternatives.Count == 0,
-                        Alternatives = alternatives
                     };
                 }
                 cachedPayload = new ParsedPayload(payload);
@@ -1133,6 +880,7 @@ namespace SilksongRandomizer
                     "Progressive Silkheart",
                     state.silkHeartLevel
                 );
+                SetMinimumCount(counts, "Evolved Hunter Crest", state.hunterEvolutionCount);
                 SetMinimumCount(counts, BossSoulState.SethSoul, Math.Min(2, state.GetReceivedItemCount(BossSoulState.SethSoul)));
                 SetMinimumCount(counts, "Flea", Math.Min(27, state.GetReceivedItemCount("Flea")));
                 SetMinimumCount(counts, "Mask Shard", Math.Min(20, state.GetReceivedItemCount("Mask Shard")));
@@ -1143,6 +891,12 @@ namespace SilksongRandomizer
                     : gameManager.playerData;
                 if (playerData != null)
                 {
+                    if (!state.IsRandomized(ItemType.Eva))
+                    {
+                        SetIfTrue(counts, "Yellow Vesticrest", playerData.UnlockedExtraYellowSlot);
+                        SetIfTrue(counts, "Blue Vesticrest", playerData.UnlockedExtraBlueSlot);
+                        SetIfTrue(counts, "Sylphsong", playerData.HasBoundCrestUpgrader);
+                    }
                     if (
                         state.GetRandomizationMode(ItemType.NeedleUpgrade) ==
                         RandomizationMode.Vanilla
@@ -1467,8 +1221,8 @@ namespace SilksongRandomizer
                     case "bone_bottom": yield return "Room Node: bone-bottom/bone-bottom-bellway#room"; break;
                     case "bellhart": yield return "Room Node: bellhart/belltown#lower-area"; break;
                     case "songclave": yield return "Room Node: choral-chambers/bellshrine-enclave#room"; break;
-                    case "wormways": yield return "Room Node: wormways/wormways-laboratory#room"; break;
-                    case "pilgrims_rest": yield return "Room Node: far-fields/far-fields-pilgrims-rest-shop#room"; break;
+                    case "wormways": yield return "Room Node: wormways/wormways-laboratory#zyolotl-lab"; break;
+                    case "pilgrims_rest": yield return "Room Node: far-fields/far-fields-pilgrims-rest-shop#mort-is-in-the-shop"; break;
                     case "deep_docks": yield return "Room Node: deep-docks/deep-docks-bench-shaft#room"; break;
                     case "shellwood": yield return "Room Node: shellwood/shellwood-bellshrine#room"; break;
                     case "blasted_steps": yield return "Room Node: blasted-steps/blasted-steps-bellway#room"; break;
@@ -1846,7 +1600,8 @@ namespace SilksongRandomizer
 
         private static Dictionary<string, bool> ResolveFreshRequirements(
             ParsedPayload payload, Dictionary<string, int> inventory, bool goalCompleted,
-            SaveState state, out bool[] completed)
+            SaveState state, out bool[] completed,
+            Dictionary<string, HashSet<string>> proofs = null)
         {
             HashSet<string> closedAreas = HKSS.Unity.SealGuard.ClosedAreaIds();
             Dictionary<string, bool> values =
@@ -1865,14 +1620,15 @@ namespace SilksongRandomizer
                     values[node] = true;
             completed = new bool[payload.EvaluationRules.Length];
             ResolvePendingRequirements(payload, inventory, inventory, goalCompleted, state,
-                values, completed, Enumerable.Range(0, payload.EvaluationRules.Length));
+                values, completed, Enumerable.Range(0, payload.EvaluationRules.Length), proofs);
             return values;
         }
 
         private static void ResolvePendingRequirements(
             ParsedPayload payload, Dictionary<string, int> inventory,
             Dictionary<string, int> startingInventory, bool goalCompleted, SaveState state,
-            Dictionary<string, bool> values, bool[] completed, IEnumerable<int> initialPending)
+            Dictionary<string, bool> values, bool[] completed, IEnumerable<int> initialPending,
+            Dictionary<string, HashSet<string>> proofs = null)
         {
             HashSet<string> closedAreas = HKSS.Unity.SealGuard.ClosedAreaIds();
             bool hasCrest = CrestItemNames.Any(name => CountItem(startingInventory, name) > 0);
@@ -1918,6 +1674,17 @@ namespace SilksongRandomizer
                         hasCrest, hasSilkSpear, payload.Requirements, payload.Dependencies, payload.SkipsTier, activeLocations))
                     continue;
                 completed[index] = true;
+                if (proofs != null)
+                {
+                    string name = isEvent ? logicEvent.Item : payload.AbstractNames[index];
+                    var proof = !string.IsNullOrWhiteSpace(logicEvent?.CheckedSource)
+                        ? new HashSet<string>()
+                        : TrickProof(payload.EvaluationRules[index], payload, inventory, values, proofs,
+                            goalCompleted, hasCrest, hasSilkSpear);
+                    if (!isEvent && payload.Tricks.Descriptions.ContainsKey(name)) proof.Add(name);
+                    if (proofs.TryGetValue(name, out var prior)) proof.UnionWith(prior);
+                    proofs[name] = proof;
+                }
                 if (isEvent)
                 {
                     if (logicEvent.NativeSource)
@@ -2164,7 +1931,8 @@ namespace SilksongRandomizer
                     StringComparer.OrdinalIgnoreCase
                 )
                 .All(group =>
-                    CountItem(inventory, group.Key) >= group.Count()
+                    abstractValues.TryGetValue(group.Key, out bool met)
+                        ? met : CountItem(inventory, group.Key) >= group.Count()
                 );
         }
 

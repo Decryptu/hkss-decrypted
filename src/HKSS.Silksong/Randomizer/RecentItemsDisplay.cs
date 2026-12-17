@@ -177,7 +177,7 @@ namespace SilksongRandomizer
                 var iconImg = iconObj.AddComponent<Image>();
                 iconImg.sprite = sprite;
                 iconImg.preserveAspect = true;
-                // FUCK THIS SHIT I DONT GET HOW TO FLIP THE SPRITES PROPERLY EVERY SINGLE TIME MORCH HELPPPPPPPPPPP
+                // Sprite flipping depends on the source sheet; keep the orientation handling below together.
                 iconImg.useSpriteMesh = true; // lmao
                 iconImg.raycastTarget = false;
 

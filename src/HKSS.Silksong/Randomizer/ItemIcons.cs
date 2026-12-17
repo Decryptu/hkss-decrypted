@@ -74,7 +74,14 @@ namespace SilksongRandomizer
             { "Crest: Architect", "Crest__0016_toolmaster_full" },
             { "Crest: Shaman", "Crest__0009_spell_full" },
 
+            // Fishing
+            { "Lava Lure", "T_cast_reel_lure_lava" },
+            { "Lifeblood Lure", "T_cast_reel_lure_locket" },
+
             // Crest Slots
+            { "Crest Slot: Seafarer (Red 1)", "UI_tool_slot_attack0000" },
+            { "Crest Slot: Seafarer (Blue 1)", "UI_tool_slot_defend0000" },
+            { "Crest Slot: Seafarer (Yellow 1)", "UI_tool_slot_explore0000" },
             { "Crest Slot: Hunter (Red 1)", "UI_tool_slot_attack0000" },
             { "Crest Slot: Hunter (Blue 1)", "UI_tool_slot_defend0000" },
             { "Crest Slot: Hunter (Yellow 1)", "UI_tool_slot_explore0000" },
@@ -283,6 +290,7 @@ namespace SilksongRandomizer
             { "Diving Bell Key", "Dock Key" },
             { "Simple Key", "Simple Key" },
             { "Silkeater", "Silk Grub" },
+            { "Hornet Statuette", "Fixer Idol" },
         };
 
         private static readonly Dictionary<string, string> Samples =
@@ -336,7 +344,7 @@ namespace SilksongRandomizer
             scale = 1f;
             if (string.IsNullOrWhiteSpace(itemName)) return fallback;
 
-            Sprite soulIcon = JournalRandomization.GetIcon(Normalize(itemName)) ?? NpcSoulIcons.GetIcon(Normalize(itemName)) ??
+            Sprite soulIcon = NpcSoulIcons.GetIcon(Normalize(itemName)) ??
                 EnemySoulState.GetIcon(Normalize(itemName)) ?? GetBossJournalIcon(itemName);
             if (soulIcon != null) return AdjustScale(soulIcon, 1f, out scale);
 
@@ -378,6 +386,8 @@ namespace SilksongRandomizer
             scale = 1f;
 
             string canonicalName = Normalize(rawName);
+            Sprite seaIcon = SeaOfSorrowContent.GetIcon(canonicalName);
+            if (seaIcon != null) return AdjustScale(seaIcon, 1f, out scale);
             if (Samples.TryGetValue(canonicalName, out string sampleName))
             {
                 var sample = CollectionItemSources.FindSample(sampleName);

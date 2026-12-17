@@ -3507,6 +3507,1343 @@
   "White Lake",
   "White Lake Descent"
  ],
+ "fishing_spots": {
+  "Bay Blue Island": [
+   {
+    "scene": "bay_island",
+    "lava": false,
+    "node": null
+   }
+  ],
+  "Bay Blue Island Basement": [
+   {
+    "scene": "bay_island_basement",
+    "lava": false,
+    "node": null
+   },
+   {
+    "scene": "bay_island_basement_03",
+    "lava": false,
+    "node": null
+   }
+  ],
+  "Bay Blue Island Left": [
+   {
+    "scene": "bay_island",
+    "lava": false,
+    "node": null
+   }
+  ],
+  "Bay Blue Island Right": [
+   {
+    "scene": "bay_island",
+    "lava": false,
+    "node": null
+   }
+  ],
+  "Bay Clam": [
+   {
+    "scene": "bay_island_clam",
+    "lava": false,
+    "node": null
+   }
+  ],
+  "Bay Fort": [
+   {
+    "scene": "bay_fort_01",
+    "lava": false,
+    "node": null
+   },
+   {
+    "scene": "bay_fort_07",
+    "lava": false,
+    "node": null
+   }
+  ],
+  "Bay Fort Inside": [
+   {
+    "scene": "bay_fort_02",
+    "lava": false,
+    "node": null
+   }
+  ],
+  "Bay Generic": [
+   {
+    "scene": "bay_armada",
+    "lava": false,
+    "node": null
+   },
+   {
+    "scene": "bay_pirate_intro",
+    "lava": false,
+    "node": null
+   },
+   {
+    "scene": "bay_treasure_island",
+    "lava": false,
+    "node": null
+   }
+  ],
+  "Bay Kelp Deep": [
+   {
+    "scene": "bay_cave_10",
+    "lava": false,
+    "node": null
+   }
+  ],
+  "Bay Kelp Deep Boss": [
+   {
+    "scene": "bay_cave_10",
+    "lava": false,
+    "node": null
+   }
+  ],
+  "Bay Kelp East": [
+   {
+    "scene": "bay_cave_02",
+    "lava": false,
+    "node": null
+   },
+   {
+    "scene": "bay_cave_11",
+    "lava": false,
+    "node": null
+   }
+  ],
+  "Bay Kelp Entrance": [
+   {
+    "scene": "bay_cave_01",
+    "lava": false,
+    "node": null
+   }
+  ],
+  "Bay Kelp Lower": [
+   {
+    "scene": "bay_cave_07",
+    "lava": false,
+    "node": null
+   },
+   {
+    "scene": "bay_cave_12",
+    "lava": false,
+    "node": null
+   },
+   {
+    "scene": "bay_cave_sub",
+    "lava": false,
+    "node": null
+   }
+  ],
+  "Bay Kelp Upper": [
+   {
+    "scene": "bay_cave_01",
+    "lava": false,
+    "node": null
+   },
+   {
+    "scene": "bay_cave_04",
+    "lava": false,
+    "node": null
+   },
+   {
+    "scene": "bay_cave_05",
+    "lava": false,
+    "node": null
+   }
+  ],
+  "Bay Kelp West": [
+   {
+    "scene": "bay_cave_03",
+    "lava": false,
+    "node": null
+   },
+   {
+    "scene": "bay_cave_06",
+    "lava": false,
+    "node": null
+   },
+   {
+    "scene": "bay_cave_08",
+    "lava": false,
+    "node": null
+   }
+  ],
+  "Bay Left": [
+   {
+    "scene": "bay_01",
+    "lava": false,
+    "node": null
+   },
+   {
+    "scene": "bay_03",
+    "lava": false,
+    "node": null
+   },
+   {
+    "scene": "bay_04",
+    "lava": false,
+    "node": null
+   }
+  ],
+  "Bay Mansion": [
+   {
+    "scene": "bay_mansion",
+    "lava": false,
+    "node": null
+   }
+  ],
+  "Bay Mansion Basement": [
+   {
+    "scene": "bay_mansion_basement",
+    "lava": false,
+    "node": null
+   }
+  ],
+  "Bay Open Sea": [
+   {
+    "scene": "bay_open_sea",
+    "lava": false,
+    "node": null
+   }
+  ],
+  "Bay Pillars": [
+   {
+    "scene": "bay_island_pillars",
+    "lava": false,
+    "node": null
+   }
+  ],
+  "Bay Raft": [
+   {
+    "scene": "bay_raft",
+    "lava": false,
+    "node": null
+   }
+  ],
+  "Bay Reef Left": [
+   {
+    "scene": "bay_island_test",
+    "lava": false,
+    "node": null
+   }
+  ],
+  "Bay Reef Mid": [
+   {
+    "scene": "bay_island_test",
+    "lava": false,
+    "node": null
+   }
+  ],
+  "Bay Reef Right": [
+   {
+    "scene": "bay_island_test",
+    "lava": false,
+    "node": null
+   }
+  ],
+  "Bay Tavern": [
+   {
+    "scene": "bay_island_tavern",
+    "lava": false,
+    "node": null
+   }
+  ],
+  "Bay Town": [
+   {
+    "scene": "bay_01",
+    "lava": false,
+    "node": null
+   }
+  ],
+  "Bay Treasure Island": [
+   {
+    "scene": "bay_treasure_island",
+    "lava": false,
+    "node": null
+   }
+  ],
+  "Bay Twins": [
+   {
+    "scene": "bay_island_twins",
+    "lava": false,
+    "node": null
+   }
+  ],
+  "Bonegrave": [
+   {
+    "scene": "Bonegrave",
+    "lava": false,
+    "node": "bone-bottom/bonegrave#door-platform"
+   }
+  ],
+  "Citadel Fountain": [
+   {
+    "scene": "Under_07b",
+    "lava": false,
+    "node": "choral-chambers/choral-chambers-outside-underworks#room"
+   }
+  ],
+  "Citadel Junk Only": [
+   {
+    "scene": "Hang_01",
+    "lava": false,
+    "node": "choral-chambers/high-halls-entrance#room"
+   },
+   {
+    "scene": "Song_07",
+    "lava": false,
+    "node": "choral-chambers/choral-chambers-merchant-room#room"
+   }
+  ],
+  "Citadel Spa": [
+   {
+    "scene": "Song_10",
+    "lava": false,
+    "node": "choral-chambers/choral-chambers-spa#spa"
+   }
+  ],
+  "Citadel Towers High": [
+   {
+    "scene": "Hang_09",
+    "lava": false,
+    "node": "high-halls/high-halls-cogfly-room#main-area"
+   },
+   {
+    "scene": "Hang_09",
+    "lava": false,
+    "node": "high-halls/high-halls-cogfly-room#down-the-drain"
+   },
+   {
+    "scene": "Hang_13",
+    "lava": false,
+    "node": "high-halls/high-halls-big-slide#top-platform"
+   },
+   {
+    "scene": "Hang_13",
+    "lava": false,
+    "node": "high-halls/high-halls-big-slide#right-exit"
+   },
+   {
+    "scene": "Hang_13",
+    "lava": false,
+    "node": "high-halls/high-halls-big-slide#left-entrance"
+   }
+  ],
+  "Citadel Towers Low": [
+   {
+    "scene": "Hang_02",
+    "lava": false,
+    "node": "high-halls/high-halls-small-slide#right-platform"
+   },
+   {
+    "scene": "Hang_02",
+    "lava": false,
+    "node": "high-halls/high-halls-small-slide#left-exit"
+   },
+   {
+    "scene": "Hang_03",
+    "lava": false,
+    "node": "high-halls/high-halls-shaft-bottom#bottom-right"
+   },
+   {
+    "scene": "Hang_10",
+    "lava": false,
+    "node": "high-halls/high-halls-flooded-room#relic-spot-left"
+   }
+  ],
+  "Flea Spa": [
+   {
+    "scene": "Room_Caravan_Spa",
+    "lava": false,
+    "node": "flea-caravan/kratt-spa#room"
+   }
+  ],
+  "Greymoor Craw": [
+   {
+    "scene": "Greymoor_15",
+    "lava": false,
+    "node": "greymoor/greymoor-craw-lake-entrance#lower-right-section"
+   },
+   {
+    "scene": "Greymoor_15b",
+    "lava": false,
+    "node": "greymoor/greymoor-craw-lake#craw-building-lower-left"
+   }
+  ],
+  "Greymoor Craw Room": [
+   {
+    "scene": "Room_CrowCourt_02",
+    "lava": false,
+    "node": "greymoor/greymoor-craw-court#entrance"
+   },
+   {
+    "scene": "Room_CrowCourt_02",
+    "lava": false,
+    "node": "greymoor/greymoor-craw-court#left-shaft"
+   }
+  ],
+  "Greymoor High": [
+   {
+    "scene": "Greymoor_03",
+    "lava": false,
+    "node": "greymoor/greymoor-halfway-home-exterior#building-left"
+   },
+   {
+    "scene": "Greymoor_12",
+    "lava": false,
+    "node": "greymoor/greymoor-upper-halfway-home-path#short-platform"
+   },
+   {
+    "scene": "Greymoor_13",
+    "lava": false,
+    "node": "greymoor/greymoor-lower-halfway-home-path#right-section"
+   },
+   {
+    "scene": "Greymoor_13",
+    "lava": false,
+    "node": "greymoor/greymoor-lower-halfway-home-path#down-and-under"
+   },
+   {
+    "scene": "Greymoor_24",
+    "lava": false,
+    "node": "greymoor/greymoor-kratt-room#room"
+   }
+  ],
+  "Greymoor Low": [
+   {
+    "scene": "Greymoor_08",
+    "lava": false,
+    "node": "greymoor/greymoor-entry-to-bellhart#bottom-right-section"
+   },
+   {
+    "scene": "Greymoor_16",
+    "lava": false,
+    "node": "greymoor/greymoor-rat-tunnel#bottom-section-left"
+   },
+   {
+    "scene": "Greymoor_21",
+    "lava": false,
+    "node": "greymoor/greymoor-bone-scroll-room#entrance-section"
+   }
+  ],
+  "Greymoor Wisp": [
+   {
+    "scene": "Wisp_02",
+    "lava": false,
+    "node": "wisp-thicket/wisp-thicket-grounds#main-path"
+   }
+  ],
+  "Lava": [
+   {
+    "scene": "Abyss_03",
+    "lava": true,
+    "node": "the-abyss/abyss-landing-zone#upper-exit"
+   },
+   {
+    "scene": "Bone_East_LavaChallenge",
+    "lava": true,
+    "node": "far-fields/far-fields-skull-arena#arena"
+   },
+   {
+    "scene": "Dock_03d",
+    "lava": true,
+    "node": "deep-docks/deep-docks-chains-flea-rescue#flea-room"
+   },
+   {
+    "scene": "Dock_05",
+    "lava": true,
+    "node": "deep-docks/deep-docks-map-shop-side-room#room"
+   },
+   {
+    "scene": "Dock_08",
+    "lava": true,
+    "node": "deep-docks/deep-docks-entrance#main-pathway"
+   },
+   {
+    "scene": "Dock_09",
+    "lava": true,
+    "node": "deep-docks/deep-docks-forebrothers#boss-area"
+   },
+   {
+    "scene": "Weave_08",
+    "lava": true,
+    "node": "weavenest-atla/weavenest-atla-lore#right-exit-area"
+   }
+  ],
+  "Lava Cauldron": [
+   {
+    "scene": "Under_13",
+    "lava": true,
+    "node": "underworks/underworks-east-shaft#the-floor-is-hot"
+   },
+   {
+    "scene": "Under_19",
+    "lava": true,
+    "node": "underworks/underworks-lava-flow-corridor#main"
+   },
+   {
+    "scene": "Under_19b",
+    "lava": true,
+    "node": "underworks/underworks-craftmetal-corridor#australian-bug-goes-to-the-store"
+   }
+  ],
+  "Lava Cauldron Core": [
+   {
+    "scene": "Under_18",
+    "lava": true,
+    "node": "underworks/underworks-clawline-room#cogfly-airspace-1"
+   }
+  ],
+  "Lava Dock High": [
+   {
+    "scene": "Bone_East_01",
+    "lava": true,
+    "node": "deep-docks/deep-docks-map-shop#floor"
+   },
+   {
+    "scene": "Bone_East_12",
+    "lava": true,
+    "node": "deep-docks/deep-docks-lace-intro#boss-arena"
+   }
+  ],
+  "Lava Dock Low": [
+   {
+    "scene": "Abyss_09",
+    "lava": true,
+    "node": "the-abyss/abyss-escape#start"
+   },
+   {
+    "scene": "Abyss_09",
+    "lava": true,
+    "node": "the-abyss/abyss-escape#end"
+   },
+   {
+    "scene": "Dock_11",
+    "lava": true,
+    "node": "deep-docks/deep-docks-magma-slug-tunnels#worst-spot-in-the-game"
+   },
+   {
+    "scene": "Dock_12",
+    "lava": true,
+    "node": "deep-docks/deep-docks-diving-bell-room#diving-bell-platform"
+   },
+   {
+    "scene": "Dock_13",
+    "lava": true,
+    "node": "deep-docks/deep-docks-memory-hole#pit-of-despair"
+   },
+   {
+    "scene": "Dock_15",
+    "lava": true,
+    "node": "deep-docks/deep-docks-lower-east-shaft#the-floor-is-lava"
+   }
+  ],
+  "Lava Dock Mid": [
+   {
+    "scene": "Dock_02",
+    "lava": true,
+    "node": "deep-docks/deep-docks-chains-west#lower-right-exit"
+   },
+   {
+    "scene": "Dock_02b",
+    "lava": true,
+    "node": "deep-docks/deep-docks-chains-center#lower-left-area"
+   },
+   {
+    "scene": "Dock_03c",
+    "lava": true,
+    "node": "deep-docks/deep-docks-chains-lower-east#lower-chains"
+   },
+   {
+    "scene": "Dock_04",
+    "lava": true,
+    "node": "deep-docks/deep-docks-lower-west-shaft#bottom"
+   },
+   {
+    "scene": "Room_Forge",
+    "lava": true,
+    "node": "deep-docks/deep-docks-forge#right-exit-platform"
+   }
+  ],
+  "Lava Fields Left": [
+   {
+    "scene": "Bone_East_02",
+    "lava": true,
+    "node": "far-fields/far-fields-entrance#main-pathway"
+   },
+   {
+    "scene": "Bone_East_02b",
+    "lava": true,
+    "node": "far-fields/far-fields-entrance-west#exit-to-lower-fort"
+   },
+   {
+    "scene": "Bone_East_07",
+    "lava": true,
+    "node": "far-fields/far-fields-wind-shaft#the-bottom"
+   }
+  ],
+  "Lava Fields Right": [
+   {
+    "scene": "Bone_East_14",
+    "lava": true,
+    "node": "far-fields/far-fields-skull-room-west#bone-bridge-silo"
+   },
+   {
+    "scene": "Bone_East_14b",
+    "lava": true,
+    "node": "far-fields/far-fields-skull-room-east#upper-left-exit-area"
+   },
+   {
+    "scene": "Bone_East_14b",
+    "lava": true,
+    "node": "far-fields/far-fields-skull-room-east#weavenest-platform"
+   }
+  ],
+  "Lava Fields_Mid": [
+   {
+    "scene": "Bone_East_08",
+    "lava": true,
+    "node": "far-fields/far-fields-chorus#lower-left-side"
+   },
+   {
+    "scene": "Bone_East_09",
+    "lava": true,
+    "node": "far-fields/far-fields-pinstress-room#lava-basin"
+   }
+  ],
+  "Lava Marrow Left": [
+   {
+    "scene": "Bone_02",
+    "lava": true,
+    "node": "the-marrow/the-marrow-lava-intro#ground-left"
+   },
+   {
+    "scene": "Bone_16",
+    "lava": true,
+    "node": "the-marrow/the-marrow-lava-track#caranids-over-lava"
+   }
+  ],
+  "Lava Marrow Right": [
+   {
+    "scene": "Bone_09",
+    "lava": true,
+    "node": "the-marrow/the-marrow-lava-docks#ground-floor"
+   },
+   {
+    "scene": "Dock_16",
+    "lava": true,
+    "node": "deep-docks/deep-docks-bellway-flea-rescue#floor"
+   }
+  ],
+  "Lava Marrow Weave": [
+   {
+    "scene": "Weave_05b",
+    "lava": true,
+    "node": "weavenest-atla/weavenest-atla-mask-shard#first-checkpoint"
+   }
+  ],
+  "Memorium Shellwood": [
+   {
+    "scene": "Arborium_05",
+    "lava": false,
+    "node": "memorium/memorium-water-room#center"
+   },
+   {
+    "scene": "Arborium_05",
+    "lava": false,
+    "node": "memorium/memorium-water-room#right-side"
+   }
+  ],
+  "Memorium Verdania": [
+   {
+    "scene": "Arborium_09",
+    "lava": false,
+    "node": "memorium/memorium-mossy#top"
+   }
+  ],
+  "Moss": [
+   {
+    "scene": "Tut_02",
+    "lava": false,
+    "node": "moss-grotto/moss-grotto-west#the-pond"
+   }
+  ],
+  "Moss Crawl": [
+   {
+    "scene": "Crawl_02",
+    "lava": false,
+    "node": "wormways/wormways-shaft#mask-crevace"
+   }
+  ],
+  "Moss Weave": [
+   {
+    "scene": "Weave_11",
+    "lava": false,
+    "node": "weavenest-atla/weavenest-atla-spool#spool-spot"
+   },
+   {
+    "scene": "Weave_11",
+    "lava": false,
+    "node": "weavenest-atla/weavenest-atla-spool#right-exit-are"
+   }
+  ],
+  "Moss Weave Low": [
+   {
+    "scene": "Weave_03",
+    "lava": false,
+    "node": "weavenest-atla/weavenest-atla-grotto#upper-west-platforms"
+   },
+   {
+    "scene": "Weave_03",
+    "lava": false,
+    "node": "weavenest-atla/weavenest-atla-grotto#upper-east-platforms"
+   },
+   {
+    "scene": "Weave_03",
+    "lava": false,
+    "node": "weavenest-atla/weavenest-atla-grotto#lower-west-platforms"
+   },
+   {
+    "scene": "Weave_07",
+    "lava": false,
+    "node": "weavenest-atla/weavenest-atla-bench#left-exit-area"
+   }
+  ],
+  "Peak Core": [
+   {
+    "scene": "Peak_06",
+    "lava": false,
+    "node": "mount-fay/brightvein#left"
+   }
+  ],
+  "Peak High": [
+   {
+    "scene": "Peak_05e",
+    "lava": false,
+    "node": "mount-fay/mount-fay-magnetite-outcropping#brightvein-right"
+   }
+  ],
+  "Peak Low": [
+   {
+    "scene": "Peak_02",
+    "lava": false,
+    "node": "mount-fay/mount-fay-shakra#lower-left-ledge"
+   }
+  ],
+  "Peak Mid": [
+   {
+    "scene": "Peak_04",
+    "lava": false,
+    "node": "mount-fay/mount-fay-ice-lake-platforming-room#right-ledge"
+   },
+   {
+    "scene": "Peak_05c",
+    "lava": false,
+    "node": "mount-fay/mount-fay-frozen-flea#right-exit"
+   },
+   {
+    "scene": "Peak_05e",
+    "lava": false,
+    "node": "mount-fay/mount-fay-magnetite-outcropping#left-exit"
+   }
+  ],
+  "Pharloom Generic": [
+   {
+    "scene": "Abyss_05",
+    "lava": false,
+    "node": "the-abyss/abyss-lower-big-room#hidden-shellshards"
+   },
+   {
+    "scene": "Abyss_07",
+    "lava": false,
+    "node": "the-abyss/abyss-collapsing-hallway#right"
+   },
+   {
+    "scene": "Abyss_08",
+    "lava": false,
+    "node": "the-abyss/weavenest-absolom#the-void"
+   }
+  ],
+  "Shakra Master Cave": [
+   {
+    "scene": "Shadow_24",
+    "lava": false,
+    "node": "bilewater/bilewater-waterfall#trails-end"
+   }
+  ],
+  "Shakra Master Cave Outer": [
+   {
+    "scene": "Shadow_24",
+    "lava": false,
+    "node": "bilewater/bilewater-waterfall#pilky-subroom-1"
+   },
+   {
+    "scene": "Shadow_24",
+    "lava": false,
+    "node": "bilewater/bilewater-waterfall#pilky-subroom-2"
+   }
+  ],
+  "Shellwood High": [
+   {
+    "scene": "Shellwood_11",
+    "lava": false,
+    "node": "shellwood/cling-grip-side-room#lower-middle-right-wall"
+   },
+   {
+    "scene": "Shellwood_13",
+    "lava": false,
+    "node": "shellwood/shellwood-upper-bellhart-entrance#right-pond"
+   },
+   {
+    "scene": "Shellwood_14",
+    "lava": false,
+    "node": "shellwood/shellwood-mask-shard-room#room"
+   },
+   {
+    "scene": "Shellwood_18",
+    "lava": false,
+    "node": "shellwood/sister-splinter#right-side"
+   },
+   {
+    "scene": "Shellwood_19",
+    "lava": false,
+    "node": "shellwood/shellwood-bellway#left-puddle"
+   },
+   {
+    "scene": "Shellwood_20",
+    "lava": false,
+    "node": "shellwood/shellwood-flower-pogo-upper-hall#room"
+   },
+   {
+    "scene": "Shellwood_26",
+    "lava": false,
+    "node": "shellwood/shellwood-top-room#upper-area"
+   },
+   {
+    "scene": "Shellwood_26",
+    "lava": false,
+    "node": "shellwood/shellwood-top-room#central-upper"
+   }
+  ],
+  "Shellwood Low": [
+   {
+    "scene": "Shellwood_01",
+    "lava": false,
+    "node": "shellwood/shellwood-right-side-big-room#right-pond-platform"
+   },
+   {
+    "scene": "Shellwood_02",
+    "lava": false,
+    "node": "shellwood/shellwood-big-room-left#ground-centre"
+   },
+   {
+    "scene": "Shellwood_04b",
+    "lava": false,
+    "node": "shellwood/shellwood-left-side-long-pond-room#shellgrave-plaform"
+   },
+   {
+    "scene": "Shellwood_16",
+    "lava": false,
+    "node": "shellwood/shellwood-shakra#room"
+   }
+  ],
+  "Shellwood Under": [
+   {
+    "scene": "Shellwood_25",
+    "lava": false,
+    "node": "shellwood/shellwood-diddy-basement-main#right-corridor"
+   },
+   {
+    "scene": "Shellwood_25",
+    "lava": false,
+    "node": "shellwood/shellwood-diddy-basement-main#right-puddles"
+   }
+  ],
+  "Slab": [
+   {
+    "scene": "Slab_03",
+    "lava": false,
+    "node": "the-slab/slab-cell#poodle-bottom"
+   },
+   {
+    "scene": "Slab_07",
+    "lava": false,
+    "node": "the-slab/slab-poodle#bottom"
+   },
+   {
+    "scene": "Slab_12",
+    "lava": false,
+    "node": "the-slab/slab-window#shards"
+   }
+  ],
+  "Sprintmaster Cave": [
+   {
+    "scene": "Sprintmaster_Cave",
+    "lava": false,
+    "node": "far-fields/sprintmaster-cave#the-race"
+   }
+  ],
+  "Swamp Aqueduct High": [
+   {
+    "scene": "Aqueduct_01",
+    "lava": false,
+    "node": "putrified-ducts/putrified-ducts-entrance#centre-platform"
+   },
+   {
+    "scene": "Aqueduct_05",
+    "lava": false,
+    "node": "putrified-ducts/fleatopia#entrance"
+   },
+   {
+    "scene": "Aqueduct_06",
+    "lava": false,
+    "node": "putrified-ducts/putrified-ducts-path-to-vog#camp"
+   }
+  ],
+  "Swamp Aqueduct Low": [
+   {
+    "scene": "Aqueduct_03",
+    "lava": false,
+    "node": "putrified-ducts/putrified-ducts-lower-bridge-room#centre-bridge"
+   },
+   {
+    "scene": "Aqueduct_04",
+    "lava": false,
+    "node": "putrified-ducts/putrified-ducts-connection-to-bilewater#hut-door"
+   },
+   {
+    "scene": "Aqueduct_08",
+    "lava": false,
+    "node": "putrified-ducts/putrified-ducts-rosary-room#right"
+   }
+  ],
+  "Swamp Bilewater High": [
+   {
+    "scene": "Shadow_01",
+    "lava": false,
+    "node": "bilewater/bilewater-upper-bloatroach-tower#lower-left"
+   },
+   {
+    "scene": "Shadow_10",
+    "lava": false,
+    "node": "bilewater/bilewater-lower-trap-gauntlet-hall#bottom"
+   },
+   {
+    "scene": "Shadow_10",
+    "lava": false,
+    "node": "bilewater/bilewater-lower-trap-gauntlet-hall#below-flea"
+   },
+   {
+    "scene": "Shadow_10",
+    "lava": false,
+    "node": "bilewater/bilewater-lower-trap-gauntlet-hall#right-door-plat"
+   },
+   {
+    "scene": "Shadow_10",
+    "lava": false,
+    "node": "bilewater/bilewater-lower-trap-gauntlet-hall#flea-room"
+   },
+   {
+    "scene": "Shadow_10",
+    "lava": false,
+    "node": "bilewater/bilewater-lower-trap-gauntlet-hall#up-left-plat"
+   },
+   {
+    "scene": "Shadow_10",
+    "lava": false,
+    "node": "bilewater/bilewater-lower-trap-gauntlet-hall#low-hall"
+   },
+   {
+    "scene": "Shadow_12",
+    "lava": false,
+    "node": "bilewater/bilewater-upper-trap-gauntlet-hall#mid"
+   },
+   {
+    "scene": "Shadow_12",
+    "lava": false,
+    "node": "bilewater/bilewater-upper-trap-gauntlet-hall#right-door"
+   },
+   {
+    "scene": "Shadow_15",
+    "lava": false,
+    "node": "bilewater/bilewater-fake-bench#lower"
+   },
+   {
+    "scene": "Shadow_16",
+    "lava": false,
+    "node": "bilewater/bilewater-hanging-corpse-room#top-wall"
+   },
+   {
+    "scene": "Shadow_16",
+    "lava": false,
+    "node": "bilewater/bilewater-hanging-corpse-room#left"
+   },
+   {
+    "scene": "Shadow_18",
+    "lava": false,
+    "node": "bilewater/bilewater-groal-arena#arena"
+   },
+   {
+    "scene": "Shadow_19",
+    "lava": false,
+    "node": "bilewater/bilewater-vertical-sac-pogo-room#climb-start-wall"
+   },
+   {
+    "scene": "Shadow_22",
+    "lava": false,
+    "node": "bilewater/bilewater-citadel-exit#pond"
+   }
+  ],
+  "Swamp Bilewater Junk Only": [
+   {
+    "scene": "Shadow_20",
+    "lava": false,
+    "node": "bilewater/bilewater-west-secret-rooms#bottom-locket"
+   }
+  ],
+  "Swamp Bilewater Low": [
+   {
+    "scene": "bay_04",
+    "lava": false,
+    "node": null
+   },
+   {
+    "scene": "Dust_09",
+    "lava": false,
+    "node": "bilewater/exhaust-organ-exterior#flea-hall-plat"
+   },
+   {
+    "scene": "Dust_09",
+    "lava": false,
+    "node": "bilewater/exhaust-organ-exterior#middle-platform"
+   },
+   {
+    "scene": "Shadow_02",
+    "lava": false,
+    "node": "bilewater/bilewater-lower-bloatroach-tower#low-right"
+   },
+   {
+    "scene": "Shadow_03",
+    "lava": false,
+    "node": "bilewater/bilewater-lower-east-hall#left-lower"
+   },
+   {
+    "scene": "Shadow_03",
+    "lava": false,
+    "node": "bilewater/bilewater-lower-east-hall#upper"
+   },
+   {
+    "scene": "Shadow_03",
+    "lava": false,
+    "node": "bilewater/bilewater-lower-east-hall#left-platform"
+   },
+   {
+    "scene": "Shadow_03",
+    "lava": false,
+    "node": "bilewater/bilewater-lower-east-hall#under-upper"
+   },
+   {
+    "scene": "Shadow_04",
+    "lava": false,
+    "node": "bilewater/bilewater-organ-entrance#left"
+   },
+   {
+    "scene": "Shadow_04b",
+    "lava": false,
+    "node": "bilewater/bilewater-west-hall#left"
+   },
+   {
+    "scene": "Shadow_04b",
+    "lava": false,
+    "node": "bilewater/bilewater-west-hall#mid-left"
+   },
+   {
+    "scene": "Shadow_04b",
+    "lava": false,
+    "node": "bilewater/bilewater-west-hall#right"
+   },
+   {
+    "scene": "Shadow_05",
+    "lava": false,
+    "node": "bilewater/bilewater-sinner-s-entrance#middle-quarter"
+   },
+   {
+    "scene": "Shadow_05",
+    "lava": false,
+    "node": "bilewater/bilewater-sinner-s-entrance#right-door"
+   },
+   {
+    "scene": "Shadow_05",
+    "lava": false,
+    "node": "bilewater/bilewater-sinner-s-entrance#top-mid-plat"
+   },
+   {
+    "scene": "Shadow_09",
+    "lava": false,
+    "node": "bilewater/bilewater-east-column#nest"
+   },
+   {
+    "scene": "Shadow_20",
+    "lava": false,
+    "node": "bilewater/bilewater-west-secret-rooms#right-room"
+   },
+   {
+    "scene": "Shadow_20",
+    "lava": false,
+    "node": "bilewater/bilewater-west-secret-rooms#bottom-floor"
+   },
+   {
+    "scene": "Shadow_20",
+    "lava": false,
+    "node": "bilewater/bilewater-west-secret-rooms#middle-floor"
+   },
+   {
+    "scene": "Shadow_20",
+    "lava": false,
+    "node": "bilewater/bilewater-west-secret-rooms#bottom-locket"
+   },
+   {
+    "scene": "Shadow_20",
+    "lava": false,
+    "node": "bilewater/bilewater-west-secret-rooms#bud-wall-plat"
+   },
+   {
+    "scene": "Shadow_21",
+    "lava": false,
+    "node": "bilewater/bilewater-lower-east-hall-secret#lower-area"
+   },
+   {
+    "scene": "Shadow_28",
+    "lava": false,
+    "node": "bilewater/bilewater-flea-rescue#lower"
+   }
+  ],
+  "Swamp Bilewater Pens": [
+   {
+    "scene": "Shadow_13",
+    "lava": false,
+    "node": "bilewater/bilewater-slubberlug-river#room"
+   }
+  ],
+  "Swamp Bilewater Pens Outer": [
+   {
+    "scene": "bay_06",
+    "lava": false,
+    "node": null
+   },
+   {
+    "scene": "Shadow_08",
+    "lava": false,
+    "node": "bilewater/bilewater-east-bench#right-room"
+   },
+   {
+    "scene": "Shadow_11",
+    "lava": false,
+    "node": "bilewater/bilewater-spike-ball-ceiling-trap-room#lower"
+   },
+   {
+    "scene": "Shadow_27",
+    "lava": false,
+    "node": "bilewater/bilewater-mothleaf-hall#right"
+   },
+   {
+    "scene": "Shadow_27",
+    "lava": false,
+    "node": "bilewater/bilewater-mothleaf-hall#center"
+   }
+  ],
+  "Swamp Bilewater Weavehome": [
+   {
+    "scene": "Shadow_Weavehome",
+    "lava": false,
+    "node": "bilewater/bilewater-weavenest-murglin#low-hall-left"
+   }
+  ],
+  "Swamp Bilewater Weavehome Salt": [
+   {
+    "scene": "Shadow_Weavehome",
+    "lava": false,
+    "node": "bilewater/bilewater-weavenest-murglin#waterfall"
+   }
+  ],
+  "Swamp Sinners High": [
+   {
+    "scene": "Dust_05",
+    "lava": false,
+    "node": "sinner-s-road/sinner-s-road-north-hall#left-area"
+   },
+   {
+    "scene": "Dust_05",
+    "lava": false,
+    "node": "sinner-s-road/sinner-s-road-north-hall#right-door"
+   },
+   {
+    "scene": "Dust_06",
+    "lava": false,
+    "node": "sinner-s-road/sinner-s-road-vertical-hall-east#low-door"
+   },
+   {
+    "scene": "Wisp_07",
+    "lava": false,
+    "node": "wisp-thicket/eastern-wisp-thicket#unstable-platforms"
+   }
+  ],
+  "Swamp Sinners Low": [
+   {
+    "scene": "Dust_02",
+    "lava": false,
+    "node": "sinner-s-road/sinner-s-road-vertical-hall-west#basement"
+   },
+   {
+    "scene": "Dust_11",
+    "lava": false,
+    "node": "sinner-s-road/sinner-s-road-styx-room#left"
+   },
+   {
+    "scene": "Dust_Barb",
+    "lava": false,
+    "node": "sinner-s-road/sinner-s-road-spike-basement#lower"
+   }
+  ],
+  "Swamp Sinners Mid": [
+   {
+    "scene": "Dust_04",
+    "lava": false,
+    "node": "sinner-s-road/sinner-s-road-hanging-cages#lower-entry"
+   },
+   {
+    "scene": "Dust_04",
+    "lava": false,
+    "node": "sinner-s-road/sinner-s-road-hanging-cages#lower-platform"
+   },
+   {
+    "scene": "Dust_10",
+    "lava": false,
+    "node": "sinner-s-road/sinner-s-road-bench#door"
+   },
+   {
+    "scene": "Dust_10",
+    "lava": false,
+    "node": "sinner-s-road/sinner-s-road-bench#end"
+   },
+   {
+    "scene": "Dust_10",
+    "lava": false,
+    "node": "sinner-s-road/sinner-s-road-bench#bench"
+   }
+  ],
+  "Verdania": [
+   {
+    "scene": "Clover_01",
+    "lava": false,
+    "node": "verdania/dead-verdania-main#right-transition"
+   },
+   {
+    "scene": "Clover_01b",
+    "lava": false,
+    "node": "verdania/verdania-entrance#right-side"
+   },
+   {
+    "scene": "Clover_01b",
+    "lava": false,
+    "node": "verdania/verdania-entrance#entrance"
+   },
+   {
+    "scene": "Clover_02c",
+    "lava": false,
+    "node": "verdania/verdania-big-room#main"
+   },
+   {
+    "scene": "Clover_02c",
+    "lava": false,
+    "node": "verdania/verdania-big-room#nuphar-lake"
+   },
+   {
+    "scene": "Clover_02c",
+    "lava": false,
+    "node": "verdania/verdania-big-room#start"
+   },
+   {
+    "scene": "Clover_03",
+    "lava": false,
+    "node": "verdania/verdania-right-side-tall-room#lower-left-entrance"
+   },
+   {
+    "scene": "Clover_04b",
+    "lava": false,
+    "node": "verdania/verdania-capital#left-arena"
+   },
+   {
+    "scene": "Clover_04b",
+    "lava": false,
+    "node": "verdania/verdania-capital#lilypads"
+   },
+   {
+    "scene": "Clover_06",
+    "lava": false,
+    "node": "verdania/verdania-top-room#lilypads-rng"
+   },
+   {
+    "scene": "Clover_10",
+    "lava": false,
+    "node": "verdania/clover-dancers#clover-dancers"
+   },
+   {
+    "scene": "Clover_10",
+    "lava": false,
+    "node": "verdania/clover-dancers#lore-room"
+   },
+   {
+    "scene": "Clover_16",
+    "lava": false,
+    "node": "verdania/verdania-cloverstag-steps#ground-level-right"
+   },
+   {
+    "scene": "Clover_16",
+    "lava": false,
+    "node": "verdania/verdania-cloverstag-steps#ground-level-left"
+   },
+   {
+    "scene": "Clover_16",
+    "lava": false,
+    "node": "verdania/verdania-cloverstag-steps#hidden-room"
+   },
+   {
+    "scene": "Clover_18",
+    "lava": false,
+    "node": "verdania/verdania-big-button-room#shrine"
+   },
+   {
+    "scene": "Clover_19",
+    "lava": false,
+    "node": "verdania/palestag#arena"
+   },
+   {
+    "scene": "Clover_21",
+    "lava": false,
+    "node": "verdania/verdania-left-side-essence-shrine#wet"
+   }
+  ],
+  "White Lake": [
+   {
+    "scene": "Aqueduct_05",
+    "lava": false,
+    "node": "putrified-ducts/fleatopia#lake-middle"
+   },
+   {
+    "scene": "aqueduct_05_festival",
+    "lava": false,
+    "node": null
+   }
+  ],
+  "White Lake Descent": [
+   {
+    "scene": "bay_05",
+    "lava": false,
+    "node": null
+   }
+  ]
+ },
  "entrances": [
   {
    "node": "bilewater/bilewater-shakra-room#room",

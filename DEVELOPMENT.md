@@ -39,6 +39,8 @@ dotnet test tests/HKSS.Core.Tests
 python tools/build_apworld.py                # vendors worlds/hk and builds dist/hkss.apworld
 python tools/test_apworld.py                 # verifies IDs, archive, solo and multiworld generation on AP 0.6.8 (cases run in parallel; --jobs N, --only <case,...>)
 python tools/export_cross_game_areas.py      # sealable areas and their scenes (apworld/hkss/cross_game_areas.json); --check verifies
+python tools/export_sea_of_sorrow.py         # Sea of Sorrow pickups, shop rows and fishing spots from the Silksong install
+python tools/sync_silksong_upstream.py --from <commit> --out C:/t/sync   # merge newer upstream Silksong world and plugin changes
 pwsh tools/build-payload.ps1                 # BepInEx and both plugins into local/payload
 cd launcher
 npm install

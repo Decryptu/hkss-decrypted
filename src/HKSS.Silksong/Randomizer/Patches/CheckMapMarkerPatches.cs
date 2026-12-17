@@ -23,6 +23,7 @@ namespace SilksongRandomizer.Patches
             internal readonly Vector2 MapPosition;
             internal readonly Dictionary<string, MarkerRecord> CategoryMarkers = new Dictionary<string, MarkerRecord>();
             internal int SortingOrder;
+            internal SpriteRenderer TrickBadge;
 
             internal MarkerRecord(
                 string locationName,
@@ -116,6 +117,8 @@ namespace SilksongRandomizer.Patches
             AccessTools.Field(typeof(GameMap), "mapManager");
         private static readonly FieldInfo MapCameraField =
             AccessTools.Field(typeof(InventoryMapManager), "mapCamera");
+        private static readonly PropertyInfo SceneMapTargetScaleProperty =
+            AccessTools.Property(typeof(InventoryMapManager), "SceneMapTargetScale");
         private static readonly FieldInfo InputHandlerField =
             AccessTools.Field(typeof(GameMap), "inputHandler");
         private static readonly FieldInfo MarkerScrollAreaField =
@@ -129,13 +132,6 @@ namespace SilksongRandomizer.Patches
             AccessTools.Field(typeof(GameMap), "MapMarkerBounds");
         private static readonly FieldInfo ZoomedBoundsField =
             AccessTools.Field(typeof(GameMap), "ZoomedBounds");
-        // 1.1 made the map zoom scales private; read them, keeping 1.0's values as a fallback.
-        private static Vector3 ReadMapScale(string fieldName, Vector3 fallback)
-        {
-            FieldInfo field = AccessTools.Field(typeof(InventoryMapManager), fieldName);
-            return field?.GetValue(null) is Vector3 value ? value : fallback;
-        }
-
         private static readonly MethodInfo PositionLocalBoundsMethod =
             AccessTools.Method(typeof(GameMap), "GetPositionLocalBounds");
 
@@ -200,7 +196,7 @@ namespace SilksongRandomizer.Patches
             RandomizerPlugin plugin = RandomizerPlugin.Instance;
             if (plugin?.ShouldEvaluateMapLogic == true && plugin.MapMarkerFilter != "Checked")
             {
-                foreach (var entry in MapLogicEvaluator.EvaluateAll(state, MarkersByLocation.Keys))
+                foreach (var entry in MapLogicEvaluator.EvaluateAll(state, MarkersByLocation.Keys, plugin.ShowMapTricks))
                     ReachabilityByLocation[entry.Key] = entry.Value;
             }
             foreach (MarkerRecord marker in GetUniqueMarkers())
@@ -238,7 +234,7 @@ namespace SilksongRandomizer.Patches
                 activeLocationNames.Any(locationName =>
                     MapLogicEvaluator.RequiresLogicVerification(
                         state,
-                        EnemySoulMapMarkers.LogicName(locationName, marker.Scene.Name)
+                        JournalRandomization.MarkerLogicName(locationName, marker.Scene.Name)
                     )
                 );
             Sprite categorySprite = !logicUnknown && RandomizerPlugin.Instance?.UseCategoryMapIcons == true
@@ -254,15 +250,18 @@ namespace SilksongRandomizer.Patches
                     activeLocationNames.Count > 0 &&
                     activeLocationNames.All(locationName =>
                         ReachabilityByLocation.TryGetValue(
-                            EnemySoulMapMarkers.LogicName(locationName, marker.Scene.Name),
+                            JournalRandomization.MarkerLogicName(locationName, marker.Scene.Name),
                             out MapCheckReachability reachability
                         ) &&
-                        reachability ==
-                            MapCheckReachability.Unreachable
+                        reachability == MapCheckReachability.Unreachable
                     );
                 float alpha = allUnreachable ? 0.48f : 1f;
                 marker.Renderer.color = new Color(1f, 1f, 1f, alpha);
             }
+            RefreshTrickBadge(marker, visible && activeLocationNames.Any(name =>
+                ReachabilityByLocation.TryGetValue(
+                    JournalRandomization.MarkerLogicName(name, marker.Scene.Name), out var result) &&
+                result == MapCheckReachability.TrickOnly));
 
             bool hinted = activeLocationNames.Any(locationName =>
                 HasCachedHint(state, locationName)
@@ -974,11 +973,10 @@ namespace SilksongRandomizer.Patches
                 }
 
                 if (state.IsLocationChecked(locationName) ||
-                    !EnemySoulMapMarkers.IsAvailable(state, locationName) ||
                     !JournalRandomization.IsMarkerAvailable(state, locationName, marker.Scene.Name))
                     continue;
 
-                string logicName = EnemySoulMapMarkers.LogicName(locationName, marker.Scene.Name);
+                string logicName = JournalRandomization.MarkerLogicName(locationName, marker.Scene.Name);
                 ReachabilityByLocation.TryGetValue(logicName, out MapCheckReachability reachability);
                 if (filter switch
                 {
@@ -1399,7 +1397,7 @@ namespace SilksongRandomizer.Patches
             if (map == null || map != currentMap ||
                 MapMarkerBoundsField == null ||
                 GameMapMarkerScrollAreaField == null ||
-                ZoomedBoundsField == null)
+                ZoomedBoundsField == null || SceneMapTargetScaleProperty == null)
             {
                 return;
             }
@@ -1427,8 +1425,11 @@ namespace SilksongRandomizer.Patches
                 Vector3 cameraCentre = map.transform.parent.InverseTransformPoint(
                     camera.ViewportToWorldPoint(new Vector3(0.5f, 0.5f,
                         camera.WorldToViewportPoint(map.transform.position).z)));
-                Vector3 zoomScale = ReadMapScale("_sceneMapEndScale", new Vector3(1.15f, 1.15f, 1f));
-                Vector3 markerScale = ReadMapScale("_sceneMapMarkerZoomScale", new Vector3(1.4f, 1.4f, 1f));
+                InventoryMapManager mapManager =
+                    MapManagerField?.GetValue(map) as InventoryMapManager;
+                if (mapManager == null) return;
+                Vector3 zoomScale = (Vector3)SceneMapTargetScaleProperty.GetValue(mapManager);
+                Vector3 markerScale = mapManager.SceneMapMarkerTargetScale;
                 Bounds focusBounds = (Bounds)ZoomedBoundsField.GetValue(map);
 
                 foreach (MarkerRecord marker in GetDisplayedMarkers())
@@ -1517,6 +1518,12 @@ namespace SilksongRandomizer.Patches
             }
 
             Event currentEvent = Event.current;
+            if (currentEvent != null && currentEvent.type == EventType.ScrollWheel &&
+                tooltipBounds.Contains(currentEvent.mousePosition) && tooltipScrollMaximum > 0f)
+            {
+                tooltipScroll = Mathf.Clamp(tooltipScroll + currentEvent.delta.y * 24f, 0f, tooltipScrollMaximum);
+                currentEvent.Use();
+            }
             if ((currentEvent != null &&
                  currentEvent.type != EventType.Repaint) ||
                 lastTooltipHitTestFrame == Time.frameCount)
@@ -1560,13 +1567,13 @@ namespace SilksongRandomizer.Patches
             SaveState state = SaveState.Instance;
             foreach (string locationName in tooltipLocationNames)
             {
-                string logicName = EnemySoulMapMarkers.LogicName(locationName, closest.Scene.Name);
+                string logicName = JournalRandomization.MarkerLogicName(locationName, closest.Scene.Name);
                 ReachabilityByLocation.TryGetValue(logicName, out MapCheckReachability reachability);
                 Color nameColor =
                     showLogic && !state.IsLocationChecked(locationName) &&
                     reachability == MapCheckReachability.Unreachable
                         ? outOfLogicNameColor
-                        : Color.white;
+                        : reachability == MapCheckReachability.TrickOnly ? MapLogicEvaluator.TrickColor : Color.white;
                 lines.Add(
                     new LogicTooltipLine(
                         locationName,
@@ -1598,14 +1605,13 @@ namespace SilksongRandomizer.Patches
                     }
                 }
                 foreach (LogicTooltipLine extra in
-                    MapLogicEvaluator.Explain(state, logicName))
+                    MapLogicEvaluator.Explain(state, logicName, reachability))
                 {
                     if (!string.IsNullOrWhiteSpace(extra?.Text))
                     {
-                        string truncatedText = extra.Text.Length > 90 ? extra.Text.Substring(0, 90) + "..." : extra.Text;
                         lines.Add(
                             new LogicTooltipLine(
-                                truncatedText,
+                                extra.Text,
                                 extra.Color
                             )
                         );
@@ -1620,20 +1626,24 @@ namespace SilksongRandomizer.Patches
             GUIStyle labelStyle = new GUIStyle(GUI.skin.label)
             {
                 fontSize = tooltipFontSize,
-                wordWrap = false,
+                wordWrap = true,
             };
             float contentWidth = lines.Max(line =>
                 labelStyle.CalcSize(new GUIContent(line.Text)).x
             );
+            contentWidth = Math.Min((float)Math.Ceiling(contentWidth) + 8f, Math.Min(560f, Screen.width - 30f));
             float boxWidth = contentWidth + 18f;
-            float lineHeight = Math.Max(
-                18f,
-                labelStyle.CalcHeight(
-                    new GUIContent("Ag"),
-                    Math.Max(1f, contentWidth)
-                )
-            );
-            float boxHeight = lineHeight * lines.Count + 10f;
+            float[] heights = lines.Select(line => Math.Max(18f,
+                (float)Math.Ceiling(labelStyle.CalcHeight(new GUIContent(line.Text), Math.Max(1f, contentWidth))) + 2f)).ToArray();
+            float contentHeight = heights.Sum();
+            float viewHeight = Math.Min(contentHeight, Screen.height * .7f);
+            tooltipScrollMaximum = Math.Max(0f, contentHeight - viewHeight);
+            string scrollKey = string.Join("|", lines.Select(line => line.Text));
+            if (scrollKey != tooltipScrollKey) { tooltipScroll = 0f; tooltipScrollKey = scrollKey; }
+            if (Input.GetKeyDown(KeyCode.PageDown)) tooltipScroll += viewHeight * .8f;
+            if (Input.GetKeyDown(KeyCode.PageUp)) tooltipScroll -= viewHeight * .8f;
+            tooltipScroll = Mathf.Clamp(tooltipScroll, 0f, tooltipScrollMaximum);
+            float boxHeight = viewHeight + 10f + (tooltipScrollMaximum > 0f ? 22f : 0f);
             Vector2 size = new Vector2(boxWidth, boxHeight);
             Vector2 guiPointer = new Vector2(
                 drawPointer.x,
@@ -1653,7 +1663,14 @@ namespace SilksongRandomizer.Patches
                 size.x,
                 size.y
             );
+            Color previousColor = GUI.color;
+            GUI.color = new Color(0f, 0f, 0f, .9f);
+            GUI.DrawTexture(rect, Texture2D.whiteTexture);
+            GUI.color = previousColor;
             GUI.Box(rect, GUIContent.none, boxStyle);
+            tooltipBounds = rect;
+            GUI.BeginGroup(new Rect(rect.x + 9f, rect.y + 5f, contentWidth, viewHeight));
+            float lineY = -tooltipScroll;
             for (int index = 0; index < lines.Count; index++)
             {
                 Color textColor = lines[index].Color;
@@ -1663,16 +1680,28 @@ namespace SilksongRandomizer.Patches
                 labelStyle.focused.textColor = textColor;
                 GUI.Label(
                     new Rect(
-                        rect.x + 9f,
-                        rect.y + 5f + index * lineHeight,
+                        0f,
+                        lineY,
                         contentWidth,
-                        lineHeight
+                        heights[index]
                     ),
                     lines[index].Text,
                     labelStyle
                 );
+                lineY += heights[index];
+            }
+            GUI.EndGroup();
+            if (tooltipScrollMaximum > 0f)
+            {
+                labelStyle.normal.textColor = Color.white;
+                GUI.Label(new Rect(rect.x + 9f, rect.yMax - 25f, contentWidth, 22f),
+                    "Scroll or PgUp / PgDn for more", labelStyle);
             }
         }
+
+        private static Rect tooltipBounds;
+        private static float tooltipScroll, tooltipScrollMaximum;
+        private static string tooltipScrollKey;
 
         private static void DrawMapCrosshair(Vector2 pointer)
         {

@@ -217,8 +217,9 @@ def _run_cases(
                     assert spike_grub.can_reach(left_state), "Crossroads spike grub must be reachable with left dash"
                 if label == "solo_both_sea_of_sorrow":
                     bay = [l for l in mw.get_locations(p) if l.name.startswith("SS ") and "Sea of Sorrow" in w.location_name_groups and l.name in w.location_name_groups["Sea of Sorrow"]]
-                    assert len(bay) == 16, len(bay)
-                    assert sd["silksong"]["sea_of_sorrow"] is True
+                    fish = [l for l in bay if l.name.startswith("SS Fish: ")]
+                    assert len(bay) - len(fish) == 16 and len(fish) >= 40, (len(bay), len(fish))
+                    assert sd["silksong"]["include_sea_of_sorrow"] is True and sd["silksong"]["fish_sanity"] is True
                     assert all(l.name[3:] in sd["silksong"]["requirements"] for l in bay)
                 for loc in mw.get_locations(p):
                     if loc.address is not None:
@@ -687,7 +688,8 @@ CASES: list[tuple[str, dict[str, str]]] = [
             "game: Hollow Knight x Silksong\n"
             "Hollow Knight x Silksong:\n"
             "  games: both\n"
-            "  sea_of_sorrow: true\n"
+            "  include_sea_of_sorrow: true\n"
+            "  fish_sanity: true\n"
         )
     }),
     ("solo_both_extra_checks_act2", {

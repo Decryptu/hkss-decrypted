@@ -1,7 +1,7 @@
 """Export Sea of Sorrow check data from a local Silksong install.
 
-Reads scene object names, hierarchy paths, positions and item asset names (no
-textures, text or other game assets) and writes
+Reads scene object names, hierarchy paths, positions, item asset names and
+fishing groups (no textures, text or other game assets) and writes
 apworld/hkss/silksong/sea_of_sorrow.json, which the world and the Silksong
 plugin share. The item catalogue (names, IDs, assets) follows BatAtVideoGames'
 Silksong Archipelago Randomizer (MIT) so both projects use the same IDs.
@@ -23,11 +23,17 @@ from pathlib import Path
 warnings.filterwarnings("ignore")
 import UnityPy  # noqa: E402
 
+import sys  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from export_extra_checks import _find_ss_node_for_point  # noqa: E402
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 OUTPUT = REPO_ROOT / "apworld" / "hkss" / "silksong" / "sea_of_sorrow.json"
 UPSTREAM_CATALOGUE = (
     REPO_ROOT / "local" / "reference" / "silksong-archipelago-randomizer" / "APWorld" / "silksong" / "sea_of_sorrow.json"
 )
+MAP_LOGIC = REPO_ROOT / "apworld" / "hkss" / "silksong" / "map_logic.json"
 DEFAULT_STEAM_COMMON = Path(os.environ.get("STEAM_COMMON", r"C:\Program Files (x86)\Steam\steamapps\common"))
 
 # Location IDs (upstream numbering, mapped into the Silksong block by ids.ss_id).
@@ -133,6 +139,65 @@ def _scan_pickups(aa: Path) -> dict[tuple[str, str], tuple[float, float]]:
     return found
 
 
+def _scan_fishing_spots(aa: Path) -> dict[str, list[dict]]:
+    """Every fishing spot by reelbug group: its scene and, outside the expansion, its room graph node.
+
+    A spot is a ReelbugSource (water surfaces and lava are subclasses). It uses its own group or
+    the default group of its scene's map zone, as ReelbugSource.GetReelbug does.
+    """
+    ms = UnityPy.load(str(next(aa.glob("*_monoscripts.bundle"))))
+    classes = {o.path_id: o.read().m_ClassName for o in ms.objects if o.type.name == "MonoScript"}
+    groups_env = UnityPy.load(str(aa / "dataassets_assets_assets" / "dataassets" / "reelbuggroups.bundle"))
+    group_names = {o.path_id: o.read_typetree()["m_Name"] for o in groups_env.objects if o.type.name == "MonoBehaviour"}
+    settings_env = UnityPy.load(str(aa / "globalsettings_assets_all.bundle"))
+    zone_groups = next(o.read_typetree()["mapZoneDefaultGroups"] for o in settings_env.objects
+                       if o.type.name == "MonoBehaviour" and classes.get(o.read_typetree()["m_Script"]["m_PathID"]) == "Reelbugs")
+    zone_groups = [group_names.get(ref["m_PathID"]) for ref in zone_groups]
+
+    logic = json.loads(MAP_LOGIC.read_text(encoding="utf-8"))
+    valid_nodes = {k for k in logic["logic"]["abstract_requirements"] if k.startswith("Room Node: ")}
+    rooms_by_scene = {}
+    for room in logic["room_geometry"]["rooms"]:
+        if room.get("in_game_id"):
+            rooms_by_scene.setdefault(room["in_game_id"].lower(), room)
+
+    spots: dict[str, list[dict]] = {}
+    for bundle in sorted((aa / "scenes_scenes_scenes").glob("*.bundle")):
+        scene = bundle.stem
+        env = UnityPy.load(str(bundle))
+        zone = None
+        found = []
+        for obj in env.objects:
+            if obj.type.name != "MonoBehaviour":
+                continue
+            try:
+                tree = obj.read_typetree()
+            except Exception:
+                continue
+            kind = classes.get(tree.get("m_Script", {}).get("m_PathID"))
+            if kind == "CustomSceneManager":
+                zone = tree.get("mapZone")
+            elif kind in ("SurfaceWaterRegion", "LavaBox", "ReelbugSource") and tree.get("m_Enabled"):
+                if tree.get("rejectReelbugLure") or tree.get("isLavaFall"):
+                    continue
+                go = obj.read().m_GameObject.read()
+                transform = next(c.component.read() for c in go.m_Component if c.component.type.name == "Transform")
+                override = tree.get("reelbugGroup") or {}
+                found.append((group_names.get(override.get("m_PathID")) if override.get("m_PathID") else None,
+                              kind == "LavaBox", _world_position(transform)))
+        for group, lava, (x, y) in found:
+            group = group or (zone_groups[zone] if zone is not None and zone < len(zone_groups) else None)
+            if not group or group == "No Reelbugs":
+                continue
+            room = rooms_by_scene.get(scene.lower())
+            node = _find_ss_node_for_point(room, x, y, valid_nodes) if room else None
+            row = {"scene": room["in_game_id"] if room else scene, "lava": lava,
+                   "node": node[len("Room Node: "):] if node else None}
+            if row not in spots.setdefault(group, []):
+                spots[group].append(row)
+    return {group: spots[group] for group in sorted(spots)}
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--steam-common", type=Path, default=DEFAULT_STEAM_COMMON)
@@ -172,6 +237,7 @@ def main() -> None:
         "items": catalogue["items"],
         "fish": catalogue["fish"],
         "fishing_groups": catalogue["fishing_groups"],
+        "fishing_spots": _scan_fishing_spots(_aa_dir(args.steam_common)),
         "entrances": [{"node": node, "scene": scene, "gate": gate} for node, scene, gate in ENTRANCES],
         "locations": locations,
     }

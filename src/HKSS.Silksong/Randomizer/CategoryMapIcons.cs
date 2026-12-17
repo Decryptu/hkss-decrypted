@@ -41,6 +41,7 @@ namespace SilksongRandomizer
                     result[Canonical(entry.LocationName)] = "Shell Shards";
             }
             foreach (string name in BeastShardSourceManifest.LocationNames) result[Canonical(name)] = "Shell Shards";
+            result[Canonical("Hornet Statuette")] = "Shell Shards";
             result[Canonical(MinorPickupManifest.LoddieNecklace)] = "Rosaries";
             result[Canonical(MinorPickupManifest.SwiftNecklace)] = "Rosaries";
             return result;
@@ -49,7 +50,6 @@ namespace SilksongRandomizer
         internal static string Category(SaveState state, IReadOnlyList<string> names)
         {
             if (state?.locations == null || names.Count == 0) return null;
-            if (names.All(EnemySoulMapMarkers.IsLocation)) return "First Time Kill";
             if (!ReferenceEquals(source, state.locations))
             {
                 source = state.locations;

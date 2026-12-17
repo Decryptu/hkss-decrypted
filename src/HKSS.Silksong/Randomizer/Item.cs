@@ -66,6 +66,7 @@ namespace SilksongRandomizer
         Bellhome = 51,
         Cogheart,
         QuestCollectible,
+        Fish,
         SeaOfSorrow,
     }
 

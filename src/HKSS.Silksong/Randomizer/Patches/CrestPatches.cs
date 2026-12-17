@@ -149,14 +149,19 @@ namespace SilksongRandomizer.Patches
 
         private static bool NeedsRandomizerRepair(string currentCrestId)
         {
+            if (CloakSelection.IsSelectedNaked) return false;
             return NeedsRepair(currentCrestId) ||
                    NeedsOwnershipRepair(currentCrestId);
         }
 
         internal static string GetRepairCrest(string startingCrest)
         {
+            if (startingCrest == "seafarer" && SaveState.Instance?.GetReceivedItemCount(SeaOfSorrowContent.SeafarerItem) >= 2)
+                return "Seafarer_v2";
             if (startingCrest == "naked" && SaveState.Instance != null)
             {
+                if (SaveState.Instance.receivedItems.Contains(SeaOfSorrowContent.SeafarerItem))
+                    return SaveState.Instance.GetReceivedItemCount(SeaOfSorrowContent.SeafarerItem) >= 2 ? "Seafarer_v2" : "Seafarer";
                 foreach (string item in SaveState.Instance.receivedItems)
                 {
                     if (!item.StartsWith(CrestNames.CrestItemPrefix, StringComparison.Ordinal)) continue;

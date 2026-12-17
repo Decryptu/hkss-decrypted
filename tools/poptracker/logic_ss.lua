@@ -200,7 +200,11 @@ function SS.compile(payload)
             add_user(compiled.item_users, item, index)
             add_user(compiled.item_users, "Progressive Swift Step", index)
             for _, dependency in ipairs(compiled.dependencies[item] or {}) do
-                add_user(compiled.item_users, clean(dependency), index)
+                if compiled.abstract[dependency] then
+                    add_user(compiled.abstract_users, dependency, index)
+                else
+                    add_user(compiled.item_users, clean(dependency), index)
+                end
             end
             if CLOAK_REQUIRED[item] then
                 for _, crest in ipairs(CRESTS) do add_user(compiled.item_users, crest, index) end
@@ -256,10 +260,15 @@ function State:named(name)
     if CLOAK_REQUIRED[item] and not self:has_any(CRESTS) then return false end
     local dependencies = self.logic.dependencies[item]
     if dependencies then
+        -- A dependency may name an abstract requirement (Clawline needs passive silk regeneration).
         local needed = {}
         for _, dependency in ipairs(dependencies) do
-            local key = clean(dependency)
-            needed[key] = (needed[key] or 0) + 1
+            if self.logic.abstract[dependency] then
+                if not self.values[dependency] then return false end
+            else
+                local key = clean(dependency)
+                needed[key] = (needed[key] or 0) + 1
+            end
         end
         for key, amount in pairs(needed) do
             if self:count(key) < amount then return false end

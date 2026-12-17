@@ -13,12 +13,16 @@ namespace SilksongRandomizer
     internal static class EnemySoulState
     {
         internal static readonly JArray Catalogue = Load();
-        internal static readonly string[] Names = Catalogue.Select(row => (string)row["name"]).ToArray();
+        internal static readonly string[] Names = Catalogue.Where(row => (bool?)row["journal_only"] != true)
+            .Select(row => (string)row["name"]).ToArray();
         private static readonly Dictionary<string, string> Records = Catalogue
             .ToDictionary(row => (string)row["record"], row => (string)row["name"], StringComparer.Ordinal);
         private static readonly HashSet<string> ScriptedDeaths = new HashSet<string>(
             Catalogue.Where(row => (bool?)row["scripted_death"] == true).Select(row => (string)row["name"]), StringComparer.Ordinal);
         internal static bool HasScriptedDeath(string species) => ScriptedDeaths.Contains(species);
+        private static readonly HashSet<string> JournalCredits = new HashSet<string>(
+            Catalogue.Where(row => (bool?)row["journal_credit"] == true).Select(row => (string)row["name"]), StringComparer.Ordinal);
+        internal static bool HasJournalCredit(string species) => JournalCredits.Contains(species);
         private static readonly HashSet<string> JournalStates = new HashSet<string>(
             Catalogue.SelectMany(row => (row["journal_states"] ?? new JArray()).SelectMany(gate =>
                 gate["states"].Values<string>().Select(state => (string)row["name"] + "|" + (string)gate["fsm"] + "|" + state))),
@@ -62,18 +66,24 @@ namespace SilksongRandomizer
             return record != null ? record.IconSprite : null;
         }
 
-        internal static string LocationName(string name) => "First Kill: " + name;
+        internal static string LocationName(string name) => "Journal: " + name;
 
-        internal static bool IsFirstKillPending(SaveState state, string name)
+        internal static bool HasKilled(string name)
         {
-            if (!IsEnabled(state, name)) return false;
-            string location = LocationSet.GetCanonicalLocationName(LocationName(name));
-            return state.IsLocationInSeed(location) && state.checkedLocations?.Contains(location) != true;
+            string record = Records.FirstOrDefault(pair => pair.Value == name).Key;
+            return record != null && (PlayerData.instance?.EnemyJournalKillData?.GetKillData(record).Kills ?? 0) > 0;
+        }
+
+        internal static bool IsJournalCheckPending(SaveState state, string name)
+        {
+            if (state == null) return false;
+            return new[] { LocationName(name), "Journal Completion: " + name }.Any(location =>
+                state.IsLocationInSeed(location) && !state.IsLocationChecked(location));
         }
 
         internal static bool HasPendingMemoryKills(SaveState state, string scene) => Catalogue.Any(row =>
             string.Equals((string)row["memory_scene"], scene, StringComparison.Ordinal) &&
-            IsFirstKillPending(state, (string)row["name"]));
+            IsJournalCheckPending(state, (string)row["name"]));
 
         internal static bool TryGetSpecies(EnemyJournalRecord record, out string species)
         {

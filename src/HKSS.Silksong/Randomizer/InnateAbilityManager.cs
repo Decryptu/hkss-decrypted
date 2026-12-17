@@ -25,9 +25,6 @@ namespace SilksongRandomizer
         private static readonly FieldInfo HazardRespawningHeroField =
             AccessTools.Field(typeof(GameManager), "hazardRespawningHero");
 
-        private static readonly MethodInfo WaterIsInWaterSetter =
-            AccessTools.PropertySetter(typeof(HeroWaterController), nameof(HeroWaterController.IsInWater));
-
         private static readonly MethodInfo WaterExitedMethod =
             AccessTools.Method(
                 typeof(HeroWaterController),
@@ -343,25 +340,9 @@ namespace SilksongRandomizer
                 water.CurrentState != HeroWaterController.States.Inactive ||
                 hero.cState.swimming;
 
-            WaterIsInWaterSetter?.Invoke(water, new object[] { false });
-            if (!hasActiveWaterState)
+            if (hasActiveWaterState)
             {
-                return;
-            }
-
-            if (WaterExitedMethod != null)
-            {
-                try
-                {
-                    WaterExitedMethod.Invoke(
-                        water,
-                        new object[] { false, false }
-                    );
-                    return;
-                }
-                catch
-                {
-                }
+                WaterExitedMethod.Invoke(water, new object[] { false, false });
             }
 
             water.ExitWaterRegion(vibrate: false);

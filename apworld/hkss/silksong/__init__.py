@@ -211,8 +211,7 @@ class SilksongWorld:
     settings: ClassVar[SilksongSettings]
 
     item_name_to_id = item_table
-    from .enemy_souls import CATALOGUE as _enemy_catalogue
-    location_name_to_id = {**location_table, **{'First Kill: ' + row['name']: row['location_id'] for row in _enemy_catalogue}}
+    location_name_to_id = location_table
     item_name_groups = item_name_groups
     location_name_groups = location_name_groups
 
@@ -252,6 +251,8 @@ class SilksongWorld:
         super().register_rule_dependencies(resolved_rule)
 
     def collect_item(self, state: CollectionState, item: Item, remove: bool = False):
+        if strip_ss_prefix(item.name) == 'Scuttlebrace' and self.glitches_item_name:
+            return strip_ss_prefix(item.name)
         if strip_ss_prefix(strip_ss_prefix(item.name)) == PROGRESSIVE_SWIFT_STEP_ITEM and 'Dash' in self.get_directional_abilities():
             from .directional_abilities import progressive_steps
             steps = progressive_steps(self._swift_step_first_right)
@@ -522,15 +523,25 @@ class SilksongWorld:
             bool(self.options.silk_soar_begone),
             (*enemy_soul_required_pool_items(self),
              *(('Crest: Shaman',) if self.get_category_mode('Crest') == 'anywhere' else ())),
+            starting_silk_soar=self.starts_with_silk_soar(),
+            craw_summons_available=self.get_category_mode('MajorKey') == 'anywhere' or self.starts_with_craw_summons(),
         )
         if self.get_category_mode('Soul') == 'vanilla':
             return excluded | {'Maiden Soul', 'Hermit Soul', 'Seeker Soul'}
         return excluded
 
+    def starts_with_silk_soar(self) -> bool:
+        return any(inventory.value.get('Silk Soar', 0) > 0
+                   for inventory in (self.options.start_inventory, self.options.start_inventory_from_pool))
+
+    def starts_with_craw_summons(self) -> bool:
+        return any(inventory.value.get('Craw Summons', 0) > 0
+                   for inventory in (self.options.start_inventory, self.options.start_inventory_from_pool))
+
     def get_goal_excluded_location_names(self) -> frozenset[str]:
-        from .boss_journal import excluded_locations
+        from .journal_randomization import excluded_locations
         excluded = self._get_base_goal_excluded_location_names()
-        return excluded | excluded_locations(excluded, int(self.get_content_scope().removeprefix("act_")))
+        return excluded | excluded_locations(self)
 
     def _get_base_goal_excluded_location_names(self) -> frozenset[str]:
         from .game_modes import excluded_locations
@@ -551,6 +562,8 @@ class SilksongWorld:
                     self.get_category_mode('MajorKey'),
                     self.get_category_mode('Boss'),
                     self.get_act_one_donation_tool_pouch_requirements(),
+                    restored_locations=self.get_act_one_restored_location_names(),
+                    shuffle_wish_offers=bool(self.options.shuffle_wish_offers),
                     starting_crest_item=(
                         STARTING_CREST_ITEM_BY_KEY[
                             self.resolve_starting_crest()
@@ -566,6 +579,58 @@ class SilksongWorld:
 
             | act_three_only_location_names
             | mode_exclusions
+        )
+
+    def get_act_one_restored_location_names(self):
+        if not self.is_act_one_content_scope():
+            return frozenset()
+        if not hasattr(self, '_act_one_restored_locations'):
+            from .act1_reachability import restored_locations
+            self._act_one_restored_locations = restored_locations(
+                self.get_category_modes(), STARTING_CREST_ITEM_BY_KEY[self.resolve_starting_crest()],
+                starting_items={name: count for inventory in (self.options.start_inventory, self.options.start_inventory_from_pool)
+                                for name, count in inventory.value.items() if count > 0},
+                silk_soar_begone=bool(self.options.silk_soar_begone),
+                **self._mapper_scope_options(),
+            )
+        return self._act_one_restored_locations
+
+    def _mapper_scope_options(self):
+        return dict(
+            split_dash_and_sprint=self.is_split_dash_and_sprint(),
+            allow_bellways_before_bell_beast=self.allows_bellways_before_bell_beast(),
+            proficient_combat=self.get_proficient_combat_mode(),
+            platforming_capability=self.get_platforming_capability(),
+            directional_abilities=self.get_directional_abilities(),
+            damage_boost_tier=int(self.options.damage_boost_logic.value),
+            flea_brew_jump_logic=self.is_flea_brew_jump_logic_enabled(),
+            sharpdart_logic=self.is_sharpdart_logic_enabled(),
+            red_tool_stall_tier=int(self.options.red_tool_stall_logic.value),
+            smart_tool_usage_tier=int(self.options.smart_tool_usage_logic.value),
+            smart_skill_usage_tier=int(self.options.smart_skill_usage_logic.value),
+            silk_skill_stall_tier=int(self.options.silk_skill_stall_logic.value),
+            shaman_scuttle_slide_tier=int(self.options.shaman_scuttle_slide_logic.value),
+            voltvessel_water_pogo_tier=int(self.options.voltvessel_water_pogo.value),
+            silk_soar_cancel_tier=int(self.options.silk_soar_cancel_logic.value),
+            crest_pogo_tier=int(self.options.crest_pogo_logic.value),
+            naked_pogo_tier=int(self.options.naked_pogo_logic.value),
+            needle_strike_tier=int(self.options.needle_strike_logic.value),
+            enemy_pogo_tier=int(self.options.enemy_pogo_logic.value),
+            drill_crystal_pogo_tier=int(self.options.drill_crystal_pogo_logic.value),
+            heal_stall_tier=int(self.options.heal_stall_logic.value),
+            hazard_respawn_tier=int(self.options.hazard_respawn_logic.value),
+            scuttlebrace_tier=int(self.options.scuttlebrace_logic.value),
+            bell_shrine_sanity=self.get_category_mode("BellShrine") != "vanilla",
+            steel_soul=self.is_steel_soul(),
+            steel_soul_sites=self._steel_soul_sites,
+            silk_and_soul_points=get_silk_and_soul_points(self.options),
+            randomized_crest_slots_enabled=self.get_category_mode('CrestSlot') != 'vanilla',
+            starting_location=self.get_starting_location_key(),
+            trails_end_requirement=self.get_trails_end_requirement_key(),
+            scuttlebrace_logic_enabled=self.is_scuttlebrace_logic_enabled(),
+            randomize_ledge_grab=self.is_ledgegrab_ability_rando_enabled(),
+            randomize_swim=self.is_swim_ability_rando_enabled(),
+            pollip_heart_count=POLLIP_HEART_COUNT if self.get_category_mode('PollipHeart') != 'vanilla' else 0,
         )
 
     def get_act_one_donation_tool_pouch_requirements(self) -> dict[str, int]:
@@ -622,37 +687,9 @@ class SilksongWorld:
             self._mapper_option_quarantines = get_mapper_option_quarantines(
                 unavailable_items=frozenset(unavailable_items),
                 vanilla_stations=vanilla_stations,
-                split_dash_and_sprint=self.is_split_dash_and_sprint(),
-                allow_bellways_before_bell_beast=self.allows_bellways_before_bell_beast(),
-                proficient_combat=self.get_proficient_combat_mode(),
-                platforming_capability=self.get_platforming_capability(),
-                directional_abilities=self.get_directional_abilities(),
-                damage_boost_tier=int(self.options.damage_boost_logic.value),
-                flea_brew_jump_logic=self.is_flea_brew_jump_logic_enabled(),
-                sharpdart_logic=self.is_sharpdart_logic_enabled(),
-                red_tool_stall_tier=int(self.options.red_tool_stall_logic.value),
-                crest_pogo_tier=int(self.options.crest_pogo_logic.value),
-                needle_strike_tier=int(self.options.needle_strike_logic.value),
-                enemy_pogo_tier=int(self.options.enemy_pogo_logic.value),
-                drill_crystal_pogo_tier=int(self.options.drill_crystal_pogo_logic.value),
-                heal_stall_tier=int(self.options.heal_stall_logic.value),
-                hazard_respawn_tier=int(self.options.hazard_respawn_logic.value),
-                scuttlebrace_tier=int(self.options.scuttlebrace_logic.value),
-                bell_shrine_sanity=self.get_category_mode("BellShrine") != "vanilla",
-                steel_soul=self.is_steel_soul(),
-                steel_soul_sites=self._steel_soul_sites,
-                silk_and_soul_points=get_silk_and_soul_points(self.options),
-                randomized_crest_slots_enabled=self.get_category_mode('CrestSlot') != 'vanilla',
-                starting_location=self.get_starting_location_key(),
-                trails_end_requirement=self.get_trails_end_requirement_key(),
-                scuttlebrace_logic_enabled=self.is_scuttlebrace_logic_enabled(),
-                randomize_ledge_grab=self.is_ledgegrab_ability_rando_enabled(),
-                randomize_swim=self.is_swim_ability_rando_enabled(),
-                pollip_heart_count=POLLIP_HEART_COUNT if self.get_category_mode('PollipHeart') != 'vanilla' else 0,
+                **self._mapper_scope_options(),
             )
         unknown = LOGIC_UNKNOWN_LOCATIONS | self._mapper_option_quarantines
-        if self.is_act_one_content_scope() or self.is_act_two_content_scope():
-            unknown |= BUGS_OF_PHARLOOM_REWARD_LOCATIONS
         from .boss_journal import unknown_locations
         self._resolved_logic_unknown_locations = unknown | unknown_locations(
             unknown, self.get_goal_excluded_location_names(), int(self.get_content_scope().removeprefix("act_")))
@@ -660,6 +697,9 @@ class SilksongWorld:
 
     def generate_early(self) -> None:
         from .requirement_rules import build_requirements_rule
+        from .sea_of_sorrow import validate_options
+
+        validate_options(self.options)
 
         build_requirements_rule.cache_clear()
         self._resolved_logic_unknown_locations = None
@@ -694,11 +734,16 @@ class SilksongWorld:
             else choose_resting_sites(self.random) if self.is_steel_soul() else (),
             self.is_steel_soul(),
         )
+        start = self.options.starting_location
+        if start.current_key == 'songclave' and self.is_act_one_content_scope():
+            if not start.was_random:
+                raise OptionError("Songclave start requires an Act 2 or later goal.")
+            start.value = self.random.choice([
+                value for value in start.name_lookup if value != start.option_songclave
+            ])
         if (self.is_ledgegrab_ability_rando_enabled()
                 and self.options.starting_location.current_key == 'vanilla'):
             self.options.starting_location.value = self.options.starting_location.option_bone_bottom
-        if self.get_starting_location_key() == 'songclave' and self.is_act_one_content_scope():
-            raise OptionError("Songclave start requires an Act 2 or later goal.")
         self._vog_hint_plan = None
         if self.is_alphabet_mode_enabled():
             self.options.alphabet_mode.value = 1
@@ -710,6 +755,7 @@ class SilksongWorld:
         starting_crest = self.resolve_starting_crest()
         category_modes = self.get_category_modes()
         goal_key = self.get_goal_key()
+        from .journal_randomization import selected_locations
         opening_pool = build_item_pool_entries(
             STARTING_CREST_ITEM_BY_KEY[starting_crest],
             self.resolve_trap_counts(),
@@ -720,6 +766,7 @@ class SilksongWorld:
             individual_relic_turn_ins=(
                 self.is_individual_relic_turn_ins_enabled()
             ),
+            journal_locations=selected_locations(self),
             act_two_only=self.is_act_two_content_scope(),
             start_fully_mapped=self.is_start_fully_mapped_enabled(),
             act_one_only=self.is_act_one_content_scope(),
@@ -729,6 +776,8 @@ class SilksongWorld:
             act_one_donation_tool_pouch_requirements=(
                 self.get_act_one_donation_tool_pouch_requirements()
             ),
+            act_one_restored_locations=self.get_act_one_restored_location_names(),
+            shuffle_wish_offers=bool(self.options.shuffle_wish_offers),
             randomize_ledge_grab=(
                 self.is_ledgegrab_ability_rando_enabled()
             ),
@@ -741,6 +790,8 @@ class SilksongWorld:
             required_goal_items=enemy_soul_required_pool_items(self),
             silk_soar_begone=bool(self.options.silk_soar_begone),
             soul_pool_entries=self._soul_pool_entries(),
+            starting_silk_soar=self.starts_with_silk_soar(),
+            starting_craw_summons=self.starts_with_craw_summons(),
         )
         if self.is_early_sprint_enabled():
             player_early_items = self.multiworld.local_early_items[
@@ -854,15 +905,8 @@ class SilksongWorld:
         return bool(self.options.automatic_compass.value)
 
     def get_bellway_access_key(self) -> str:
-        key = self.options.bellway_access.current_key
-        if key not in {
-            "bell_beast_required",
-            "randomized_stations",
-        }:
-            raise OptionError(
-                f"Unknown Bellway access mode: {key!r}"
-            )
-        return key
+        return ("bell_beast_required" if self.options.bellways_require_bell_beast.value
+                else "randomized_stations")
 
     def allows_bellways_before_bell_beast(self) -> bool:
         return self.get_bellway_access_key() == "randomized_stations"
@@ -1036,12 +1080,14 @@ class SilksongWorld:
     def _soul_pool_entries(self):
         from .boss_souls import pool_entries as boss_entries
         from .npc_souls import pool_entries as npc_entries
-        return (*boss_entries(self), *npc_entries(self))
+        from .enemy_souls import pool_entries as enemy_entries
+        return (*boss_entries(self), *npc_entries(self), *enemy_entries(self))
 
     def resolve_trap_counts(self) -> dict[str, int]:
         if self._resolved_trap_counts is not None:
             return dict(self._resolved_trap_counts)
 
+        from .journal_randomization import selected_locations
         percentage = int(self.options.trap_percentage.value)
         trap_capacity = get_dynamic_trap_capacity(
             self.get_category_modes(),
@@ -1053,6 +1099,7 @@ class SilksongWorld:
             self.is_act_two_content_scope(),
             self.is_start_fully_mapped_enabled(),
             act_one_only=self.is_act_one_content_scope(),
+            journal_locations=selected_locations(self),
 
             retain_green_prince_key=(
                 self.get_goal_key() == ACT_TWO_GOAL_KEY
@@ -1061,6 +1108,8 @@ class SilksongWorld:
             act_one_donation_tool_pouch_requirements=(
                 self.get_act_one_donation_tool_pouch_requirements()
             ),
+            act_one_restored_locations=self.get_act_one_restored_location_names(),
+            shuffle_wish_offers=bool(self.options.shuffle_wish_offers),
             randomize_ledge_grab=(
                 self.is_ledgegrab_ability_rando_enabled()
             ),
@@ -1074,6 +1123,8 @@ class SilksongWorld:
             minimum_memory_lockets=self._minimum_pool_lockets(),
             required_goal_items=enemy_soul_required_pool_items(self),
             soul_pool_entries=self._soul_pool_entries(),
+            starting_silk_soar=self.starts_with_silk_soar(),
+            starting_craw_summons=self.starts_with_craw_summons(),
         )
         total_traps = (trap_capacity * percentage + 50) // 100
         weights = {
@@ -1117,6 +1168,10 @@ class SilksongWorld:
         name: str,
         placement_category: str | None = None,
     ) -> Item:
+        from .sea_of_sorrow import validate_item
+        validate_item(name)
+        if name and name == self.glitches_item_name:
+            return self.create_event(name)
         data = item_data_table[name]
         classification = data.classification
         if data.category == 'MaskShard' and self.options.proficient_combat.value == 2:
@@ -1142,6 +1197,7 @@ class SilksongWorld:
         if (
             name == 'Scuttlebrace'
             and not self.is_scuttlebrace_logic_enabled()
+            and not self.options.shaman_scuttle_slide_logic
         ):
             classification = ItemClassification.useful
         if (
@@ -1307,6 +1363,7 @@ class SilksongWorld:
             )
         )
 
+        from .journal_randomization import selected_locations as journal_locations
         pool_entries = list(build_item_pool_entries(
             starting_crest_item,
             self.resolve_trap_counts(),
@@ -1319,6 +1376,7 @@ class SilksongWorld:
             self.is_act_two_content_scope(),
             self.is_start_fully_mapped_enabled(),
             act_one_only=self.is_act_one_content_scope(),
+            journal_locations=journal_locations(self),
 
             retain_green_prince_key=(
                 self.get_goal_key() == ACT_TWO_GOAL_KEY
@@ -1327,6 +1385,8 @@ class SilksongWorld:
             act_one_donation_tool_pouch_requirements=(
                 self.get_act_one_donation_tool_pouch_requirements()
             ),
+            act_one_restored_locations=self.get_act_one_restored_location_names(),
+            shuffle_wish_offers=bool(self.options.shuffle_wish_offers),
             randomize_ledge_grab=(
                 self.is_ledgegrab_ability_rando_enabled()
             ),
@@ -1346,10 +1406,9 @@ class SilksongWorld:
             minimum_memory_lockets=self._minimum_pool_lockets(),
             required_goal_items=enemy_soul_required_pool_items(self),
             soul_pool_entries=self._soul_pool_entries(),
+            starting_silk_soar=self.starts_with_silk_soar(),
+            starting_craw_summons=self.starts_with_craw_summons(),
         ))
-
-        from .enemy_souls import add_souls_to_pool as add_enemy_souls
-        add_enemy_souls(self, pool_entries)
 
         location_lane_counts = Counter(
             getattr(
@@ -1391,9 +1450,10 @@ class SilksongWorld:
                 continue
 
             raise OptionError(
-                f"{placement_category or 'Anywhere'} needs {shortage} more "
-                "filler or trap items for checks with incomplete logic. "
-                "Use more anywhere categories or disable the affected checks."
+                f"The enabled settings need {shortage} more filler "
+                f"item{'s' if shortage != 1 else ''} in the pool for checks with incomplete logic. "
+                "Enable more categories with filler items, such as boss journal entries, "
+                "or disable settings that add items to the pool."
             )
 
         if len(pool_entries) != original_pool_size:
@@ -1429,11 +1489,12 @@ class SilksongWorld:
                      or (self.get_category_mode('Skill') == 'anywhere'
                          and self.options.accessibility == 'full'))
                 and not any(entry.name == "Silk Soar" for entry in pool_entries)
+                and not self.starts_with_silk_soar()
                 and not any(strip_ss_prefix(item.name) == "Silk Soar"
                             for item in self.multiworld.precollected_items[self.player])):
             raise OptionError(
                 "The selected Act 2 settings need room for Silk Soar. "
-                "Enable a category with filler items in Anywhere mode or start with Silk Soar."
+                "Enable a category with filler items, such as boss journal entries, or start with Silk Soar."
             )
 
         self.multiworld.itempool.extend(
@@ -1471,6 +1532,11 @@ class SilksongWorld:
                 self._silksong_wish_logic_event_anchors.pop(name, None)
 
     @property
+    def glitches_item_name(self):
+        from .tracker.tricks import TRICKS_ITEM, is_tracker
+        return TRICKS_ITEM if is_tracker(self) else ''
+
+    @property
     def found_entrances_datastorage_key(self):
         keys = ["Silksong:Warps:{team}:{player}", "Silksong:Act3:{team}:{player}"]
         if self.options.entrance_randomization:
@@ -1505,9 +1571,10 @@ class SilksongWorld:
         label = getattr(entrance, "display_name", None)
         if isinstance(entrance.access_rule, Or.Resolved):
             j_return: list = [{"type":"color","color":"blue","text": (label if label is not None else entrance.name)}]
-            for child in entrance.access_rule.children:
+            alternatives = [(child, child(state)) for child in entrance.access_rule.children]
+            for child, reachable in sorted(alternatives, key=lambda entry: not entry[1]):
                 j_return.append({"type":"text","text":"\n"})
-                if child(state):
+                if reachable:
                     j_return.append({"type":"color","text":"TRUE","color":"green"})
                 else:
                     j_return.append({"type":"color","text":"FALSE","color":"red"})
@@ -1527,9 +1594,10 @@ class SilksongWorld:
         label = getattr(location, "display_name", None)
         if isinstance(location.access_rule, Or.Resolved):
             j_return: list = [{"type":"color","color":"green","text": (label if label is not None else strip_ss_prefix(location.name))}]
-            for child in location.access_rule.children:
+            alternatives = [(child, child(state)) for child in location.access_rule.children]
+            for child, reachable in sorted(alternatives, key=lambda entry: not entry[1]):
                 j_return.append({"type":"text","text":"\n"})
-                if child(state):
+                if reachable:
                     j_return.append({"type":"color","text":"TRUE","color":"green"})
                 else:
                     j_return.append({"type":"color","text":"FALSE","color":"red"})
@@ -1560,7 +1628,6 @@ class SilksongWorld:
             self.multiworld,
         )
         self.multiworld.regions += [pharloom, logic_unknown]
-        from .enemy_souls import create_locations as create_enemy_locations
         if not self.options.diving_bell_key_randomization.value:
             vanilla_key = SilksongLocation(self.player, "Vanilla Diving Bell Key", None, menu)
             vanilla_key.show_in_spoiler = False
@@ -1568,7 +1635,6 @@ class SilksongWorld:
             menu.locations.append(vanilla_key)
 
         native_regions = create_native_logic_region_map(self)
-        create_enemy_locations(self, pharloom)
         abstract_names = self._silksong_native_region_names
         self._silksong_native_location_anchors = {}
         self._silksong_native_assumed_source_locations = set()
@@ -1839,8 +1905,6 @@ class SilksongWorld:
     def set_rules(self) -> None:
         self._active_crest_slot_locations = get_active_crest_slot_locations(self)
         set_silksong_rules(self)
-        from .enemy_souls import set_rules as set_enemy_rules
-        set_enemy_rules(self)
         self._configure_tracker_map()
 
     def _configure_tracker_map(self) -> None:
@@ -2304,9 +2368,7 @@ class SilksongWorld:
             randomize_pale_oils=(
                 self.is_pale_oil_randomization_enabled()
             ),
-            scuttlebrace_logic_enabled=(
-                self.is_scuttlebrace_logic_enabled()
-            ),
+            scuttlebrace_logic_enabled=True,
             spelling_bee_item_names=(
                 self.get_spelling_bee_required_item_names()
             ),
@@ -2320,9 +2382,11 @@ class SilksongWorld:
         slot_data = {
             **self.options.as_dict("accessibility", "start_inventory", "start_inventory_from_pool", "exclude_locations"),
             "world_version": WORLD_VERSION,
+            "tool_refill_cost": self.options.tool_refill_cost.current_key,
             "game_mode": self.options.game_mode.current_key,
             "steel_soul_sites": list(self._steel_soul_sites),
             "native_source_mask": self._native_source_mask(),
+            "include_sea_of_sorrow": bool(self.options.include_sea_of_sorrow),
             "silk_and_soul_points": get_silk_and_soul_points(self.options),
             "goal": goal_key,
             "content_scope": self.get_content_scope(),
@@ -2359,6 +2423,9 @@ class SilksongWorld:
                 and strip_ss_prefix(location.item.name) != MEMORY_LOCKET_ITEM
             },
             "shuffle_wish_offers": bool(self.options.shuffle_wish_offers),
+            "journal_scope": int(self.options.journal_scope.value),
+            "journal_checks": int(self.options.journal_checks.value),
+            "fish_sanity": bool(self.options.fish_sanity),
             "individual_relic_turn_ins":
                 self.is_individual_relic_turn_ins_enabled(),
             "proficient_combat": self.get_proficient_combat_mode(),
@@ -2369,7 +2436,14 @@ class SilksongWorld:
             "scuttlebrace_logic": int(self.options.scuttlebrace_logic.value),
             "heal_stall_logic": int(self.options.heal_stall_logic.value),
             "red_tool_stall_logic": int(self.options.red_tool_stall_logic.value),
+            "smart_tool_usage_logic": int(self.options.smart_tool_usage_logic.value),
+            "smart_skill_usage_logic": int(self.options.smart_skill_usage_logic.value),
+            "silk_skill_stall_logic": int(self.options.silk_skill_stall_logic.value),
+            "shaman_scuttle_slide_logic": int(self.options.shaman_scuttle_slide_logic.value),
+            "voltvessel_water_pogo": int(self.options.voltvessel_water_pogo.value),
+            "silk_soar_cancel_logic": int(self.options.silk_soar_cancel_logic.value),
             "crest_pogo_logic": int(self.options.crest_pogo_logic.value),
+            "naked_pogo_logic": int(self.options.naked_pogo_logic.value),
             "needle_strike_logic": int(self.options.needle_strike_logic.value),
             "enemy_pogo_logic": int(self.options.enemy_pogo_logic.value),
             "drill_crystal_pogo_logic": int(self.options.drill_crystal_pogo_logic.value),
@@ -2385,7 +2459,7 @@ class SilksongWorld:
             "randomized_item_marker_locations":
                 self.get_randomized_item_marker_locations(),
             "vog_hints": self.get_vog_hint_plan(),
-            "bellway_access": self.get_bellway_access_key(),
+            "bellways_require_bell_beast": bool(self.options.bellways_require_bell_beast.value),
             "trails_end_requirement":
                 self.get_trails_end_requirement_key(),
             "enemy_rosary_multiplier":
@@ -2396,6 +2470,7 @@ class SilksongWorld:
             "faster_dialogue": self.is_faster_dialogue_enabled(),
             "faster_silkheart_animation":
                 bool(self.options.faster_silkheart_animation.value),
+            "death_link": bool(self.options.death_link.value),
             "silk_link": self.is_silk_link_enabled(),
             "rosary_link": self.is_rosary_link_enabled(),
             "shell_shard_link": self.is_shell_shard_link_enabled(),
@@ -2409,7 +2484,7 @@ class SilksongWorld:
                 self.get_category_mode('CrestSlot') != 'vanilla',
                 self.get_starting_location_key(),
                 self.get_trails_end_requirement_key(),
-                self.is_scuttlebrace_logic_enabled(),
+                True,
                 (
                     POLLIP_HEART_COUNT
                     if self.get_category_mode('PollipHeart') != 'vanilla'
@@ -2429,7 +2504,14 @@ class SilksongWorld:
                 flea_brew_jump_logic=self.is_flea_brew_jump_logic_enabled(),
                 sharpdart_logic=self.is_sharpdart_logic_enabled(),
                 red_tool_stall_tier=int(self.options.red_tool_stall_logic.value),
+                smart_tool_usage_tier=int(self.options.smart_tool_usage_logic.value),
+                smart_skill_usage_tier=int(self.options.smart_skill_usage_logic.value),
+                silk_skill_stall_tier=int(self.options.silk_skill_stall_logic.value),
+                shaman_scuttle_slide_tier=int(self.options.shaman_scuttle_slide_logic.value),
+                voltvessel_water_pogo_tier=int(self.options.voltvessel_water_pogo.value),
+                silk_soar_cancel_tier=int(self.options.silk_soar_cancel_logic.value),
                 crest_pogo_tier=int(self.options.crest_pogo_logic.value),
+                naked_pogo_tier=int(self.options.naked_pogo_logic.value),
                 needle_strike_tier=int(self.options.needle_strike_logic.value),
                 enemy_pogo_tier=int(self.options.enemy_pogo_logic.value),
                 drill_crystal_pogo_tier=int(self.options.drill_crystal_pogo_logic.value),
@@ -2494,6 +2576,8 @@ class SilksongWorld:
         export_rosary_economy(self, slot_data)
         from .bind import export_world as export_bind
         export_bind(self, slot_data)
+        from .weavenest_doors import export_world as export_weavenest_doors
+        export_weavenest_doors(self, slot_data)
         unknown = self.get_logic_unknown_locations()
         for location in self.get_locations():
             if location.address is not None and strip_ss_prefix(location.name) in unknown:
@@ -2511,6 +2595,8 @@ class SilksongWorld:
                         'native_source': True,
                         'requirement': slot_data['requirements'][strip_ss_prefix(location.name)],
                     })
+        from .tracker.tricks import export_map_tricks
+        export_map_tricks(self, slot_data)
         slot_data['tracker_vanilla_sources'] = sorted(
             [strip_ss_prefix(location.name), strip_ss_prefix(location.item.name)]
             for location in self.get_locations()

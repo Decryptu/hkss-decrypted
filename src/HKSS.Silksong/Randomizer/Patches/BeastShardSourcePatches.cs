@@ -27,7 +27,6 @@ namespace SilksongRandomizer.Patches
                 "raceEndCompleteEvent"
             );
 
-        // 1.1 keeps one corpse per attack type; ask the game which one this death uses.
         private static readonly MethodInfo GetInstantiatedCorpseMethod =
             AccessTools.Method(
                 typeof(EnemyDeathEffects),
@@ -665,15 +664,13 @@ namespace SilksongRandomizer.Patches
                 EnemyDeathEffects deathEffects,
                 AttackTypes attackType)
         {
-            if (deathEffects == null || deathEffects.IsCorpseRecyclable ||
-                GetInstantiatedCorpseMethod == null)
+            if (deathEffects == null || deathEffects.IsCorpseRecyclable)
             {
                 return null;
             }
 
             return BeastShardSourceManifest.FindRewardCorpsePickup(
-                GetInstantiatedCorpseMethod.Invoke(
-                    deathEffects, new object[] { attackType }) as GameObject
+                GetInstantiatedCorpseMethod.Invoke(deathEffects, new object[] { attackType }) as GameObject
             );
         }
 

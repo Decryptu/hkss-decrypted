@@ -95,7 +95,7 @@ namespace SilksongRandomizer.Patches
             {
                 return false;
             }
-            return owned;
+            return CloakSelection.AllowsDrifters(owned);
         }
 
         public static bool ResolveDoubleJumpOwnership(bool vanillaOwned)
@@ -108,7 +108,7 @@ namespace SilksongRandomizer.Patches
             {
                 return false;
             }
-            return owned;
+            return CloakSelection.AllowsFaydown(owned);
         }
 
         public static bool HasDoubleJump(PlayerData playerData)

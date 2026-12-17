@@ -278,6 +278,7 @@ namespace SilksongRandomizer
                         StringComparer.OrdinalIgnoreCase
                     )
                 );
+        public bool DeathLink { get; private set; }
         public bool KnockbackLink { get; private set; }
         public bool SilkLink { get; private set; }
         public bool RosaryLink { get; private set; }
@@ -328,6 +329,8 @@ namespace SilksongRandomizer
         public RandomizationMode ToolPouchRandomization { get; private set; } = RandomizationMode.Vanilla;
         public RandomizationMode BossSanity { get; private set; } = RandomizationMode.Anywhere;
         public RandomizationMode JournalRandomization { get; private set; } = RandomizationMode.Vanilla;
+        public bool FishSanity { get; private set; }
+        public bool IncludeSeaOfSorrow { get; private set; }
         public RandomizationMode BellShrineSanity { get; private set; } = RandomizationMode.Anywhere;
         public RandomizationMode QuestSanity { get; private set; } = RandomizationMode.Anywhere;
         public string LastError { get; private set; } = string.Empty;
@@ -825,7 +828,7 @@ namespace SilksongRandomizer
                 BindRandomization = GetRequiredStringSlotData(successful, "bind_randomization");
                 if (BindRandomization != "vanilla" && BindRandomization != "shared" && BindRandomization != "per_crest")
                     throw new InvalidOperationException("Unsupported Bind Randomization setting.");
-                ScuttlebraceLogic = GetIntegerSlotData(successful, "scuttlebrace_logic", 0, 3) > 0;
+                ScuttlebraceLogic = GetIntegerSlotData(successful, "scuttlebrace_logic", 0, 4) > 0;
                 StartWithMaps = GetBooleanSlotData(
                     successful,
                     "start_with_maps"
@@ -937,6 +940,8 @@ namespace SilksongRandomizer
                 );
                 CrestSlotItemFlags =
                     GetCrestSlotItemFlags(successful);
+                DeathLink = successful.SlotData.ContainsKey("death_link") &&
+                    GetBooleanSlotData(successful, "death_link");
                 KnockbackLink = successful.SlotData.ContainsKey("knockback_link") &&
                     GetBooleanSlotData(successful, "knockback_link");
                 SilkLink = GetBooleanSlotData(
@@ -1028,6 +1033,9 @@ namespace SilksongRandomizer
                 BossSanity = GetRandomizationModeSlotData(
                     successful, "boss_sanity");
                 JournalRandomization = GetRandomizationModeSlotData(successful, "journal_randomization");
+                FishSanity = successful.SlotData.ContainsKey("fish_sanity") && GetBooleanSlotData(successful, "fish_sanity");
+                IncludeSeaOfSorrow = successful.SlotData.ContainsKey("include_sea_of_sorrow") &&
+                    GetBooleanSlotData(successful, "include_sea_of_sorrow");
                 BellShrineSanity = GetRandomizationModeSlotData(
                     successful, "bell_shrine_sanity");
                 QuestSanity = GetRandomizationModeSlotData(
@@ -1210,6 +1218,8 @@ namespace SilksongRandomizer
 
             if (!string.IsNullOrEmpty(ContentScope)) saveState.contentScope = ContentScope;
             saveState.fasterSilkheartAnimation = FasterSilkheartAnimation;
+            RandomizerPlugin.Instance?.RestoreDeathLinkSetting(saveState, DeathLink);
+            RandomizerPlugin.Instance?.RestoreKnockbackLinkSetting(saveState, KnockbackLink);
 
             // The hint tracker fetches current hints asynchronously at
             // connect; a blocking read here can time out on the socket thread.
@@ -1272,6 +1282,14 @@ namespace SilksongRandomizer
                 plugin?.DeathLinkCocoon ?? DeathLinkCocoonProtected);
         }
 
+        internal void ApplyKnockbackLinkSettings()
+        {
+            ArchipelagoSession currentSession = session;
+            if (!IsCurrentReadySession(currentSession)) return;
+            KnockbackLinkManager.Configure(currentSession, SlotName,
+                RandomizerPlugin.Instance?.KnockbackLinkEnabled == true);
+        }
+
         public bool CompleteConnectionSync()
         {
             ProcessPendingLinkReset();
@@ -1314,13 +1332,18 @@ namespace SilksongRandomizer
                     ArchipelagoClientState.ClientPlaying
                 );
                 Resynchronize();
+                if (SaveState.Instance == null)
+                {
+                    RandomizerPlugin.Instance?.RestoreDeathLinkSetting(null, DeathLink);
+                    RandomizerPlugin.Instance?.RestoreKnockbackLinkSetting(null, KnockbackLink);
+                }
                 if (!ApplyDeathLinkSettings())
                 {
                     throw new InvalidOperationException(
                         "DeathLink could not be initialized."
                     );
                 }
-                KnockbackLinkManager.Configure(connectedSession, SlotName, KnockbackLink);
+                ApplyKnockbackLinkSettings();
                 if (!SilkLinkManager.Configure(
                         connectedSession,
                         SilkLink
@@ -2610,12 +2633,18 @@ namespace SilksongRandomizer
                 new Dictionary<string, object>(
                     StringComparer.Ordinal
                 );
-            payload["scuttlebrace_logic"] = GetIntegerSlotData(login, "scuttlebrace_logic", 0, 3) > 0;
+            payload["scuttlebrace_logic"] = GetIntegerSlotData(login, "scuttlebrace_logic", 0, 4) > 0;
+            string refillCost = GetRequiredStringSlotData(login, "tool_refill_cost");
+            if (refillCost != "normal" && refillCost != "free" && refillCost != "free_only_for_enabled_skips")
+                throw new FormatException("Unsupported tool refill cost setting.");
+            payload["tool_refill_cost"] = refillCost;
+            if (login.SlotData.ContainsKey("map_tricks"))
+                payload["tricks"] = GetRequiredObjectSlotData(login, "map_tricks");
             JObject compressedPayload = login.SlotData.ContainsKey("logic_base")
                 ? BundledMapLogic.Restore(
                     GetRequiredStringSlotData(login, "logic_base"),
                     GetRequiredObjectSlotData(login, "logic_overrides"),
-                    GetIntegerSlotData(login, "scuttlebrace_logic", 0, 3) > 0,
+                    GetIntegerSlotData(login, "scuttlebrace_logic", 0, 4) > 0,
                     GetRequiredStringSlotData(login, "entrance_randomization") == "coupled"
                         ? GetRequiredStringSlotData(login, "entrance_randomization_scope") : null,
                     login.SlotData.ContainsKey("entrance_pairs")
@@ -3068,17 +3097,9 @@ namespace SilksongRandomizer
             LoginSuccessful login
         )
         {
-            const string key = "bellway_access";
-            string value = GetRequiredStringSlotData(login, key);
-            if (IsSupportedBellwayAccess(value))
-            {
-                return value;
-            }
-
-            throw new FormatException(
-                "APWorld setting '" + key + "' has invalid value '" +
-                value + "'."
-            );
+            return GetBooleanSlotData(login, "bellways_require_bell_beast")
+                ? BellwayAccessBellBeastRequired
+                : BellwayAccessRandomizedStations;
         }
 
         private static string GetTrailsEndRequirement(
@@ -3566,6 +3587,7 @@ namespace SilksongRandomizer
                         StringComparer.OrdinalIgnoreCase
                     )
                 );
+            DeathLink = false;
             KnockbackLink = false;
             SilkLink = false;
             RosaryLink = false;
@@ -3610,6 +3632,8 @@ namespace SilksongRandomizer
             ToolPouchRandomization = RandomizationMode.Vanilla;
             BossSanity = RandomizationMode.Anywhere;
             JournalRandomization = RandomizationMode.Vanilla;
+            FishSanity = false;
+            IncludeSeaOfSorrow = false;
             BellShrineSanity = RandomizationMode.Anywhere;
             QuestSanity = RandomizationMode.Anywhere;
             goalStatusPending = false;

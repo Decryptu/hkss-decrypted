@@ -577,13 +577,6 @@ def story_rules(graph, eligible, boss_ids):
         from .game_modes import RESTING_SITES_VISITED
         name = _EVENT_PREFIX + "da476bc2-0b8d-4b9c-b040-2e0f75c197b8"
         events[name] = tuple(replace(rule, all_of=(*rule.all_of, RESTING_SITES_VISITED)) for rule in events[name])
-    if "Boss: Groal the Great" in boss_ids:
-        name = "Event: Trail's End Completed"
-        boss = "Boss: Groal the Great"
-        events[name] = tuple(replace(rule,
-            all_of=(*rule.all_of, credit_event(boss)),
-            required_locations=tuple(location for location in rule.required_locations if location != boss))
-            if boss in rule.required_locations else rule for rule in graph[name])
     if "Boss: Lace (Cradle)" in boss_ids:
         from .wish_events import SILK_AND_SOUL_LACE_DEFEATED_ITEM
         name = "Event: Silk and Soul Offered"
@@ -653,6 +646,8 @@ def prepare_world(world, graph):
     world._progression_location_rules = silk_locations(world, world._progression_location_rules)
     from .boss_journal import location_overrides as journal_locations
     world._progression_location_rules = journal_locations(world, world._progression_location_rules)
+    from .journal_randomization import prepare_world as journal_graph
+    graph = journal_graph(world, graph)
     from .rosary_economy import prepare as rosary_graph
     graph = rosary_graph(world, silk_graph(world, {**graph, **world._progression_events}))
     world._progression_location_rules = bind_locations(world, world._progression_location_rules)

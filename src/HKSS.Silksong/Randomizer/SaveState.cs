@@ -237,7 +237,9 @@ namespace SilksongRandomizer
         public string npcSoulsJson = "[]";
         public string enemySoulsJson = "[]";
         public bool alphabetMode;
+        public bool? deathLinkEnabled;
         public bool knockbackLink;
+        public bool? knockbackLinkEnabled;
         public bool silkLink;
         // Retains upgraded-capacity Silk across a live network reconnect only.
         // The game clears current Silk on a full save load, so this runtime
@@ -406,6 +408,8 @@ namespace SilksongRandomizer
         public RandomizationMode toolPouchRandomization = RandomizationMode.Vanilla;
         public RandomizationMode bossSanity = RandomizationMode.Anywhere;
         public RandomizationMode journalRandomization = RandomizationMode.Vanilla;
+        public bool fishSanity;
+        public bool includeSeaOfSorrow;
         public RandomizationMode bellShrineSanity = RandomizationMode.Anywhere;
         public RandomizationMode questSanityMode = RandomizationMode.Anywhere;
         public bool goalCompleted;
@@ -434,6 +438,9 @@ namespace SilksongRandomizer
         public int silkHeartLevel = 0;
         public int needleUpgradeLevel = 0;
         public int selectedNeedleUpgradeLevel = -1;
+        public int selectedCurveclawLevel = -1;
+        public int selectedCloakMode = -1;
+        public string cloakRestoreCrest = string.Empty;
         public int plinneyPaleOilSpent;
         public bool abyssShrineVisited;
 
@@ -726,6 +733,8 @@ namespace SilksongRandomizer
                 Math.Min(4, needleUpgradeLevel)
             );
             selectedNeedleUpgradeLevel = Math.Max(-1, Math.Min(4, selectedNeedleUpgradeLevel));
+            selectedCurveclawLevel = Math.Max(-1, Math.Min(2, selectedCurveclawLevel));
+            selectedCloakMode = Math.Max(-1, Math.Min(3, selectedCloakMode));
             if (splitDashAndSprint)
             {
                 if (swiftStepLevel >= 1)
@@ -971,7 +980,9 @@ namespace SilksongRandomizer
             npcSoulsJson = archipelago.NpcSoulsJson;
             enemySoulsJson = archipelago.EnemySoulsJson;
             alphabetMode = archipelago.AlphabetMode;
+            deathLinkEnabled ??= archipelago.DeathLink;
             knockbackLink = archipelago.KnockbackLink;
+            knockbackLinkEnabled ??= archipelago.KnockbackLink;
             silkLink = archipelago.SilkLink;
             rosaryLink = archipelago.RosaryLink;
             shellShardLink = archipelago.ShellShardLink;
@@ -1024,6 +1035,8 @@ namespace SilksongRandomizer
             toolPouchRandomization = archipelago.ToolPouchRandomization;
             bossSanity = archipelago.BossSanity;
             journalRandomization = archipelago.JournalRandomization;
+            fishSanity = archipelago.FishSanity;
+            includeSeaOfSorrow = archipelago.IncludeSeaOfSorrow;
             bellShrineSanity = archipelago.BellShrineSanity;
             questSanityMode = archipelago.QuestSanity;
             SetRoomLocationNames(archipelago.GetRoomLocationNames());
@@ -1496,11 +1509,11 @@ namespace SilksongRandomizer
                     StringComparison.Ordinal
                 ))
             {
-                return "This randomizer save uses bellway_access '" +
-                       bellwayAccess +
-                       "', but the current slot uses '" +
-                       archipelago.BellwayAccess +
-                       "'. Start or load the save created for this slot's settings.";
+                return GetBooleanSettingMismatchMessage(
+                    "bellways_require_bell_beast",
+                    !AllowsBellwaysBeforeBellBeast,
+                    archipelago.BellwayAccess == Archipelago.BellwayAccessBellBeastRequired
+                );
             }
 
             if (roomIdentityMatches &&
@@ -1576,6 +1589,10 @@ namespace SilksongRandomizer
                 return "This save uses different Boss Souls settings.";
             if (roomIdentityMatches && divingBellKeyRandomization != archipelago.DivingBellKeyRandomization)
                 return GetBooleanSettingMismatchMessage("diving_bell_key_randomization", divingBellKeyRandomization, archipelago.DivingBellKeyRandomization);
+            if (roomIdentityMatches && includeSeaOfSorrow != archipelago.IncludeSeaOfSorrow)
+                return GetBooleanSettingMismatchMessage("include_sea_of_sorrow", includeSeaOfSorrow, archipelago.IncludeSeaOfSorrow);
+            if (roomIdentityMatches && fishSanity != archipelago.FishSanity)
+                return GetBooleanSettingMismatchMessage("fish_sanity", fishSanity, archipelago.FishSanity);
             if (roomIdentityMatches && trapDisguises != archipelago.TrapDisguises)
             {
                 return GetBooleanSettingMismatchMessage("trap_disguises", trapDisguises, archipelago.TrapDisguises);
@@ -1795,6 +1812,8 @@ namespace SilksongRandomizer
                     return bossSanity;
                 case ItemType.Journal:
                     return journalRandomization;
+                case ItemType.Fish:
+                    return fishSanity ? RandomizationMode.Anywhere : RandomizationMode.Vanilla;
                 case ItemType.BellShrine:
                     return bellShrineSanity;
                 case ItemType.Quest:

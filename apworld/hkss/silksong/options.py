@@ -108,7 +108,8 @@ class SilkSoarBegone(Toggle):
 
 class CrestRandomization(GlobalRandomization):
     """
-    Randomizes the 7 Crests in the game.
+    Randomizes the eight Crests, including Seafarer.
+    Seafarer replaces one filler item, or two if it is your starting Crest so its upgrade is also included.
 
     false: leaves them where they normally are
     true: mixes them into the global item pool
@@ -179,7 +180,7 @@ class CogheartPieceRandomization(GlobalRandomization):
 
 
 class BellhomeRandomization(GlobalRandomization):
-    """Randomizes Desk, Gleamlights, Bell Lacquer, Personal Spa, Gramophone and Crawbell. Crawbell is only included for Act 3 goals."""
+    """Randomizes Desk, Gleamlights, Bell Lacquer, Personal Spa, Gramophone and Crawbell."""
 
     display_name = "Bellhome Item Randomization"
     default = GlobalRandomization.option_false
@@ -272,8 +273,11 @@ class SilkHeartRandomization(GlobalRandomization):
 class SilkHeartLogic(Toggle):
     """
     Places logical routes for abilities that require silk behind the
-    acquisition of at least one Silk Heart. These include Needolin,
-    Clawline and Silk Soar.
+    acquisition of at least one Silk Heart or an equippable Weavelight.
+    These include Needolin, Clawline and Silk Soar.
+
+    Weavenest doors are exempt when Entrance Randomization and Enemy Souls
+    are off. Murglin keeps its own silk requirements.
 
     Turning this option off may cause more frequent soft locks as you
     may get stuck in a location where you can't get more silk.
@@ -596,7 +600,7 @@ class RosaryCacheRandomization(MinorCacheRandomization):
 
 class ShellShardCacheRandomization(MinorCacheRandomization):
     """
-    Randomizes the 153 Shell Shard Caches in the game.
+    Randomizes the 154 Shell Shard Caches in the game.
 
     These are the Shards found in fossils that must be hit several times.
 
@@ -609,15 +613,52 @@ class ShellShardCacheRandomization(MinorCacheRandomization):
 
 class JournalRandomization(GlobalRandomization):
     """
-    Randomizes the Hunter's Journal and boss journal entries.
-    Entries that need multiple kills have separate completion checks and items.
+    Randomizes the Hunter's Journal and adds checks for the selected kills.
+    These checks add filler to the item pool. Journal entries and notes are
+    earned by fighting enemies yourself.
 
     false: keeps the usual journal
-    true: mixes journal items into the multiworld
+    true: adds journal checks to the multiworld
     """
 
     display_name = "Journal Randomization"
     default = GlobalRandomization.option_false
+
+
+class FishSanity(Toggle):
+    """Adds a check for the first catch of each fish. You keep the fish.
+
+    Needs Include Sea of Sorrow: the Linecaster and its lures are found in Pharloom Bay.
+    """
+
+    display_name = "Fish-sanity"
+    default = 0
+
+
+class JournalScope(Choice):
+    """Which creatures to include when Journal Randomization is enabled."""
+
+    display_name = "Journal Scope"
+    option_bosses = 0
+    option_enemies = 1
+    option_both = 2
+    default = 0
+
+
+class JournalChecks(Choice):
+    """
+    First kills adds a check for defeating a creature for the first time.
+    Completions adds a check for reaching its full journal kill count.
+    Both adds separate checks for these milestones.
+
+    Creatures that need only one kill have one check in every mode.
+    """
+
+    display_name = "Journal Checks"
+    option_first_kills = 0
+    option_completions = 1
+    option_both = 2
+    default = 2
 
 
 class BossSanity(GlobalRandomization):
@@ -652,7 +693,7 @@ class BossSouls(Toggle):
 class EnemySouls(Toggle):
     """
     Randomize Enemy Souls into the item pool.
-    Enemies do not spawn and their respective gauntlets are not available until their "soul" has been collected. Bosses and boss gauntlets are affected by the boss souls option. Killing an enemy for the first time grants a check.
+    Enemies do not spawn and their respective gauntlets are not available until their "soul" has been collected. Bosses and boss gauntlets are affected by the boss souls option. Souls replace filler items. Enable Journal Randomization to add more filler slots.
     """
     display_name = "Enemy Souls (Beta)"
     visibility = Visibility.none
@@ -838,7 +879,7 @@ class SpellingBeePhrase(FreeText):
     """
     The word or phrase used by the Spelling Bee goal.
 
-    A-Z letters, spaces, commas, periods, question marks and exclamation marks
+    A-Z letters, spaces, apostrophes, commas, periods, question marks and exclamation marks
     are supported. At least one letter is required. Other characters change the goal to
     Act 2 and do not automatically enable Alphabet Mode.
     """
@@ -864,7 +905,7 @@ class StartingLocation(Choice):
     Bone Bottom's F4 warp unlocks after visiting. In combo runs, F4 is the town warp to the
     Bone Bottom gate, which works from the first arrival in Pharloom with an alternate start.
 
-    Songclave requires an Act 2 or later goal.
+    Songclave requires an Act 2 or later goal and is excluded from Random for Act 1.
     Randomized Ledge Grab replaces Vanilla with Bone Bottom.
     """
 
@@ -879,13 +920,21 @@ class StartingLocation(Choice):
     option_shellwood = 9
     option_blasted_steps = 10
     default = option_vanilla
+    was_random = False
+
+    @classmethod
+    def from_text(cls, text: str):
+        option = super().from_text(text)
+        option.was_random = text.lower() == "random"
+        return option
 
 
 class StartingCrest(Choice):
     """
     Choose Hornet's starting Crest when Crests are randomized.
 
-    random selects one of the seven Crests.
+    random selects one of the eight Crests, including Seafarer.
+    Starting with Seafarer also adds its upgrade to the item pool.
     """
 
     display_name = "Starting Crest"
@@ -896,6 +945,7 @@ class StartingCrest(Choice):
     option_architect = 4
     option_witch = 5
     option_shaman = 6
+    option_seafarer = 7
     default = "random"
 
 
@@ -1100,7 +1150,77 @@ class TechniqueDifficulty(Choice):
     option_easy = 1
     option_moderate = 2
     option_difficult = 3
+    option_cbt = 4
     default = option_none
+
+    @classmethod
+    def get_option_name(cls, value):
+        return 'CBT' if value == cls.option_cbt else super().get_option_name(value)
+
+
+class SmartToolUsageLogic(TechniqueDifficulty):
+    """
+    Use tools to hit enemies, switches and other objects from tricky positions.
+    Requires the tool and a crest with room to equip it.
+
+    None disables these routes. Higher settings also allow easier uses.
+    """
+
+    display_name = "Smart Tool Usage Logic"
+
+
+class SmartSkillUsageLogic(TechniqueDifficulty):
+    """
+    Use Silk Skills to hit enemies, switches and other objects from tricky positions.
+    Requires the skill and a crest that can equip it.
+
+    None disables these routes. Higher settings also allow easier uses.
+    """
+
+    display_name = "Smart Skill Usage Logic"
+
+
+class SilkSkillStallLogic(TechniqueDifficulty):
+    """
+    Use Silkspear, Thread Storm, Cross Stitch, Rune Rage or Pale Nails
+    to stall in midair. Requires an equippable skill and enough silk.
+
+    None disables these techniques. Higher settings also allow easier stalls.
+    """
+
+    display_name = "Silk Skill Stall Logic"
+
+
+class SilkSoarCancelLogic(TechniqueDifficulty):
+    """
+    Cancel Silk Soar early to adjust your movement.
+
+    None disables these routes. Higher settings also allow easier cancels.
+    """
+
+    display_name = "Silk Soar Cancel Logic"
+
+
+class ShamanScuttleSlideLogic(TechniqueDifficulty):
+    """
+    Use Shaman Scuttle Slides to cross gaps.
+    Requires Shaman, Scuttlebrace, Yellow Vesticrest and full Swift Step.
+
+    None disables this technique. Higher settings also allow easier slides.
+    """
+
+    display_name = "Shaman Scuttle Slide Logic"
+
+
+class VoltvesselWaterPogo(TechniqueDifficulty):
+    """
+    Pogo on water electrified by Voltvessels to gain height or cross gaps.
+    Requires Voltvessels and the crest specified by the route.
+
+    None disables these routes. Higher settings also allow easier pogos.
+    """
+
+    display_name = "Voltvessel Water Pogo"
 
 
 class DamageBoostLogic(TechniqueDifficulty):
@@ -1155,8 +1275,8 @@ class HazardRespawnLogic(TechniqueDifficulty):
 
 class RedToolStallLogic(TechniqueDifficulty):
     """
-    Use Flea Brew, Flintslate, Plasmium Phial or Voltvessels in midair
-    to briefly delay your fall and extend a jump.
+    Use Flea Brew, Flintslate, Plasmium Phial, Voltvessels, Delver's Drill
+    or Silkshot (Original) in midair to delay your fall and extend a jump.
 
     None disables these techniques. Higher settings also allow easier uses.
     """
@@ -1178,12 +1298,22 @@ class DrillCrystalPogoLogic(TechniqueDifficulty):
 class CrestPogoLogic(TechniqueDifficulty):
     """
     Use crest-specific pogo techniques to gain height or extend jumps.
-    Covers pogo skips for every crest.
 
     None disables these techniques. Higher settings also allow easier uses.
     """
 
     display_name = "Crest Pogo Skip Logic"
+
+
+class NakedPogoLogic(TechniqueDifficulty):
+    """
+    Use the cloakless needle's pogo angle to gain height or clear gaps.
+    May require downgrading cloak in inventory.
+
+    None disables these techniques. Higher settings also allow easier uses.
+    """
+
+    display_name = "Naked Pogo Logic"
 
 
 class NeedleStrikeLogic(TechniqueDifficulty):
@@ -1269,15 +1399,13 @@ class VogAreaHints(Range):
     default = 0
 
 
-class BellwayAccess(Choice):
+class BellwaysRequireBellBeast(Toggle):
     """
-    Choose whether Bell Beast must be defeated before using Bellways.
+    Require Bell Beast to be defeated before using Bellways.
+    When disabled, unlocked Bellways can be used before the fight.
     """
 
-    display_name = "Bellway Access"
-    option_bell_beast_required = 0
-    option_randomized_stations = 1
-    default = option_randomized_stations
+    display_name = "Bellways Require Bell Beast"
 
 
 class EnemyRosaryMultiplier(Choice):
@@ -1321,6 +1449,19 @@ class PurchasePriceRandomization(Choice):
     option_cheap = 3
     option_expensive = 4
     default = option_vanilla
+
+
+class ToolRefillCost(Choice):
+    """
+    Choose whether tool refills at benches cost Shell Shards.
+    Free only for enabled skips covers tools used by your enabled trick settings.
+    """
+
+    display_name = "Tool Refill Cost"
+    option_normal = 0
+    option_free = 1
+    option_free_only_for_enabled_skips = 2
+    default = option_normal
 
 
 class NormalShopPrices(PurchasePriceRandomization):
@@ -1420,6 +1561,17 @@ class FasterSilkheartAnimation(Toggle):
     """
 
     display_name = "Faster Silkheart Animation"
+    default = 0
+
+
+class DeathLink(Toggle):
+    """
+    Share deaths with other DeathLink players.
+
+    You can change this in the mod's DeathLink settings during a run.
+    """
+
+    display_name = "Death Link"
     default = 0
 
 
@@ -1576,6 +1728,22 @@ class ShaderTrapWeight(TrapWeight):
     display_name = "Shader Trap Weight"
 
 
+class IncludeSeaOfSorrow(Choice):
+    """
+    Opens Pharloom Bay and the Undersea (the Sea of Sorrow expansion) and adds its checks.
+
+    The Bay shop's maps, Trextant and Memory Locket, and the maps, relics, tools, Memory Lockets
+    and Pearl Cluster found in the Bay become checks. Story items, keys, quest rewards and the
+    Seafarer shrine stay vanilla. Logic enters from Bilewater or Fleatopia and expects Hornet's
+    full movement kit and the Surgeon's Key there. When false, the expansion's entrances stay locked.
+    """
+
+    display_name = "Include Sea of Sorrow"
+    option_false = 0
+    option_true = 1
+    default = option_false
+
+
 class SilkAndSoulPoints(Range):
     """
     Wish points required for Silk and Soul for the Act 3 goal. Other goals
@@ -1638,6 +1806,7 @@ class SilksongOptions(PerGameCommonOptions):
     force_naked: ForceNaked
     start_inventory_from_pool: StartInventoryPool
     early_sprint: EarlySprint
+    include_sea_of_sorrow: IncludeSeaOfSorrow
     silk_and_soul_points: SilkAndSoulPoints
     ledgegrab_ability_rando: LedgegrabAbilityRando
     directional_ledge_grab: DirectionalLedgeGrab
@@ -1653,9 +1822,16 @@ class SilksongOptions(PerGameCommonOptions):
     damage_boost_logic: DamageBoostLogic
     platforming_capability: PlatformingCapability
     flea_brew_jump_logic: FleaBrewJumpLogic
+    smart_tool_usage_logic: SmartToolUsageLogic
+    smart_skill_usage_logic: SmartSkillUsageLogic
+    silk_skill_stall_logic: SilkSkillStallLogic
+    silk_soar_cancel_logic: SilkSoarCancelLogic
+    shaman_scuttle_slide_logic: ShamanScuttleSlideLogic
+    voltvessel_water_pogo: VoltvesselWaterPogo
     red_tool_stall_logic: RedToolStallLogic
     drill_crystal_pogo_logic: DrillCrystalPogoLogic
     crest_pogo_logic: CrestPogoLogic
+    naked_pogo_logic: NakedPogoLogic
     needle_strike_logic: NeedleStrikeLogic
     sharpdart_logic: SharpdartLogic
     scuttlebrace_logic: ScuttlebraceLogic
@@ -1667,9 +1843,10 @@ class SilksongOptions(PerGameCommonOptions):
     randomized_bell_markers: RandomizedBellMarkers
     randomized_melody_markers: RandomizedMelodyMarkers
     vog_area_hints: VogAreaHints
-    bellway_access: BellwayAccess
+    bellways_require_bell_beast: BellwaysRequireBellBeast
     enemy_rosary_multiplier: EnemyRosaryMultiplier
     enemy_shard_multiplier: EnemyShardMultiplier
+    tool_refill_cost: ToolRefillCost
     normal_shop_prices: NormalShopPrices
     bellway_prices: BellwayPrices
     ventrica_prices: VentricaPrices
@@ -1739,11 +1916,15 @@ class SilksongOptions(PerGameCommonOptions):
     enemy_souls: EnemySouls
     boss_sanity: BossSanity
     journal_randomization: JournalRandomization
+    fish_sanity: FishSanity
+    journal_scope: JournalScope
+    journal_checks: JournalChecks
     bell_shrine_sanity: BellShrineSanity
     wish_sanity: QuestSanity
     shuffle_wish_offers: ShuffleWishOffers
     wish_plando: WishPlando
     individual_relic_turn_ins: IndividualRelicTurnIns
+    death_link: DeathLink
     silk_link: SilkLink
     rosary_link: RosaryLink
     shell_shard_link: ShellShardLink
@@ -1768,8 +1949,9 @@ silksong_option_groups = [
         GameMode,
         Goal,
         SpellingBeePhrase,
-        BellwayAccess,
+        BellwaysRequireBellBeast,
         FleaHuntCount,
+        IncludeSeaOfSorrow,
         SilkAndSoulPoints,
         TrailsEndRequirement,
     ], start_collapsed=False),
@@ -1786,13 +1968,20 @@ silksong_option_groups = [
         ProficientCombat,
         DamageBoostLogic,
         FleaBrewJumpLogic,
+        SmartToolUsageLogic,
+        SmartSkillUsageLogic,
+        SilkSkillStallLogic,
+        SilkSoarCancelLogic,
+        VoltvesselWaterPogo,
         RedToolStallLogic,
         DrillCrystalPogoLogic,
         EnemyPogoLogic,
         CrestPogoLogic,
+        NakedPogoLogic,
         NeedleStrikeLogic,
         SharpdartLogic,
         ScuttlebraceLogic,
+        ShamanScuttleSlideLogic,
         HealStallLogic,
         HazardRespawnLogic,
     ], start_collapsed=True),
@@ -1852,6 +2041,8 @@ silksong_option_groups = [
         PristineCoreRandomization,
         ShellShardCacheRandomization,
         JournalRandomization,
+        JournalScope,
+        JournalChecks,
         BossSanity,
         BellShrineSanity,
         QuestSanity,
@@ -1871,6 +2062,7 @@ silksong_option_groups = [
         SplitDashAndSprint,
     ], start_collapsed=True),
     OptionGroup("Costsanity", [
+        ToolRefillCost,
         NormalShopPrices,
         BellwayPrices,
         VentricaPrices,
@@ -1887,6 +2079,7 @@ silksong_option_groups = [
         EntranceRandomizationScope,
     ], start_collapsed=True),
     OptionGroup("Link Options", [
+        DeathLink,
         SilkLink,
         RosaryLink,
         ShellShardLink,
