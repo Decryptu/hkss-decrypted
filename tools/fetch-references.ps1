@@ -13,7 +13,7 @@ $sources = [ordered]@{
     'hk-menuchanger'        = 'https://github.com/homothetyhk/HollowKnight.MenuChanger.git'               # LGPL-2.1
     'hk-benchwarp'          = 'https://github.com/homothetyhk/HollowKnight.BenchwarpMod.git'              # LGPL-2.1
     'hk-modding-api'        = 'https://github.com/hk-modding/api.git'                                     # hooks we must replace
-    'silksong-decrypted'    = 'https://github.com/Decryptu/silksong-decrypted.git'                       # MIT
+    'silksong-archipelago-randomizer' = 'https://github.com/Batatvideogames/silksong-archipelago-randomizer.git' # MIT, Silksong plugin and world
 }
 foreach ($name in $sources.Keys) {
     $dir = Join-Path $ref $name

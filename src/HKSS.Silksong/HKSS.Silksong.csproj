@@ -3,7 +3,7 @@
   <PropertyGroup>
     <DefineConstants>$(DefineConstants);SILKSONG</DefineConstants>
     <GameManaged>$(SilksongManaged)</GameManaged>
-    <SilksongApWorldDir>$(MSBuildThisFileDirectory)..\..\local\reference\silksong-decrypted\APWorld\silksong</SilksongApWorldDir>
+    <SilksongApWorldDir>$(MSBuildThisFileDirectory)..\..\apworld\hkss\silksong</SilksongApWorldDir>
     <!-- Ported SilksongRandomizer code has legacy unused/obsolete patterns under TreatWarningsAsErrors -->
     <NoWarn>$(NoWarn);CS0169;CS0414;CS0649;CS0168;CS0219;CS0618</NoWarn>
   </PropertyGroup>
