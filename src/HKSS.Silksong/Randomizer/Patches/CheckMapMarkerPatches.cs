@@ -129,6 +129,13 @@ namespace SilksongRandomizer.Patches
             AccessTools.Field(typeof(GameMap), "MapMarkerBounds");
         private static readonly FieldInfo ZoomedBoundsField =
             AccessTools.Field(typeof(GameMap), "ZoomedBounds");
+        // 1.1 made the map zoom scales private; read them, keeping 1.0's values as a fallback.
+        private static Vector3 ReadMapScale(string fieldName, Vector3 fallback)
+        {
+            FieldInfo field = AccessTools.Field(typeof(InventoryMapManager), fieldName);
+            return field?.GetValue(null) is Vector3 value ? value : fallback;
+        }
+
         private static readonly MethodInfo PositionLocalBoundsMethod =
             AccessTools.Method(typeof(GameMap), "GetPositionLocalBounds");
 
@@ -1420,8 +1427,8 @@ namespace SilksongRandomizer.Patches
                 Vector3 cameraCentre = map.transform.parent.InverseTransformPoint(
                     camera.ViewportToWorldPoint(new Vector3(0.5f, 0.5f,
                         camera.WorldToViewportPoint(map.transform.position).z)));
-                Vector3 zoomScale = InventoryMapManager.SceneMapEndScale;
-                Vector3 markerScale = InventoryMapManager.SceneMapMarkerZoomScale;
+                Vector3 zoomScale = ReadMapScale("_sceneMapEndScale", new Vector3(1.15f, 1.15f, 1f));
+                Vector3 markerScale = ReadMapScale("_sceneMapMarkerZoomScale", new Vector3(1.4f, 1.4f, 1f));
                 Bounds focusBounds = (Bounds)ZoomedBoundsField.GetValue(map);
 
                 foreach (MarkerRecord marker in GetDisplayedMarkers())

@@ -1998,8 +1998,7 @@ namespace SilksongRandomizer
 
         [HarmonyPatch(
             typeof(HeroController),
-            "Die",
-            new Type[] { typeof(bool), typeof(bool) })]
+            "Die")]
         internal static class HeroController_Die_RosaryLink_Patch
         {
             [HarmonyPrefix]

@@ -183,7 +183,7 @@ namespace SilksongRandomizer.Patches
 
     [HarmonyPatch(
         typeof(SurfaceWaterRegion),
-        "DoTriggerEnter",
+        "DoTriggerEnterFinishedEnterScene",
         new[] { typeof(HeroController) }
     )]
     internal static class InnateAbilitySurfaceWaterEntryPatch

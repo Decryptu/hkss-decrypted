@@ -27,11 +27,20 @@ namespace SilksongRandomizer.Patches
                 "raceEndCompleteEvent"
             );
 
-        private static readonly FieldInfo InstantiatedCorpsesField =
+        // 1.1 moved the corpses into EnemyDeathEffects.activeCorpseSet.
+        private static readonly FieldInfo ActiveCorpseSetField =
             AccessTools.Field(
                 typeof(EnemyDeathEffects),
-                "instantiatedCorpses"
+                "activeCorpseSet"
             );
+
+        private static readonly FieldInfo InstantiatedCorpsesField =
+            ActiveCorpseSetField == null
+                ? null
+                : AccessTools.Field(
+                    ActiveCorpseSetField.FieldType,
+                    "instantiatedCorpses"
+                );
 
         private static readonly FieldInfo ItemDropGroupsField =
             AccessTools.Field(
@@ -666,9 +675,10 @@ namespace SilksongRandomizer.Patches
                 return null;
             }
 
-            GameObject[] corpses =
-                InstantiatedCorpsesField.GetValue(deathEffects)
-                as GameObject[];
+            object corpseSet = ActiveCorpseSetField.GetValue(deathEffects);
+            GameObject[] corpses = corpseSet == null
+                ? null
+                : InstantiatedCorpsesField.GetValue(corpseSet) as GameObject[];
             if (corpses == null || corpses.Length == 0)
             {
                 return null;
