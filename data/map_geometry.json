@@ -3731,6 +3731,886 @@
         "h": 5.19
       },
       {
+        "id": "Bay_01",
+        "area": "Pharloom Bay",
+        "x": 24.265,
+        "y": 1.216,
+        "w": 4.891,
+        "h": 1.739
+      },
+      {
+        "id": "Bay_01_Main",
+        "area": "Pharloom Bay",
+        "x": 24.891,
+        "y": 1.249,
+        "w": 5.45,
+        "h": 1.68
+      },
+      {
+        "id": "Bay_02",
+        "area": "Pharloom Bay",
+        "x": 26.365,
+        "y": 3.615,
+        "w": 5.467,
+        "h": 3.075
+      },
+      {
+        "id": "Bay_02_Bot",
+        "area": "Pharloom Bay",
+        "x": 25.631,
+        "y": 3.623,
+        "w": 3.97,
+        "h": 3.08
+      },
+      {
+        "id": "Bay_02_Left",
+        "area": "Pharloom Bay",
+        "x": 25.631,
+        "y": 3.623,
+        "w": 3.97,
+        "h": 3.08
+      },
+      {
+        "id": "Bay_02_Mid",
+        "area": "Pharloom Bay",
+        "x": 25.631,
+        "y": 3.623,
+        "w": 3.97,
+        "h": 3.08
+      },
+      {
+        "id": "Bay_02_Top",
+        "area": "Pharloom Bay",
+        "x": 25.631,
+        "y": 3.623,
+        "w": 3.97,
+        "h": 3.08
+      },
+      {
+        "id": "Bay_03",
+        "area": "Pharloom Bay",
+        "x": 21.908,
+        "y": 1.064,
+        "w": 0.52,
+        "h": 1.33
+      },
+      {
+        "id": "Bay_04",
+        "area": "Pharloom Bay",
+        "x": 19.105,
+        "y": 1.593,
+        "w": 5.09,
+        "h": 0.43
+      },
+      {
+        "id": "Bay_04_Left",
+        "area": "Pharloom Bay",
+        "x": 19.105,
+        "y": 1.574,
+        "w": 5.09,
+        "h": 0.45
+      },
+      {
+        "id": "Bay_05",
+        "area": "Putrified Ducts",
+        "x": 26.8,
+        "y": 6.331,
+        "w": 2.1,
+        "h": 2.37
+      },
+      {
+        "id": "Bay_05_Bot",
+        "area": "Putrified Ducts",
+        "x": 26.931,
+        "y": 5.657,
+        "w": 0.97,
+        "h": 0.99
+      },
+      {
+        "id": "Bay_06",
+        "area": "Pharloom Bay",
+        "x": 22.992,
+        "y": 3.798,
+        "w": 1.32,
+        "h": 1.39
+      },
+      {
+        "id": "Bay_Cave_01",
+        "area": "Drowned Depths",
+        "x": 36.108,
+        "y": -16.816,
+        "w": 2.25,
+        "h": 0.55
+      },
+      {
+        "id": "Bay_Cave_02",
+        "area": "Drowned Depths",
+        "x": 42.668,
+        "y": -18.722,
+        "w": 3.68,
+        "h": 0.73
+      },
+      {
+        "id": "Bay_Cave_03",
+        "area": "Drowned Depths",
+        "x": 34.436,
+        "y": -19.964,
+        "w": 3.24,
+        "h": 0.48
+      },
+      {
+        "id": "Bay_Cave_04",
+        "area": "Drowned Depths",
+        "x": 39.078,
+        "y": -19.438,
+        "w": 3.09,
+        "h": 0.76
+      },
+      {
+        "id": "Bay_Cave_05",
+        "area": "Drowned Depths",
+        "x": 39.028,
+        "y": -18.492,
+        "w": 3.61,
+        "h": 1.13
+      },
+      {
+        "id": "Bay_Cave_05_right",
+        "area": "Drowned Depths",
+        "x": 39.028,
+        "y": -18.492,
+        "w": 3.61,
+        "h": 1.13
+      },
+      {
+        "id": "Bay_Cave_05_shortcut",
+        "area": "Drowned Depths",
+        "x": 37.102,
+        "y": -18.217,
+        "w": 0.82,
+        "h": 0.45
+      },
+      {
+        "id": "Bay_Cave_05_top",
+        "area": "Drowned Depths",
+        "x": 39.4,
+        "y": -18.361,
+        "w": 2.18,
+        "h": 0.84
+      },
+      {
+        "id": "Bay_Cave_06",
+        "area": "Drowned Depths",
+        "x": 36.638,
+        "y": -18.907,
+        "w": 1.18,
+        "h": 2.53
+      },
+      {
+        "id": "Bay_Cave_07",
+        "area": "Drowned Depths",
+        "x": 42.838,
+        "y": -20.525,
+        "w": 2.14,
+        "h": 1.09
+      },
+      {
+        "id": "Bay_Cave_07_top",
+        "area": "Drowned Depths",
+        "x": 42.838,
+        "y": -20.525,
+        "w": 2.14,
+        "h": 1.09
+      },
+      {
+        "id": "Bay_Cave_08",
+        "area": "Drowned Depths",
+        "x": 31.558,
+        "y": -20.113,
+        "w": 2.52,
+        "h": 0.44
+      },
+      {
+        "id": "Bay_Cave_08_left",
+        "area": "Drowned Depths",
+        "x": 31.558,
+        "y": -20.113,
+        "w": 2.52,
+        "h": 0.44
+      },
+      {
+        "id": "Bay_Cave_09",
+        "area": "Drowned Depths",
+        "x": 37.501,
+        "y": -17.342,
+        "w": 0.55,
+        "h": 1.06
+      },
+      {
+        "id": "Bay_Cave_10",
+        "area": "Drowned Depths",
+        "x": 39.653,
+        "y": -22.494,
+        "w": 1.94,
+        "h": 1.93
+      },
+      {
+        "id": "Bay_Cave_11",
+        "area": "Drowned Depths",
+        "x": 46.124,
+        "y": -18.141,
+        "w": 3.24,
+        "h": 1.21
+      },
+      {
+        "id": "Bay_Cave_11_right",
+        "area": "Drowned Depths",
+        "x": 46.124,
+        "y": -18.141,
+        "w": 3.24,
+        "h": 1.21
+      },
+      {
+        "id": "Bay_Cave_12",
+        "area": "Drowned Depths",
+        "x": 41.194,
+        "y": -20.74,
+        "w": 1.16,
+        "h": 2.4
+      },
+      {
+        "id": "Bay_Cave_12_bot",
+        "area": "Drowned Depths",
+        "x": 41.194,
+        "y": -20.74,
+        "w": 1.16,
+        "h": 2.4
+      },
+      {
+        "id": "Bay_Fort_01",
+        "area": "Scourer's Fort",
+        "x": 33.865,
+        "y": -1.344,
+        "w": 7.071,
+        "h": 0.994
+      },
+      {
+        "id": "Bay_Fort_01_Main",
+        "area": "Scourer's Fort",
+        "x": 36.244,
+        "y": -1.323,
+        "w": 2.26,
+        "h": 1.04
+      },
+      {
+        "id": "Bay_Fort_02",
+        "area": "Scourer's Fort",
+        "x": 37.847,
+        "y": -0.573,
+        "w": 0.95,
+        "h": 2.52
+      },
+      {
+        "id": "Bay_Fort_03",
+        "area": "Scourer's Fort",
+        "x": 38.571,
+        "y": -0.228,
+        "w": 0.5,
+        "h": 1.93
+      },
+      {
+        "id": "Bay_Fort_04",
+        "area": "Scourer's Fort",
+        "x": 39.866,
+        "y": 0.607,
+        "w": 2.1,
+        "h": 0.38
+      },
+      {
+        "id": "Bay_Fort_04_right",
+        "area": "Scourer's Fort",
+        "x": 39.854,
+        "y": 0.607,
+        "w": 2.1,
+        "h": 0.38
+      },
+      {
+        "id": "Bay_Fort_05",
+        "area": "Scourer's Fort",
+        "x": 39.103,
+        "y": 1.083,
+        "w": 3.343,
+        "h": 0.37
+      },
+      {
+        "id": "Bay_Fort_06",
+        "area": "Scourer's Fort",
+        "x": 33.852,
+        "y": 0.704,
+        "w": 7.107,
+        "h": 3.26
+      },
+      {
+        "id": "Bay_Fort_06_Main",
+        "area": "Scourer's Fort",
+        "x": 36.264,
+        "y": 0.912,
+        "w": 2.34,
+        "h": 3.43
+      },
+      {
+        "id": "Bay_Fort_07",
+        "area": "Scourer's Fort",
+        "x": 43.694,
+        "y": -1.288,
+        "w": 9.671,
+        "h": 1.106
+      },
+      {
+        "id": "Bay_Fort_07_Main",
+        "area": "Scourer's Fort",
+        "x": 40.814,
+        "y": -1.318,
+        "w": 3.99,
+        "h": 1.05
+      },
+      {
+        "id": "Bay_Fort_08",
+        "area": "Scourer's Fort",
+        "x": 39.078,
+        "y": 3.237,
+        "w": 1.36,
+        "h": 1.06
+      },
+      {
+        "id": "Bay_Fort_08_bot",
+        "area": "Scourer's Fort",
+        "x": 39.127,
+        "y": 3.236,
+        "w": 1.38,
+        "h": 1.04
+      },
+      {
+        "id": "Bay_Fort_09",
+        "area": "Scourer's Fort",
+        "x": 39.794,
+        "y": -0.483,
+        "w": 1.959,
+        "h": 0.32
+      },
+      {
+        "id": "Bay_Fort_10",
+        "area": "Scourer's Fort",
+        "x": 44.193,
+        "y": 0.852,
+        "w": 6.893,
+        "h": 3.083
+      },
+      {
+        "id": "Bay_Fort_10_Main",
+        "area": "Scourer's Fort",
+        "x": 41.788,
+        "y": 0.823,
+        "w": 2.05,
+        "h": 3.25
+      },
+      {
+        "id": "Bay_Fort_11",
+        "area": "Scourer's Fort",
+        "x": 39.93,
+        "y": 0.081,
+        "w": 2.23,
+        "h": 0.69
+      },
+      {
+        "id": "Bay_Fort_11_Shortcut",
+        "area": "Scourer's Fort",
+        "x": 38.849,
+        "y": -0.162,
+        "w": 0.418,
+        "h": 0.2
+      },
+      {
+        "id": "Bay_Fort_11_right",
+        "area": "Scourer's Fort",
+        "x": 39.93,
+        "y": 0.081,
+        "w": 2.23,
+        "h": 0.69
+      },
+      {
+        "id": "Bay_Fort_11_right_brig",
+        "area": "Scourer's Fort",
+        "x": 39.93,
+        "y": 0.081,
+        "w": 2.23,
+        "h": 0.69
+      },
+      {
+        "id": "Bay_Fort_12",
+        "area": "Scourer's Fort",
+        "x": 37.946,
+        "y": 2.818,
+        "w": 1.07,
+        "h": 1.88
+      },
+      {
+        "id": "Bay_Fort_13",
+        "area": "Scourer's Fort",
+        "x": 39.802,
+        "y": 2.334,
+        "w": 1.93,
+        "h": 0.77
+      },
+      {
+        "id": "Bay_Fort_14",
+        "area": "Scourer's Fort",
+        "x": 40.233,
+        "y": 1.758,
+        "w": 1.064,
+        "h": 0.42
+      },
+      {
+        "id": "Bay_Fort_14_left",
+        "area": "Scourer's Fort",
+        "x": 40.039,
+        "y": 1.743,
+        "w": 0.513,
+        "h": 0.29
+      },
+      {
+        "id": "Bay_Fort_15",
+        "area": "Scourer's Fort",
+        "x": 38.236,
+        "y": 4.341,
+        "w": 1.65,
+        "h": 1.18
+      },
+      {
+        "id": "Bay_Fort_16",
+        "area": "Scourer's Fort",
+        "x": 40.287,
+        "y": 3.236,
+        "w": 0.96,
+        "h": 1.04
+      },
+      {
+        "id": "Bay_Fort_16_right",
+        "area": "Scourer's Fort",
+        "x": 41.788,
+        "y": 3.104,
+        "w": 2.05,
+        "h": 1.33
+      },
+      {
+        "id": "Bay_Fort_Top_Left",
+        "area": "Scourer's Fort",
+        "x": 36.268,
+        "y": 3.678,
+        "w": 2.33,
+        "h": 2.97
+      },
+      {
+        "id": "Bay_Fort_Top_Right",
+        "area": "Scourer's Fort",
+        "x": 40.941,
+        "y": 4.341,
+        "w": 3.77,
+        "h": 1.18
+      },
+      {
+        "id": "Bay_Fort_edge",
+        "area": "Scourer's Fort",
+        "x": 37.978,
+        "y": 2.818,
+        "w": 1.55,
+        "h": 2.14
+      },
+      {
+        "id": "Bay_House",
+        "area": "Pharloom Bay",
+        "x": 22.626,
+        "y": 0.731,
+        "w": 0.85,
+        "h": 0.55
+      },
+      {
+        "id": "Bay_Island",
+        "area": "Gamorga",
+        "x": 39.421,
+        "y": -5.467,
+        "w": 10.433,
+        "h": 3.301
+      },
+      {
+        "id": "Bay_Island_Basement",
+        "area": "Gamorga",
+        "x": 37.481,
+        "y": -9.203,
+        "w": 5.88,
+        "h": 4.3
+      },
+      {
+        "id": "Bay_Island_Basement After",
+        "area": "Gamorga",
+        "x": 37.481,
+        "y": -9.203,
+        "w": 5.88,
+        "h": 4.3
+      },
+      {
+        "id": "Bay_Island_Basement_03",
+        "area": "Gamorga",
+        "x": 36.594,
+        "y": -10.753,
+        "w": 4.63,
+        "h": 1.33
+      },
+      {
+        "id": "Bay_Island_Basement_Bot",
+        "area": "Gamorga",
+        "x": 39.549,
+        "y": -10.537,
+        "w": 1.56,
+        "h": 1.72
+      },
+      {
+        "id": "Bay_Island_Basement_Bot_Left",
+        "area": "Gamorga",
+        "x": 39.549,
+        "y": -10.537,
+        "w": 1.56,
+        "h": 1.72
+      },
+      {
+        "id": "Bay_Island_Basement_Main After",
+        "area": "Gamorga",
+        "x": 37.481,
+        "y": -9.203,
+        "w": 5.88,
+        "h": 4.3
+      },
+      {
+        "id": "Bay_Island_Clam",
+        "area": "Gamorga",
+        "x": 37.639,
+        "y": -5.071,
+        "w": 9.556,
+        "h": 4.056
+      },
+      {
+        "id": "Bay_Island_Clam_Bot",
+        "area": "Gamorga",
+        "x": 38.669,
+        "y": -6.311,
+        "w": 4.61,
+        "h": 1.6
+      },
+      {
+        "id": "Bay_Island_Clam_Top",
+        "area": "Gamorga",
+        "x": 38.642,
+        "y": -4.757,
+        "w": 4.6,
+        "h": 2.16
+      },
+      {
+        "id": "Bay_Island_Lab",
+        "area": "Gamorga",
+        "x": 39.599,
+        "y": -4.817,
+        "w": 0.85,
+        "h": 0.55
+      },
+      {
+        "id": "Bay_Island_Left",
+        "area": "Gamorga",
+        "x": 37.969,
+        "y": -5.967,
+        "w": 3.78,
+        "h": 2.28
+      },
+      {
+        "id": "Bay_Island_Pillars",
+        "area": "Gamorga",
+        "x": 38.669,
+        "y": -5.652,
+        "w": 5.33,
+        "h": 2.95
+      },
+      {
+        "id": "Bay_Island_Pillars_Top",
+        "area": "Gamorga",
+        "x": 38.669,
+        "y": -5.652,
+        "w": 5.33,
+        "h": 2.95
+      },
+      {
+        "id": "Bay_Island_Right",
+        "area": "Gamorga",
+        "x": 41.369,
+        "y": -5.634,
+        "w": 3.62,
+        "h": 3.01
+      },
+      {
+        "id": "Bay_Island_Tavern",
+        "area": "Gamorga",
+        "x": 38.106,
+        "y": -5.775,
+        "w": 10.382,
+        "h": 2.691
+      },
+      {
+        "id": "Bay_Island_Tavern_Bot",
+        "area": "Gamorga",
+        "x": 37.869,
+        "y": -6.857,
+        "w": 2.31,
+        "h": 0.51
+      },
+      {
+        "id": "Bay_Island_Tavern_Top",
+        "area": "Gamorga",
+        "x": 37.869,
+        "y": -6.05,
+        "w": 2.25,
+        "h": 1.48
+      },
+      {
+        "id": "Bay_Island_Test",
+        "area": "Gamorga",
+        "x": 41.547,
+        "y": -5.983,
+        "w": 16.493,
+        "h": 2.34
+      },
+      {
+        "id": "Bay_Island_Test_Left",
+        "area": "Gamorga",
+        "x": 38.069,
+        "y": -6.543,
+        "w": 2.5,
+        "h": 1.16
+      },
+      {
+        "id": "Bay_Island_Test_Mid",
+        "area": "Gamorga",
+        "x": 41.651,
+        "y": -6.548,
+        "w": 5.53,
+        "h": 1.13
+      },
+      {
+        "id": "Bay_Island_Test_Right",
+        "area": "Gamorga",
+        "x": 44.144,
+        "y": -6.547,
+        "w": 3.49,
+        "h": 1.15
+      },
+      {
+        "id": "Bay_Island_Top",
+        "area": "Gamorga",
+        "x": 39.627,
+        "y": -4.649,
+        "w": 7.08,
+        "h": 1.47
+      },
+      {
+        "id": "Bay_Island_Twins",
+        "area": "Gamorga",
+        "x": 39.919,
+        "y": -5.84,
+        "w": 10.639,
+        "h": 2.587
+      },
+      {
+        "id": "Bay_Island_Twins_Left",
+        "area": "Gamorga",
+        "x": 37.819,
+        "y": -6.09,
+        "w": 2.13,
+        "h": 2.07
+      },
+      {
+        "id": "Bay_Island_Twins_Right",
+        "area": "Gamorga",
+        "x": 39.628,
+        "y": -6.05,
+        "w": 2.09,
+        "h": 2.13
+      },
+      {
+        "id": "Bay_Mansion",
+        "area": "Gamorga",
+        "x": 37.003,
+        "y": -5.544,
+        "w": 13.409,
+        "h": 3.173
+      },
+      {
+        "id": "Bay_Mansion_Basement",
+        "area": "Gamorga",
+        "x": 38.379,
+        "y": -7.549,
+        "w": 1.98,
+        "h": 0.92
+      },
+      {
+        "id": "Bay_Mansion_Bot_Right",
+        "area": "Gamorga",
+        "x": 40.242,
+        "y": -6.708,
+        "w": 2.19,
+        "h": 0.8
+      },
+      {
+        "id": "Bay_Mansion_Interior",
+        "area": "Gamorga",
+        "x": 35.81,
+        "y": -6.574,
+        "w": 7.14,
+        "h": 1.05
+      },
+      {
+        "id": "Bay_Mansion_Interior_bot",
+        "area": "Gamorga",
+        "x": 38.839,
+        "y": -6.844,
+        "w": 0.56,
+        "h": 0.49
+      },
+      {
+        "id": "Bay_Mansion_Interior_top",
+        "area": "Gamorga",
+        "x": 36.17,
+        "y": -6.248,
+        "w": 6.26,
+        "h": 1.72
+      },
+      {
+        "id": "Bay_Mansion_Left",
+        "area": "Gamorga",
+        "x": 37.269,
+        "y": -5.792,
+        "w": 1.98,
+        "h": 2.63
+      },
+      {
+        "id": "Bay_Mansion_Top_Left_Room",
+        "area": "Gamorga",
+        "x": 37.875,
+        "y": -5.587,
+        "w": 0.75,
+        "h": 0.38
+      },
+      {
+        "id": "Bay_Mansion_Top_Right",
+        "area": "Gamorga",
+        "x": 39.579,
+        "y": -5.602,
+        "w": 3.56,
+        "h": 2.31
+      },
+      {
+        "id": "Bay_Mansion_Top_Right_Room",
+        "area": "Gamorga",
+        "x": 38.95,
+        "y": -5.591,
+        "w": 0.73,
+        "h": 0.33
+      },
+      {
+        "id": "Bay_Mansion_top_exit",
+        "area": "Gamorga",
+        "x": 37.929,
+        "y": -6.289,
+        "w": 2.74,
+        "h": 1.94
+      },
+      {
+        "id": "Bay_Raft",
+        "area": "Gamorga",
+        "x": 39.499,
+        "y": -6.112,
+        "w": 0.85,
+        "h": 0.55
+      },
+      {
+        "id": "Bay_Ship_01",
+        "area": "The Dauntilus",
+        "x": 34.837,
+        "y": -13.884,
+        "w": 7.01,
+        "h": 2.49
+      },
+      {
+        "id": "Bay_Ship_02",
+        "area": "The Dauntilus",
+        "x": 33.298,
+        "y": -13.968,
+        "w": 4.39,
+        "h": 2.7
+      },
+      {
+        "id": "Bay_Ship_03",
+        "area": "The Dauntilus",
+        "x": 32.393,
+        "y": -13.898,
+        "w": 4.19,
+        "h": 2.56
+      },
+      {
+        "id": "Bay_Ship_04",
+        "area": "The Dauntilus",
+        "x": 34.428,
+        "y": -14.084,
+        "w": 5.78,
+        "h": 2.41
+      },
+      {
+        "id": "Bay_Ship_05",
+        "area": "The Dauntilus",
+        "x": 35.178,
+        "y": -14.001,
+        "w": 7.29,
+        "h": 2.68
+      },
+      {
+        "id": "Bay_Ship_06",
+        "area": "The Dauntilus",
+        "x": 34.52,
+        "y": -13.969,
+        "w": 5.65,
+        "h": 2.36
+      },
+      {
+        "id": "Bay_Ship_07",
+        "area": "The Dauntilus",
+        "x": 32.795,
+        "y": -14.113,
+        "w": 3.39,
+        "h": 2.35
+      },
+      {
+        "id": "Bay_Ship_08",
+        "area": "The Dauntilus",
+        "x": 32.626,
+        "y": -14.303,
+        "w": 3.25,
+        "h": 1.97
+      },
+      {
+        "id": "Bay_Ship_09",
+        "area": "The Dauntilus",
+        "x": 36.822,
+        "y": -13.326,
+        "w": 0.96,
+        "h": 0.57
+      },
+      {
         "id": "Bellshrine",
         "area": "The Marrow",
         "x": -7.121,
@@ -5060,6 +5940,14 @@
       },
       {
         "id": "Cog_07",
+        "area": "Cogwork Core",
+        "x": 4.035,
+        "y": 5.708,
+        "w": 1.51,
+        "h": 1.2
+      },
+      {
+        "id": "Cog_07_right",
         "area": "Cogwork Core",
         "x": 4.035,
         "y": 5.708,
@@ -7750,9 +8638,17 @@
         "id": "Shadow_23",
         "area": "Bilewater",
         "x": 16.179,
-        "y": 1.594,
+        "y": 1.608,
         "w": 0.97,
-        "h": 0.36
+        "h": 0.41
+      },
+      {
+        "id": "Shadow_23_Right",
+        "area": "Bilewater",
+        "x": 19.109,
+        "y": 1.574,
+        "w": 5.09,
+        "h": 0.45
       },
       {
         "id": "Shadow_24",

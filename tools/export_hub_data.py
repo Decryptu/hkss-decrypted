@@ -29,7 +29,12 @@ SS_FALLBACK_ROOMS = {
 }
 
 # The unillustrated crest chamber is entered through the Ruined Chapel interior.
-SS_INTERIOR_TO_MAP_ROOM = {"Tut_05": "Tut_04"}
+SS_INTERIOR_TO_MAP_ROOM = {
+    "Tut_05": "Tut_04",
+    # Sea of Sorrow rooms the game map does not draw.
+    "Bay_Shop": "Bay_01",
+    "Bay_Fort_Sub": "Bay_Fort_07",
+}
 
 DEFAULT_ROOMS = (
     REPO_ROOT / "local/reference/hk-randomizermod/RandomizerMod/Resources/Data/rooms.json"
@@ -287,6 +292,19 @@ def export(archive: Path, ap_dir: Path, rooms_path: Path) -> dict:
         for entry in extra_data.get("silksong", {}).get(kind, ())
     }
 
+    # Sea of Sorrow checks: their scene, or a fish's first fishing spot on the map.
+    from hkss.silksong import sea_of_sorrow
+    sea_rooms = {name: row["scene"] for name, row in sea_of_sorrow.LOCATIONS.items()}
+    sea_types = {name: "Shop" if row["kind"] == "shop" else "Pickup" for name, row in sea_of_sorrow.LOCATIONS.items()}
+    sea_types.update(dict.fromkeys(sea_of_sorrow.FISH, "Fish"))
+    for name, fish in sea_of_sorrow.FISH.items():
+        for group in fish["groups"]:
+            spot = next((s["scene"] for s in sea_of_sorrow.FISHING_SPOTS.get(group, ())
+                         if s["scene"].lower() in ss_mapped_ci), None)
+            if spot:
+                sea_rooms[name] = ss_mapped_ci[spot.lower()]
+                break
+
     checks = []
     for name, code in sorted(HKSSWorld.location_name_to_id.items()):
         game, raw = name.split(" ", 1)
@@ -344,6 +362,11 @@ def export(archive: Path, ap_dir: Path, rooms_path: Path) -> dict:
                     "First Kill" if raw.startswith("First Kill: ") else "Other"
                 }
                 room = ss_manifest_rooms.get(raw) or ss_check_rooms.get(raw) or first_kill_rooms.get(raw)
+                if not room and raw in sea_rooms:
+                    room = sea_rooms[raw]
+                    check_types = {sea_types[raw]}
+                    if areas == {"Unmapped"} and room in ss_map_areas:
+                        areas = {ss_map_areas[room]}
                 if not room and (fallback_room := SS_FALLBACK_ROOMS.get(raw)):
                     room = fallback_room
                     if areas == {"Unmapped"} and room in ss_map_areas:

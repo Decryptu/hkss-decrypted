@@ -6179,8 +6179,8 @@
         "objectName": "Song_lever_side",
         "x": 69.09,
         "y": 109.71,
-        "sceneWidth": 156.16,
-        "sceneHeight": 77.52,
+        "sceneWidth": 133.0,
+        "sceneHeight": 120.0,
         "nodes": [
           "Room Node: deep-docks/deep-docks-chains-east#door-switch"
         ],
@@ -6199,8 +6199,8 @@
         "objectName": "Song_lever_side",
         "x": 37.32,
         "y": 13.34,
-        "sceneWidth": 72.14,
-        "sceneHeight": 30.51,
+        "sceneWidth": 75.0,
+        "sceneHeight": 35.0,
         "nodes": [
           "Room Node: deep-docks/deep-docks-church#bottom"
         ],
@@ -6322,7 +6322,7 @@
         "sceneWidth": 148.0,
         "sceneHeight": 77.0,
         "nodes": [
-          "Room Node: deep-docks/deep-docks-magma-slug-tunnels#upper-far-right"
+          "Room Node: deep-docks/deep-docks-magma-slug-tunnels#upper-mid-right"
         ],
         "act3Only": false,
         "requiresSilkSoar": false,
@@ -6380,7 +6380,7 @@
         "x": 119.96,
         "y": 21.62,
         "sceneWidth": 128.0,
-        "sceneHeight": 29.55,
+        "sceneHeight": 35.0,
         "nodes": [
           "Room Node: deep-docks/deep-docks-spool-east#the-floor-is-lava"
         ],
@@ -6440,7 +6440,7 @@
         "x": 48.67,
         "y": 59.52,
         "sceneWidth": 173.0,
-        "sceneHeight": 102.04,
+        "sceneHeight": 110.0,
         "nodes": [
           "Room Node: far-fields/far-fields-dock-loopback#dock-fields-bell-entrance"
         ],
@@ -6522,7 +6522,7 @@
         "sceneWidth": 115.0,
         "sceneHeight": 107.0,
         "nodes": [
-          "Room Node: far-fields/far-fields-fort-upper-passage#left-exit-area"
+          "Room Node: far-fields/far-fields-fort-upper-passage#karmelita-s-trust-fund-storage"
         ],
         "act3Only": false,
         "requiresSilkSoar": false,
@@ -6546,7 +6546,7 @@
         ],
         "act3Only": false,
         "requiresSilkSoar": false,
-        "act1Scope": true
+        "act1Scope": false
       },
       {
         "id": 84250032,
@@ -6599,8 +6599,8 @@
         "objectName": "Understore Lever",
         "x": 92.91,
         "y": 29.35,
-        "sceneWidth": 112.1,
-        "sceneHeight": 35.14,
+        "sceneWidth": 112.0,
+        "sceneHeight": 36.0,
         "nodes": [
           "Room Node: choral-chambers/grand-bellway#secret-tunnel"
         ],
@@ -6659,13 +6659,13 @@
         "objectName": "Pipe_Cog_Lever",
         "x": 33.02,
         "y": 76.87,
-        "sceneWidth": 1.0,
-        "sceneHeight": 1.0,
+        "sceneWidth": 54.0,
+        "sceneHeight": 160.0,
         "nodes": [
-          "Room Node: grand-gate/grand-elevator#top"
+          "Room Node: grand-gate/grand-elevator#walls-thingy"
         ],
         "act3Only": false,
-        "requiresSilkSoar": false,
+        "requiresSilkSoar": true,
         "act1Scope": false
       },
       {
@@ -6682,7 +6682,7 @@
         "sceneWidth": 75.0,
         "sceneHeight": 109.0,
         "nodes": [
-          "Room Node: grand-gate/grand-gate-courtroom#upper-section"
+          "Room Node: grand-gate/grand-gate-courtroom#spool-room"
         ],
         "act3Only": false,
         "requiresSilkSoar": false,
@@ -7002,7 +7002,7 @@
         "sceneWidth": 29.0,
         "sceneHeight": 55.0,
         "nodes": [
-          "Room Node: mount-fay/mount-fay-bench-toll#lower-area"
+          "Room Node: mount-fay/mount-fay-bench-toll#trapdoor"
         ],
         "act3Only": false,
         "requiresSilkSoar": false,
@@ -7040,7 +7040,7 @@
         "x": 13.97,
         "y": 233.98,
         "sceneWidth": 50.1,
-        "sceneHeight": 79.18,
+        "sceneHeight": 243.0,
         "nodes": [
           "Room Node: choral-chambers/rotating-tunnel#top-platform"
         ],
@@ -7062,7 +7062,7 @@
         "sceneWidth": 53.12,
         "sceneHeight": 44.54,
         "nodes": [
-          "Room Node: sinner-s-road/sinner-s-road-chef-s-kitchen#lower"
+          "Room Node: sinner-s-road/sinner-s-road-chef-s-kitchen#mid"
         ],
         "act3Only": false,
         "requiresSilkSoar": false,
@@ -7100,7 +7100,7 @@
         "x": 341.48,
         "y": 23.65,
         "sceneWidth": 352.0,
-        "sceneHeight": 28.0,
+        "sceneHeight": 31.0,
         "nodes": [
           "Room Node: sinner-s-road/sinner-s-road-north-hall#right-door"
         ],
@@ -7400,7 +7400,7 @@
         "x": 27.55,
         "y": 18.01,
         "sceneWidth": 124.0,
-        "sceneHeight": 52.35,
+        "sceneHeight": 56.0,
         "nodes": [
           "Room Node: whispering-vaults/trobbio#bottom-left-entrance"
         ],
@@ -7420,7 +7420,7 @@
         "x": 104.04,
         "y": 22.31,
         "sceneWidth": 124.0,
-        "sceneHeight": 52.35,
+        "sceneHeight": 56.0,
         "nodes": [
           "Room Node: whispering-vaults/trobbio#bottom-right"
         ],
@@ -7439,7 +7439,7 @@
         "objectName": "Song_lever_side",
         "x": 1.96,
         "y": 40.25,
-        "sceneWidth": 29.54,
+        "sceneWidth": 29.0,
         "sceneHeight": 141.0,
         "nodes": [
           "Room Node: underworks/underworks-central-shaft#wisp-thicket"
@@ -7462,7 +7462,7 @@
         "sceneWidth": 80.0,
         "sceneHeight": 17.98,
         "nodes": [
-          "Room Node: underworks/underworks-eastern-gauntlet#arena"
+          "Room Node: underworks/underworks-eastern-gauntlet#gauntlet-spool-trophy-room"
         ],
         "act3Only": false,
         "requiresSilkSoar": false,
@@ -7560,7 +7560,7 @@
         "x": 149.54,
         "y": 22.13,
         "sceneWidth": 160.0,
-        "sceneHeight": 31.72,
+        "sceneHeight": 27.43,
         "nodes": [
           "Room Node: underworks/underworks-wisp-thicket-passage#underworks-entrance"
         ],
@@ -7602,7 +7602,7 @@
         "sceneWidth": 67.0,
         "sceneHeight": 217.55,
         "nodes": [
-          "Room Node: whispering-vaults/whispering-vaults-hub-area#distant-platform"
+          "Room Node: whispering-vaults/whispering-vaults-hub-area#distant-entrance"
         ],
         "act3Only": false,
         "requiresSilkSoar": false,
@@ -7619,8 +7619,8 @@
         "objectName": "Song_lever_side",
         "x": 16.24,
         "y": 17.42,
-        "sceneWidth": 147.81,
-        "sceneHeight": 98.22,
+        "sceneWidth": 160.0,
+        "sceneHeight": 104.65,
         "nodes": [
           "Room Node: whispering-vaults/whispering-vaults-jumps#room-with-stuff"
         ],
@@ -7639,10 +7639,10 @@
         "objectName": "Song_lever_side",
         "x": 8.45,
         "y": 13.1,
-        "sceneWidth": 1.0,
-        "sceneHeight": 1.0,
+        "sceneWidth": 90.0,
+        "sceneHeight": 25.0,
         "nodes": [
-          "Room Node: whispering-vaults/whispering-vaults-vaultborn-lever#room"
+          "Room Node: whispering-vaults/whispering-vaults-vaultborn-lever#lever-room"
         ],
         "act3Only": false,
         "requiresSilkSoar": false,
@@ -7702,7 +7702,7 @@
         "sceneWidth": 30.0,
         "sceneHeight": 147.94,
         "nodes": [
-          "Room Node: wormways/wormways-shaft#middle-platform-area"
+          "Room Node: wormways/wormways-shaft#lower-platform-area"
         ],
         "act3Only": false,
         "requiresSilkSoar": false,
@@ -7764,7 +7764,7 @@
         "sceneWidth": 60.0,
         "sceneHeight": 1023.0,
         "nodes": [
-          "Room Node: the-abyss/abyss-escape#end"
+          "Room Node: the-abyss/abyss-escape#start"
         ],
         "act3Only": true,
         "requiresSilkSoar": false,
@@ -7802,7 +7802,7 @@
         "x": 4.04,
         "y": 72.68,
         "sceneWidth": 82.0,
-        "sceneHeight": 70.12,
+        "sceneHeight": 73.77,
         "nodes": [
           "Room Node: the-abyss/abyss-landing-zone#upper-exit"
         ],
@@ -7844,7 +7844,7 @@
         "sceneWidth": 92.98,
         "sceneHeight": 49.83,
         "nodes": [
-          "Room Node: bilewater/bilewater-east-bench#bench-entrance"
+          "Room Node: bilewater/bilewater-east-bench#bench-room"
         ],
         "act3Only": false,
         "requiresSilkSoar": false,
@@ -7864,7 +7864,7 @@
         "sceneWidth": 92.98,
         "sceneHeight": 49.83,
         "nodes": [
-          "Room Node: bilewater/bilewater-east-bench#bench-room"
+          "Room Node: bilewater/bilewater-east-bench#right-room"
         ],
         "act3Only": false,
         "requiresSilkSoar": false,
@@ -7924,7 +7924,7 @@
         "sceneWidth": 77.44,
         "sceneHeight": 81.85,
         "nodes": [
-          "Room Node: bilewater/bilewater-organ-entrance#left"
+          "Room Node: bilewater/bilewater-organ-entrance#behind-wall"
         ],
         "act3Only": false,
         "requiresSilkSoar": false,
@@ -8022,7 +8022,7 @@
         "x": 35.92,
         "y": 61.3,
         "sceneWidth": 87.0,
-        "sceneHeight": 168.3,
+        "sceneHeight": 177.0,
         "nodes": [
           "Room Node: bilewater/bilewater-upper-bloatroach-tower#middle-left"
         ],
@@ -8084,7 +8084,7 @@
         "sceneWidth": 94.0,
         "sceneHeight": 78.0,
         "nodes": [
-          "Room Node: blasted-steps/blasted-steps-shakra-map-room#middle-third-entrance"
+          "Room Node: blasted-steps/blasted-steps-shakra-map-room#middle-third-right"
         ],
         "act3Only": false,
         "requiresSilkSoar": false,
@@ -8161,10 +8161,10 @@
         "objectName": "charm_break_wall",
         "x": 28.2,
         "y": 227.22,
-        "sceneWidth": 1.0,
-        "sceneHeight": 1.0,
+        "sceneWidth": 80.57,
+        "sceneHeight": 191.67,
         "nodes": [
-          "Room Node: mount-fay/brightvein#room"
+          "Room Node: mount-fay/brightvein#top"
         ],
         "act3Only": false,
         "requiresSilkSoar": true,
@@ -8361,8 +8361,8 @@
         "objectName": "plank_wall_cluster_metal (2)",
         "x": 8.76,
         "y": 32.73,
-        "sceneWidth": 27.62,
-        "sceneHeight": 185.74,
+        "sceneWidth": 29.0,
+        "sceneHeight": 180.99,
         "nodes": [
           "Room Node: cogwork-core/cogwork-core-breakable-walls#breakable-wall-shaft"
         ],
@@ -8381,8 +8381,8 @@
         "objectName": "plank_wall_cluster_metal (1)",
         "x": 16.64,
         "y": 42.73,
-        "sceneWidth": 27.62,
-        "sceneHeight": 185.74,
+        "sceneWidth": 29.0,
+        "sceneHeight": 180.99,
         "nodes": [
           "Room Node: cogwork-core/cogwork-core-breakable-walls#breakable-wall-shaft"
         ],
@@ -8401,8 +8401,8 @@
         "objectName": "plank_wall_cluster_metal",
         "x": 22.13,
         "y": 140.13,
-        "sceneWidth": 27.62,
-        "sceneHeight": 185.74,
+        "sceneWidth": 29.0,
+        "sceneHeight": 180.99,
         "nodes": [
           "Room Node: cogwork-core/cogwork-core-breakable-walls#steam-shaft"
         ],
@@ -8421,7 +8421,7 @@
         "objectName": "Breakable Wall",
         "x": 108.18,
         "y": 49.25,
-        "sceneWidth": 128.31,
+        "sceneWidth": 129.9,
         "sceneHeight": 58.0,
         "nodes": [
           "Room Node: underworks/confession-toll#whiteward-entrance"
@@ -8521,10 +8521,10 @@
         "objectName": "Breakable Wall_Silhouette",
         "x": 130.42,
         "y": 106.87,
-        "sceneWidth": 156.16,
-        "sceneHeight": 77.52,
+        "sceneWidth": 133.0,
+        "sceneHeight": 120.0,
         "nodes": [
-          "Room Node: deep-docks/deep-docks-chains-east#chain-platforms"
+          "Room Node: deep-docks/deep-docks-chains-east#upper-right-hallway"
         ],
         "act3Only": false,
         "requiresSilkSoar": false,
@@ -8542,7 +8542,7 @@
         "x": 8.84,
         "y": 31.09,
         "sceneWidth": 29.0,
-        "sceneHeight": 69.04,
+        "sceneHeight": 74.04,
         "nodes": [
           "Room Node: deep-docks/deep-docks-lower-east-shaft#upper-area"
         ],
@@ -8582,9 +8582,9 @@
         "x": 138.12,
         "y": 100.12,
         "sceneWidth": 165.53,
-        "sceneHeight": 107.48,
+        "sceneHeight": 113.42,
         "nodes": [
-          "Room Node: far-fields/far-fields-deep-docks-backdoor#upper-area"
+          "Room Node: far-fields/far-fields-deep-docks-backdoor#fields-border"
         ],
         "act3Only": false,
         "requiresSilkSoar": false,
@@ -8621,7 +8621,7 @@
         "objectName": "Breakable Wall",
         "x": 54.51,
         "y": 12.08,
-        "sceneWidth": 53.44,
+        "sceneWidth": 53.28,
         "sceneHeight": 24.85,
         "nodes": [
           "Room Node: far-fields/far-fields-fort-lower-passage#the-highest-highs"
@@ -8632,6 +8632,26 @@
       },
       {
         "id": 84252046,
+        "name": "Breakable Wall: Fleatopia",
+        "kind": "breakable_wall",
+        "scene": "Aqueduct_05",
+        "roomId": "putrified-ducts/fleatopia",
+        "roomName": "Fleatopia",
+        "area": "Putrified Ducts",
+        "objectName": "Breakable Wall",
+        "x": 2.58,
+        "y": -0.43,
+        "sceneWidth": 332.0,
+        "sceneHeight": 92.95,
+        "nodes": [
+          "Room Node: putrified-ducts/fleatopia#entrance"
+        ],
+        "act3Only": false,
+        "requiresSilkSoar": false,
+        "act1Scope": false
+      },
+      {
+        "id": 84252047,
         "name": "Breakable Wall: Grand Elevator #1",
         "kind": "breakable_wall",
         "scene": "Under_01",
@@ -8641,17 +8661,17 @@
         "objectName": "Breakable Wall (1)",
         "x": 3.24,
         "y": 0.78,
-        "sceneWidth": 1.0,
-        "sceneHeight": 1.0,
+        "sceneWidth": 54.0,
+        "sceneHeight": 160.0,
         "nodes": [
-          "Room Node: grand-gate/grand-elevator#top"
+          "Room Node: grand-gate/grand-elevator#crash-site"
         ],
         "act3Only": false,
         "requiresSilkSoar": false,
         "act1Scope": false
       },
       {
-        "id": 84252047,
+        "id": 84252048,
         "name": "Breakable Wall: Grand Elevator #2",
         "kind": "breakable_wall",
         "scene": "Under_01",
@@ -8661,17 +8681,17 @@
         "objectName": "Breakable Wall",
         "x": 11.58,
         "y": 52.16,
-        "sceneWidth": 1.0,
-        "sceneHeight": 1.0,
+        "sceneWidth": 54.0,
+        "sceneHeight": 160.0,
         "nodes": [
-          "Room Node: grand-gate/grand-elevator#top"
+          "Room Node: grand-gate/grand-elevator#nyleth-shaft"
         ],
         "act3Only": false,
-        "requiresSilkSoar": false,
+        "requiresSilkSoar": true,
         "act1Scope": false
       },
       {
-        "id": 84252048,
+        "id": 84252049,
         "name": "Breakable Wall: Grand Gate Courtroom",
         "kind": "breakable_wall",
         "scene": "Song_19_entrance",
@@ -8684,14 +8704,14 @@
         "sceneWidth": 75.0,
         "sceneHeight": 109.0,
         "nodes": [
-          "Room Node: grand-gate/grand-gate-courtroom#upper-section"
+          "Room Node: grand-gate/grand-gate-courtroom#maintenance-side"
         ],
         "act3Only": false,
         "requiresSilkSoar": false,
         "act1Scope": false
       },
       {
-        "id": 84252049,
+        "id": 84252050,
         "name": "Breakable Wall: Grand Gate Maintenance Room",
         "kind": "breakable_wall",
         "scene": "Song_01c",
@@ -8711,7 +8731,7 @@
         "act1Scope": false
       },
       {
-        "id": 84252050,
+        "id": 84252051,
         "name": "Breakable Wall: Greymoor Bellway",
         "kind": "breakable_wall",
         "scene": "Bellway_04",
@@ -8731,7 +8751,7 @@
         "act1Scope": true
       },
       {
-        "id": 84252051,
+        "id": 84252052,
         "name": "Breakable Wall: Greymoor East Bellshrine Room",
         "kind": "breakable_wall",
         "scene": "Greymoor_02",
@@ -8751,7 +8771,7 @@
         "act1Scope": true
       },
       {
-        "id": 84252052,
+        "id": 84252053,
         "name": "Breakable Wall: Greymoor Halfway Home Exterior",
         "kind": "breakable_wall",
         "scene": "Greymoor_03",
@@ -8771,7 +8791,7 @@
         "act1Scope": true
       },
       {
-        "id": 84252053,
+        "id": 84252054,
         "name": "Breakable Wall: Greymoor Rat Tunnel #1",
         "kind": "breakable_wall",
         "scene": "Greymoor_16",
@@ -8791,7 +8811,7 @@
         "act1Scope": true
       },
       {
-        "id": 84252054,
+        "id": 84252055,
         "name": "Breakable Wall: Greymoor Rat Tunnel #2",
         "kind": "breakable_wall",
         "scene": "Greymoor_16",
@@ -8811,7 +8831,7 @@
         "act1Scope": true
       },
       {
-        "id": 84252055,
+        "id": 84252056,
         "name": "Breakable Wall: Greymoor Silver Shells Room",
         "kind": "breakable_wall",
         "scene": "Greymoor_17",
@@ -8831,7 +8851,7 @@
         "act1Scope": true
       },
       {
-        "id": 84252056,
+        "id": 84252057,
         "name": "Breakable Wall: High Halls Big Shaft",
         "kind": "breakable_wall",
         "scene": "Hang_08",
@@ -8851,7 +8871,7 @@
         "act1Scope": false
       },
       {
-        "id": 84252057,
+        "id": 84252058,
         "name": "Breakable Wall: High Halls Flooded Room",
         "kind": "breakable_wall",
         "scene": "Hang_10",
@@ -8871,7 +8891,7 @@
         "act1Scope": false
       },
       {
-        "id": 84252058,
+        "id": 84252059,
         "name": "Breakable Wall: High Halls Rosary Bank #1",
         "kind": "breakable_wall",
         "scene": "Hang_06_bank",
@@ -8891,7 +8911,7 @@
         "act1Scope": false
       },
       {
-        "id": 84252059,
+        "id": 84252060,
         "name": "Breakable Wall: High Halls Rosary Bank #2",
         "kind": "breakable_wall",
         "scene": "Hang_06_bank",
@@ -8911,7 +8931,7 @@
         "act1Scope": false
       },
       {
-        "id": 84252060,
+        "id": 84252061,
         "name": "Breakable Wall: Is this still Deep Docks West",
         "kind": "breakable_wall",
         "scene": "Bone_East_04b",
@@ -8931,7 +8951,7 @@
         "act1Scope": true
       },
       {
-        "id": 84252061,
+        "id": 84252062,
         "name": "Breakable Wall: Memorium Voltnest",
         "kind": "breakable_wall",
         "scene": "Arborium_07",
@@ -8941,17 +8961,17 @@
         "objectName": "Breakable Wall",
         "x": 110.2,
         "y": 16.35,
-        "sceneWidth": 1.0,
-        "sceneHeight": 1.0,
+        "sceneWidth": 164.0,
+        "sceneHeight": 19.51,
         "nodes": [
-          "Room Node: memorium/memorium-voltnest#left"
+          "Room Node: memorium/memorium-voltnest#stuff"
         ],
         "act3Only": false,
         "requiresSilkSoar": false,
         "act1Scope": false
       },
       {
-        "id": 84252062,
+        "id": 84252063,
         "name": "Breakable Wall: Memory Crystal",
         "kind": "breakable_wall",
         "scene": "Bellway_Peak_02",
@@ -8971,7 +8991,7 @@
         "act1Scope": false
       },
       {
-        "id": 84252063,
+        "id": 84252064,
         "name": "Breakable Wall: Mosshome Basement Passage",
         "kind": "breakable_wall",
         "scene": "Bone_01b",
@@ -8991,7 +9011,7 @@
         "act1Scope": true
       },
       {
-        "id": 84252064,
+        "id": 84252065,
         "name": "Breakable Wall: Mosshome Upper",
         "kind": "breakable_wall",
         "scene": "Mosstown_02",
@@ -9011,7 +9031,7 @@
         "act1Scope": true
       },
       {
-        "id": 84252065,
+        "id": 84252066,
         "name": "Breakable Wall: Mount Fay Bench Toll",
         "kind": "breakable_wall",
         "scene": "Bellway_Peak",
@@ -9031,7 +9051,7 @@
         "act1Scope": false
       },
       {
-        "id": 84252066,
+        "id": 84252067,
         "name": "Breakable Wall: Path of Pain Bench",
         "kind": "breakable_wall",
         "scene": "Cradle_Destroyed_Challenge_Bench",
@@ -9051,7 +9071,7 @@
         "act1Scope": false
       },
       {
-        "id": 84252067,
+        "id": 84252068,
         "name": "Breakable Wall: Putrified Ducts Connection To Bilewater",
         "kind": "breakable_wall",
         "scene": "Aqueduct_04",
@@ -9071,7 +9091,7 @@
         "act1Scope": false
       },
       {
-        "id": 84252068,
+        "id": 84252069,
         "name": "Breakable Wall: Putrified Ducts Entrance",
         "kind": "breakable_wall",
         "scene": "Aqueduct_01",
@@ -9091,7 +9111,7 @@
         "act1Scope": false
       },
       {
-        "id": 84252069,
+        "id": 84252070,
         "name": "Breakable Wall: Putrified Ducts Lower Bridge Room",
         "kind": "breakable_wall",
         "scene": "Aqueduct_03",
@@ -9111,7 +9131,7 @@
         "act1Scope": false
       },
       {
-        "id": 84252070,
+        "id": 84252071,
         "name": "Breakable Wall: Putrified Ducts Rosary Room",
         "kind": "breakable_wall",
         "scene": "Aqueduct_08",
@@ -9131,7 +9151,7 @@
         "act1Scope": false
       },
       {
-        "id": 84252071,
+        "id": 84252072,
         "name": "Breakable Wall: Putrified Ducts Tall Room",
         "kind": "breakable_wall",
         "scene": "Aqueduct_02",
@@ -9151,7 +9171,7 @@
         "act1Scope": false
       },
       {
-        "id": 84252072,
+        "id": 84252073,
         "name": "Breakable Wall: Ruined Chapel Crest Chamber #1",
         "kind": "breakable_wall",
         "scene": "Tut_05",
@@ -9171,7 +9191,7 @@
         "act1Scope": false
       },
       {
-        "id": 84252073,
+        "id": 84252074,
         "name": "Breakable Wall: Ruined Chapel Crest Chamber #2",
         "kind": "breakable_wall",
         "scene": "Tut_05",
@@ -9191,7 +9211,7 @@
         "act1Scope": false
       },
       {
-        "id": 84252074,
+        "id": 84252075,
         "name": "Breakable Wall: Ruined Chapel Crest Chamber #3",
         "kind": "breakable_wall",
         "scene": "Tut_05",
@@ -9211,7 +9231,7 @@
         "act1Scope": false
       },
       {
-        "id": 84252075,
+        "id": 84252076,
         "name": "Breakable Wall: Sands of Karak Lower Left Long Room",
         "kind": "breakable_wall",
         "scene": "Coral_23",
@@ -9231,7 +9251,7 @@
         "act1Scope": false
       },
       {
-        "id": 84252076,
+        "id": 84252077,
         "name": "Breakable Wall: Shopkeeper Hides",
         "kind": "breakable_wall",
         "scene": "Arborium_11",
@@ -9251,7 +9271,7 @@
         "act1Scope": false
       },
       {
-        "id": 84252077,
+        "id": 84252078,
         "name": "Breakable Wall: Sinner's Road Bench",
         "kind": "breakable_wall",
         "scene": "Dust_10",
@@ -9271,7 +9291,7 @@
         "act1Scope": true
       },
       {
-        "id": 84252078,
+        "id": 84252079,
         "name": "Breakable Wall: Sinner's Road Entrance",
         "kind": "breakable_wall",
         "scene": "Dust_01",
@@ -9291,7 +9311,7 @@
         "act1Scope": true
       },
       {
-        "id": 84252079,
+        "id": 84252080,
         "name": "Breakable Wall: Sinner's Road Flea Rescue",
         "kind": "breakable_wall",
         "scene": "Dust_12",
@@ -9311,7 +9331,7 @@
         "act1Scope": true
       },
       {
-        "id": 84252080,
+        "id": 84252081,
         "name": "Breakable Wall: Sinner's Road Mist Maze Completed",
         "kind": "breakable_wall",
         "scene": "Dust_Maze_08_completed",
@@ -9331,7 +9351,7 @@
         "act1Scope": true
       },
       {
-        "id": 84252081,
+        "id": 84252082,
         "name": "Breakable Wall: Sinner's Road North Hall",
         "kind": "breakable_wall",
         "scene": "Dust_05",
@@ -9342,16 +9362,16 @@
         "x": 28.89,
         "y": 23.11,
         "sceneWidth": 352.0,
-        "sceneHeight": 28.0,
+        "sceneHeight": 31.0,
         "nodes": [
-          "Room Node: sinner-s-road/sinner-s-road-north-hall#left-area"
+          "Room Node: sinner-s-road/sinner-s-road-north-hall#two-way-breakable-wall"
         ],
         "act3Only": false,
         "requiresSilkSoar": false,
         "act1Scope": true
       },
       {
-        "id": 84252082,
+        "id": 84252083,
         "name": "Breakable Wall: Sinner's Road Styx Room",
         "kind": "breakable_wall",
         "scene": "Dust_11",
@@ -9371,7 +9391,7 @@
         "act1Scope": true
       },
       {
-        "id": 84252083,
+        "id": 84252084,
         "name": "Breakable Wall: Sinner's Road Vertical Hall East",
         "kind": "breakable_wall",
         "scene": "Dust_06",
@@ -9391,7 +9411,7 @@
         "act1Scope": true
       },
       {
-        "id": 84252084,
+        "id": 84252085,
         "name": "Breakable Wall: Slab Chilly Prison",
         "kind": "breakable_wall",
         "scene": "Slab_15",
@@ -9411,7 +9431,7 @@
         "act1Scope": false
       },
       {
-        "id": 84252085,
+        "id": 84252086,
         "name": "Breakable Wall: Slab Quiet Cell",
         "kind": "breakable_wall",
         "scene": "Slab_Cell_Quiet",
@@ -9431,7 +9451,7 @@
         "act1Scope": false
       },
       {
-        "id": 84252086,
+        "id": 84252087,
         "name": "Breakable Wall: Slab Shaft",
         "kind": "breakable_wall",
         "scene": "Slab_21",
@@ -9451,7 +9471,7 @@
         "act1Scope": false
       },
       {
-        "id": 84252087,
+        "id": 84252088,
         "name": "Breakable Wall: Terminus Ventrica #1",
         "kind": "breakable_wall",
         "scene": "Tube_Hub",
@@ -9471,7 +9491,7 @@
         "act1Scope": false
       },
       {
-        "id": 84252088,
+        "id": 84252089,
         "name": "Breakable Wall: Terminus Ventrica #2",
         "kind": "breakable_wall",
         "scene": "Tube_Hub",
@@ -9491,7 +9511,7 @@
         "act1Scope": false
       },
       {
-        "id": 84252089,
+        "id": 84252090,
         "name": "Breakable Wall: Terminus Ventrica #3",
         "kind": "breakable_wall",
         "scene": "Tube_Hub",
@@ -9511,7 +9531,7 @@
         "act1Scope": false
       },
       {
-        "id": 84252090,
+        "id": 84252091,
         "name": "Breakable Wall: The Marrow Entrance",
         "kind": "breakable_wall",
         "scene": "Bone_01",
@@ -9531,7 +9551,7 @@
         "act1Scope": true
       },
       {
-        "id": 84252091,
+        "id": 84252092,
         "name": "Breakable Wall: The Marrow Flea Caravan",
         "kind": "breakable_wall",
         "scene": "Bone_10",
@@ -9551,7 +9571,7 @@
         "act1Scope": true
       },
       {
-        "id": 84252092,
+        "id": 84252093,
         "name": "Breakable Wall: The Marrow Lava Track #1",
         "kind": "breakable_wall",
         "scene": "Bone_16",
@@ -9571,7 +9591,7 @@
         "act1Scope": true
       },
       {
-        "id": 84252093,
+        "id": 84252094,
         "name": "Breakable Wall: The Marrow Lava Track #2",
         "kind": "breakable_wall",
         "scene": "Bone_16",
@@ -9591,7 +9611,7 @@
         "act1Scope": true
       },
       {
-        "id": 84252094,
+        "id": 84252095,
         "name": "Breakable Wall: The Marrow Lava Track #3",
         "kind": "breakable_wall",
         "scene": "Bone_16",
@@ -9611,7 +9631,7 @@
         "act1Scope": true
       },
       {
-        "id": 84252095,
+        "id": 84252096,
         "name": "Breakable Wall: The Marrow Upper Pogo",
         "kind": "breakable_wall",
         "scene": "Bone_19",
@@ -9631,7 +9651,7 @@
         "act1Scope": true
       },
       {
-        "id": 84252096,
+        "id": 84252097,
         "name": "Breakable Wall: Underworks Crushing Path",
         "kind": "breakable_wall",
         "scene": "Under_04",
@@ -9641,7 +9661,7 @@
         "objectName": "Breakable Wall",
         "x": 58.83,
         "y": 29.92,
-        "sceneWidth": 118.11,
+        "sceneWidth": 115.32,
         "sceneHeight": 32.0,
         "nodes": [
           "Room Node: underworks/underworks-crushing-path#top-right"
@@ -9651,7 +9671,7 @@
         "act1Scope": false
       },
       {
-        "id": 84252097,
+        "id": 84252098,
         "name": "Breakable Wall: Underworks Delver's Drill",
         "kind": "breakable_wall",
         "scene": "Under_14",
@@ -9671,7 +9691,7 @@
         "act1Scope": false
       },
       {
-        "id": 84252098,
+        "id": 84252099,
         "name": "Breakable Wall: Underworks Lever Spike Corridor",
         "kind": "breakable_wall",
         "scene": "Under_11",
@@ -9691,7 +9711,7 @@
         "act1Scope": false
       },
       {
-        "id": 84252099,
+        "id": 84252100,
         "name": "Breakable Wall: Underworks Map Room",
         "kind": "breakable_wall",
         "scene": "Under_16",
@@ -9701,8 +9721,8 @@
         "objectName": "Breakable Wall",
         "x": 55.38,
         "y": 42.07,
-        "sceneWidth": 72.6,
-        "sceneHeight": 48.7,
+        "sceneWidth": 80.0,
+        "sceneHeight": 46.56,
         "nodes": [
           "Room Node: underworks/underworks-map-room#map"
         ],
@@ -9711,7 +9731,7 @@
         "act1Scope": false
       },
       {
-        "id": 84252100,
+        "id": 84252101,
         "name": "Breakable Wall: Underworks Outside Choral Chambers",
         "kind": "breakable_wall",
         "scene": "Under_07c",
@@ -9724,14 +9744,14 @@
         "sceneWidth": 85.0,
         "sceneHeight": 106.0,
         "nodes": [
-          "Room Node: underworks/underworks-outside-choral-chambers#main"
+          "Room Node: underworks/underworks-outside-choral-chambers#lower-main"
         ],
         "act3Only": false,
         "requiresSilkSoar": false,
         "act1Scope": false
       },
       {
-        "id": 84252101,
+        "id": 84252102,
         "name": "Breakable Wall: Underworks Shard Room",
         "kind": "breakable_wall",
         "scene": "Under_03",
@@ -9741,17 +9761,17 @@
         "objectName": "Breakable Wall",
         "x": 32.38,
         "y": 8.01,
-        "sceneWidth": 1.0,
-        "sceneHeight": 1.0,
+        "sceneWidth": 59.09,
+        "sceneHeight": 12.72,
         "nodes": [
-          "Room Node: underworks/underworks-shard-room#room"
+          "Room Node: underworks/underworks-shard-room#entry"
         ],
         "act3Only": false,
         "requiresSilkSoar": false,
         "act1Scope": false
       },
       {
-        "id": 84252102,
+        "id": 84252103,
         "name": "Breakable Wall: Underworks Silk Spool",
         "kind": "breakable_wall",
         "scene": "Library_11b",
@@ -9764,14 +9784,14 @@
         "sceneWidth": 115.0,
         "sceneHeight": 158.0,
         "nodes": [
-          "Room Node: underworks/underworks-silk-spool#silk-spool"
+          "Room Node: underworks/underworks-silk-spool#spool-quarry"
         ],
         "act3Only": false,
         "requiresSilkSoar": false,
         "act1Scope": false
       },
       {
-        "id": 84252103,
+        "id": 84252104,
         "name": "Breakable Wall: Underworks Western Gauntlet",
         "kind": "breakable_wall",
         "scene": "Under_07",
@@ -9791,7 +9811,7 @@
         "act1Scope": false
       },
       {
-        "id": 84252104,
+        "id": 84252105,
         "name": "Breakable Wall: Vaultkeeper Cauldron Entrance",
         "kind": "breakable_wall",
         "scene": "Library_10",
@@ -9811,7 +9831,7 @@
         "act1Scope": false
       },
       {
-        "id": 84252105,
+        "id": 84252106,
         "name": "Breakable Wall: Verdania Cloverstag Steps #1",
         "kind": "breakable_wall",
         "scene": "Clover_16",
@@ -9831,7 +9851,7 @@
         "act1Scope": false
       },
       {
-        "id": 84252106,
+        "id": 84252107,
         "name": "Breakable Wall: Verdania Cloverstag Steps #2",
         "kind": "breakable_wall",
         "scene": "Clover_16",
@@ -9851,7 +9871,7 @@
         "act1Scope": false
       },
       {
-        "id": 84252107,
+        "id": 84252108,
         "name": "Breakable Wall: Weavenest Atla Lore",
         "kind": "breakable_wall",
         "scene": "Weave_08",
@@ -9871,7 +9891,7 @@
         "act1Scope": true
       },
       {
-        "id": 84252108,
+        "id": 84252109,
         "name": "Breakable Wall: Whispering Vaults Flea Shaft",
         "kind": "breakable_wall",
         "scene": "Library_01",
@@ -9884,14 +9904,14 @@
         "sceneWidth": 60.0,
         "sceneHeight": 112.0,
         "nodes": [
-          "Room Node: whispering-vaults/whispering-vaults-flea-shaft#bottom"
+          "Room Node: whispering-vaults/whispering-vaults-flea-shaft#cl-platform"
         ],
         "act3Only": false,
         "requiresSilkSoar": false,
         "act1Scope": false
       },
       {
-        "id": 84252109,
+        "id": 84252110,
         "name": "Breakable Wall: Whispering Vaults Silkeater",
         "kind": "breakable_wall",
         "scene": "Library_14",
@@ -9901,8 +9921,8 @@
         "objectName": "Breakable Wall",
         "x": 43.84,
         "y": 4.0,
-        "sceneWidth": 65.0,
-        "sceneHeight": 18.91,
+        "sceneWidth": 60.0,
+        "sceneHeight": 20.0,
         "nodes": [
           "Room Node: whispering-vaults/whispering-vaults-silkeater#the-room"
         ],
@@ -9911,7 +9931,7 @@
         "act1Scope": false
       },
       {
-        "id": 84252110,
+        "id": 84252111,
         "name": "Breakable Wall: Whiteward Descent",
         "kind": "breakable_wall",
         "scene": "Ward_06",
@@ -9931,7 +9951,7 @@
         "act1Scope": false
       },
       {
-        "id": 84252111,
+        "id": 84252112,
         "name": "Breakable Wall: Whiteward Entrance #1",
         "kind": "breakable_wall",
         "scene": "Ward_01",
@@ -9951,7 +9971,7 @@
         "act1Scope": false
       },
       {
-        "id": 84252112,
+        "id": 84252113,
         "name": "Breakable Wall: Whiteward Entrance #2",
         "kind": "breakable_wall",
         "scene": "Ward_01",
@@ -9971,7 +9991,7 @@
         "act1Scope": false
       },
       {
-        "id": 84252113,
+        "id": 84252114,
         "name": "Breakable Wall: Whiteward Long Horizontal",
         "kind": "breakable_wall",
         "scene": "Ward_05",
@@ -9991,7 +10011,7 @@
         "act1Scope": false
       },
       {
-        "id": 84252114,
+        "id": 84252115,
         "name": "Breakable Wall: Wisp Thicket Cave #1",
         "kind": "breakable_wall",
         "scene": "Wisp_09",
@@ -10011,7 +10031,7 @@
         "act1Scope": false
       },
       {
-        "id": 84252115,
+        "id": 84252116,
         "name": "Breakable Wall: Wisp Thicket Cave #2",
         "kind": "breakable_wall",
         "scene": "Wisp_09",
@@ -10031,7 +10051,7 @@
         "act1Scope": false
       },
       {
-        "id": 84252116,
+        "id": 84252117,
         "name": "Breakable Wall: Wisp Thicket Grounds",
         "kind": "breakable_wall",
         "scene": "Wisp_02",
@@ -10051,7 +10071,7 @@
         "act1Scope": false
       },
       {
-        "id": 84252117,
+        "id": 84252118,
         "name": "Breakable Wall: Wisp Thicket Secret Path",
         "kind": "breakable_wall",
         "scene": "Wisp_05",
@@ -10071,7 +10091,7 @@
         "act1Scope": false
       },
       {
-        "id": 84252118,
+        "id": 84252119,
         "name": "Breakable Wall: Wormways Lower West #1",
         "kind": "breakable_wall",
         "scene": "Crawl_09",
@@ -10091,7 +10111,7 @@
         "act1Scope": true
       },
       {
-        "id": 84252119,
+        "id": 84252120,
         "name": "Breakable Wall: Wormways Lower West #2",
         "kind": "breakable_wall",
         "scene": "Crawl_09",
@@ -10111,7 +10131,7 @@
         "act1Scope": true
       },
       {
-        "id": 84252120,
+        "id": 84252121,
         "name": "Breakable Wall: Wormways Shaft #1",
         "kind": "breakable_wall",
         "scene": "Crawl_02",
@@ -10124,14 +10144,14 @@
         "sceneWidth": 30.0,
         "sceneHeight": 147.94,
         "nodes": [
-          "Room Node: wormways/wormways-shaft#mask-grotto"
+          "Room Node: wormways/wormways-shaft#mask-crevace"
         ],
         "act3Only": false,
         "requiresSilkSoar": false,
         "act1Scope": true
       },
       {
-        "id": 84252121,
+        "id": 84252122,
         "name": "Breakable Wall: Wormways Shaft #2",
         "kind": "breakable_wall",
         "scene": "Crawl_02",
@@ -10144,14 +10164,14 @@
         "sceneWidth": 30.0,
         "sceneHeight": 147.94,
         "nodes": [
-          "Room Node: wormways/wormways-shaft#middle-platform-area"
+          "Room Node: wormways/wormways-shaft#lower-platform-area"
         ],
         "act3Only": false,
         "requiresSilkSoar": false,
         "act1Scope": true
       },
       {
-        "id": 84252122,
+        "id": 84252123,
         "name": "Breakable Wall: Wormways Upper West",
         "kind": "breakable_wall",
         "scene": "Crawl_03",
@@ -10171,7 +10191,7 @@
         "act1Scope": true
       },
       {
-        "id": 84252123,
+        "id": 84252124,
         "name": "Breakable Wall: Yarnaby Place",
         "kind": "breakable_wall",
         "scene": "Wisp_03",
@@ -10411,11 +10431,12 @@
         "roomName": "Abyss Landing Zone",
         "area": "The Abyss",
         "x": 41.0,
-        "y": 35.06,
+        "y": 36.88,
         "sceneWidth": 82.0,
-        "sceneHeight": 70.12,
+        "sceneHeight": 73.77,
         "nodes": [
           "Room Node: the-abyss/abyss-landing-zone#landing-zone",
+          "Room Node: the-abyss/abyss-landing-zone#lower-exit",
           "Room Node: the-abyss/abyss-landing-zone#upper-ledge"
         ],
         "act3Only": true,
@@ -10552,12 +10573,12 @@
         "roomId": "memorium/beeg-flea",
         "roomName": "BEEG flea",
         "area": "Memorium",
-        "x": 0.5,
-        "y": 0.5,
-        "sceneWidth": 1.0,
-        "sceneHeight": 1.0,
+        "x": 53.0,
+        "y": 21.8,
+        "sceneWidth": 106.0,
+        "sceneHeight": 43.61,
         "nodes": [
-          "Room Node: memorium/beeg-flea#volt"
+          "Room Node: memorium/beeg-flea#left"
         ],
         "act3Only": false,
         "requiresSilkSoar": false,
@@ -10603,26 +10624,6 @@
       },
       {
         "id": 84254021,
-        "name": "Grass: Bilewater Bullshit Bench",
-        "kind": "grass",
-        "scene": "Shadow_15",
-        "roomId": "bilewater/bilewater-bullshit-bench",
-        "roomName": "Bilewater Bullshit Bench",
-        "area": "Bilewater",
-        "x": 23.89,
-        "y": 26.9,
-        "sceneWidth": 47.78,
-        "sceneHeight": 53.8,
-        "nodes": [
-          "Room Node: bilewater/bilewater-bullshit-bench#fall",
-          "Room Node: bilewater/bilewater-bullshit-bench#lower"
-        ],
-        "act3Only": false,
-        "requiresSilkSoar": false,
-        "act1Scope": false
-      },
-      {
-        "id": 84254022,
         "name": "Grass: Bilewater East Bench",
         "kind": "grass",
         "scene": "Shadow_08",
@@ -10641,7 +10642,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254023,
+        "id": 84254022,
         "name": "Grass: Bilewater East Column",
         "kind": "grass",
         "scene": "Shadow_09",
@@ -10654,6 +10655,26 @@
         "sceneHeight": 130.06,
         "nodes": [
           "Room Node: bilewater/bilewater-east-column#floor"
+        ],
+        "act3Only": false,
+        "requiresSilkSoar": false,
+        "act1Scope": false
+      },
+      {
+        "id": 84254023,
+        "name": "Grass: Bilewater Fake Bench",
+        "kind": "grass",
+        "scene": "Shadow_15",
+        "roomId": "bilewater/bilewater-fake-bench",
+        "roomName": "Bilewater Fake Bench",
+        "area": "Bilewater",
+        "x": 23.89,
+        "y": 26.9,
+        "sceneWidth": 47.78,
+        "sceneHeight": 53.8,
+        "nodes": [
+          "Room Node: bilewater/bilewater-fake-bench#fall",
+          "Room Node: bilewater/bilewater-fake-bench#lower"
         ],
         "act3Only": false,
         "requiresSilkSoar": false,
@@ -10782,9 +10803,9 @@
         "roomId": "bilewater/bilewater-mothleaf-hall",
         "roomName": "Bilewater Mothleaf Hall",
         "area": "Bilewater",
-        "x": 98.31,
+        "x": 102.5,
         "y": 9.15,
-        "sceneWidth": 196.62,
+        "sceneWidth": 205.0,
         "sceneHeight": 18.31,
         "nodes": [
           "Room Node: bilewater/bilewater-mothleaf-hall#left"
@@ -10801,12 +10822,12 @@
         "roomId": "bilewater/bilewater-northeast-tiny-room",
         "roomName": "Bilewater Northeast Tiny Room",
         "area": "Bilewater",
-        "x": 0.5,
-        "y": 0.5,
-        "sceneWidth": 1.0,
-        "sceneHeight": 1.0,
+        "x": 12.92,
+        "y": 15.79,
+        "sceneWidth": 25.84,
+        "sceneHeight": 31.59,
         "nodes": [
-          "Room Node: bilewater/bilewater-northeast-tiny-room#room"
+          "Room Node: bilewater/bilewater-northeast-tiny-room#floor"
         ],
         "act3Only": false,
         "requiresSilkSoar": false,
@@ -10825,7 +10846,7 @@
         "sceneWidth": 77.44,
         "sceneHeight": 81.85,
         "nodes": [
-          "Room Node: bilewater/bilewater-organ-entrance#left"
+          "Room Node: bilewater/bilewater-organ-entrance#behind-wall"
         ],
         "act3Only": false,
         "requiresSilkSoar": false,
@@ -10917,9 +10938,9 @@
         "roomName": "Bilewater Upper Bloatroach Tower",
         "area": "Bilewater",
         "x": 43.5,
-        "y": 84.15,
+        "y": 88.5,
         "sceneWidth": 87.0,
-        "sceneHeight": 168.3,
+        "sceneHeight": 177.0,
         "nodes": [
           "Room Node: bilewater/bilewater-upper-bloatroach-tower#lower-left"
         ],
@@ -10975,11 +10996,11 @@
         "roomName": "Bilewater Upper West Column",
         "area": "Bilewater",
         "x": 14.5,
-        "y": 29.75,
+        "y": 32.58,
         "sceneWidth": 29.0,
-        "sceneHeight": 59.5,
+        "sceneHeight": 65.16,
         "nodes": [
-          "Room Node: bilewater/bilewater-upper-west-column#lower"
+          "Room Node: bilewater/bilewater-upper-west-column#ll-wall"
         ],
         "act3Only": false,
         "requiresSilkSoar": false,
@@ -10994,9 +11015,9 @@
         "roomName": "Bilewater Waterfall",
         "area": "Bilewater",
         "x": 148.0,
-        "y": 14.06,
+        "y": 17.0,
         "sceneWidth": 296.0,
-        "sceneHeight": 28.13,
+        "sceneHeight": 34.0,
         "nodes": [
           "Room Node: bilewater/bilewater-waterfall#left-exit"
         ],
@@ -11013,9 +11034,9 @@
         "roomName": "Bilewater Weavenest Murglin",
         "area": "Bilewater",
         "x": 88.5,
-        "y": 29.24,
+        "y": 34.0,
         "sceneWidth": 177.0,
-        "sceneHeight": 58.48,
+        "sceneHeight": 68.0,
         "nodes": [
           "Room Node: bilewater/bilewater-weavenest-murglin#left-hall"
         ],
@@ -11446,8 +11467,10 @@
         "sceneHeight": 102.0,
         "nodes": [
           "Room Node: shellwood/cling-grip-room#central-level",
+          "Room Node: shellwood/cling-grip-room#core",
           "Room Node: shellwood/cling-grip-room#ground-level",
-          "Room Node: shellwood/cling-grip-room#upper-level"
+          "Room Node: shellwood/cling-grip-room#upper-level",
+          "Room Node: shellwood/cling-grip-room#upper-right-transition"
         ],
         "act3Only": false,
         "requiresSilkSoar": false,
@@ -11461,13 +11484,17 @@
         "roomId": "shellwood/cling-grip-side-room",
         "roomName": "Cling Grip Side Room",
         "area": "Shellwood",
-        "x": 51.0,
-        "y": 39.0,
-        "sceneWidth": 102.0,
-        "sceneHeight": 78.0,
+        "x": 51.5,
+        "y": 23.0,
+        "sceneWidth": 103.0,
+        "sceneHeight": 46.0,
         "nodes": [
-          "Room Node: shellwood/cling-grip-side-room#lower-level",
-          "Room Node: shellwood/cling-grip-side-room#upper-level"
+          "Room Node: shellwood/cling-grip-side-room#upper-left-left-wall",
+          "Room Node: shellwood/cling-grip-side-room#upper-left-right-wall",
+          "Room Node: shellwood/cling-grip-side-room#upper-level",
+          "Room Node: shellwood/cling-grip-side-room#upper-middle-left-wall",
+          "Room Node: shellwood/cling-grip-side-room#upper-middle-right-wall",
+          "Room Node: shellwood/cling-grip-side-room#upper-middle-wall"
         ],
         "act3Only": false,
         "requiresSilkSoar": false,
@@ -11501,11 +11528,13 @@
         "roomId": "underworks/confession-toll",
         "roomName": "Confession Toll",
         "area": "Underworks",
-        "x": 64.16,
+        "x": 64.95,
         "y": 29.0,
-        "sceneWidth": 128.31,
+        "sceneWidth": 129.9,
         "sceneHeight": 58.0,
         "nodes": [
+          "Room Node: underworks/confession-toll#base",
+          "Room Node: underworks/confession-toll#psalm-cylinder",
           "Room Node: underworks/confession-toll#top",
           "Room Node: underworks/confession-toll#whiteward-entrance"
         ],
@@ -11714,10 +11743,10 @@
         "roomId": "deep-docks/deep-docks-silkeater-room",
         "roomName": "Deep Docks Silkeater Room",
         "area": "Deep Docks",
-        "x": 13.8,
-        "y": 7.39,
-        "sceneWidth": 27.6,
-        "sceneHeight": 14.78,
+        "x": 14.5,
+        "y": 8.5,
+        "sceneWidth": 29.0,
+        "sceneHeight": 17.0,
         "nodes": [
           "Room Node: deep-docks/deep-docks-silkeater-room#da-eater",
           "Room Node: deep-docks/deep-docks-silkeater-room#entry"
@@ -11740,7 +11769,7 @@
         "sceneHeight": 42.0,
         "nodes": [
           "Room Node: deep-docks/deep-docks-spire-lower#floor",
-          "Room Node: deep-docks/deep-docks-spire-lower#rosary",
+          "Room Node: deep-docks/deep-docks-spire-lower#platform",
           "Room Node: deep-docks/deep-docks-spire-lower#top-left-entrance-path",
           "Room Node: deep-docks/deep-docks-spire-lower#top-right-entrance-path"
         ],
@@ -11800,8 +11829,8 @@
         "sceneWidth": 130.0,
         "sceneHeight": 90.0,
         "nodes": [
-          "Room Node: grand-gate/entrance-to-nyleth#entrance",
-          "Room Node: grand-gate/entrance-to-nyleth#exit"
+          "Room Node: grand-gate/entrance-to-nyleth#entrance-lower",
+          "Room Node: grand-gate/entrance-to-nyleth#vine-hell-middle"
         ],
         "act3Only": false,
         "requiresSilkSoar": true,
@@ -11841,10 +11870,12 @@
         "nodes": [
           "Room Node: bilewater/exhaust-organ-interior#bench-room",
           "Room Node: bilewater/exhaust-organ-interior#broken-elevator",
+          "Room Node: bilewater/exhaust-organ-interior#cocoon-nursery",
           "Room Node: bilewater/exhaust-organ-interior#ground-floor",
-          "Room Node: bilewater/exhaust-organ-interior#maze",
           "Room Node: bilewater/exhaust-organ-interior#top-elevator",
-          "Room Node: bilewater/exhaust-organ-interior#top-layer"
+          "Room Node: bilewater/exhaust-organ-interior#top-layer",
+          "Room Node: bilewater/exhaust-organ-interior#upper-door",
+          "Room Node: bilewater/exhaust-organ-interior#upper-junction"
         ],
         "act3Only": false,
         "requiresSilkSoar": false,
@@ -11859,9 +11890,9 @@
         "roomName": "Far Fields Bellway",
         "area": "Far Fields",
         "x": 75.0,
-        "y": 28.73,
+        "y": 27.33,
         "sceneWidth": 150.0,
-        "sceneHeight": 57.46,
+        "sceneHeight": 54.66,
         "nodes": [
           "Room Node: far-fields/far-fields-bellway#bellway"
         ],
@@ -11882,7 +11913,6 @@
         "sceneWidth": 143.35,
         "sceneHeight": 50.0,
         "nodes": [
-          "Room Node: far-fields/far-fields-chorus#bone-bridge",
           "Room Node: far-fields/far-fields-chorus#drifter-ledge",
           "Room Node: far-fields/far-fields-chorus#upper-right-alcove"
         ],
@@ -11899,13 +11929,13 @@
         "roomName": "Far Fields Deep Docks Backdoor",
         "area": "Far Fields",
         "x": 82.77,
-        "y": 53.74,
+        "y": 56.71,
         "sceneWidth": 165.53,
-        "sceneHeight": 107.48,
+        "sceneHeight": 113.42,
         "nodes": [
-          "Room Node: far-fields/far-fields-deep-docks-backdoor#lower-area",
-          "Room Node: far-fields/far-fields-deep-docks-backdoor#platform",
-          "Room Node: far-fields/far-fields-deep-docks-backdoor#upper-area"
+          "Room Node: far-fields/far-fields-deep-docks-backdoor#fields-border",
+          "Room Node: far-fields/far-fields-deep-docks-backdoor#fields-docks-passage",
+          "Room Node: far-fields/far-fields-deep-docks-backdoor#fields-docks-rise"
         ],
         "act3Only": false,
         "requiresSilkSoar": false,
@@ -11920,9 +11950,9 @@
         "roomName": "Far Fields Deep Docks Loopback",
         "area": "Far Fields",
         "x": 86.5,
-        "y": 51.02,
+        "y": 55.0,
         "sceneWidth": 173.0,
-        "sceneHeight": 102.04,
+        "sceneHeight": 110.0,
         "nodes": [
           "Room Node: far-fields/far-fields-dock-loopback#dock-fields-bell-crossing-shrine",
           "Room Node: far-fields/far-fields-dock-loopback#dock-fields-bell-entrance",
@@ -12030,7 +12060,7 @@
         "sceneHeight": 108.0,
         "nodes": [
           "Room Node: far-fields/far-fields-deep-lower-east#left-exit-area",
-          "Room Node: far-fields/far-fields-deep-lower-east#trapper-s-arena"
+          "Room Node: far-fields/far-fields-deep-lower-east#trapper-s-den"
         ],
         "act3Only": false,
         "requiresSilkSoar": true,
@@ -12090,10 +12120,11 @@
         "roomName": "Far Fields Entrance West",
         "area": "Far Fields",
         "x": 165.0,
-        "y": 16.04,
+        "y": 17.5,
         "sceneWidth": 330.0,
-        "sceneHeight": 32.07,
+        "sceneHeight": 35.0,
         "nodes": [
+          "Room Node: far-fields/far-fields-entrance-west#exit-to-lower-fort",
           "Room Node: far-fields/far-fields-entrance-west#lower-right-exit-platform",
           "Room Node: far-fields/far-fields-entrance-west#lower-walkway",
           "Room Node: far-fields/far-fields-entrance-west#upper-left-platforms",
@@ -12130,11 +12161,12 @@
         "roomId": "far-fields/far-fields-fort-lower-passage",
         "roomName": "Far Fields Fort Lower Passage",
         "area": "Far Fields",
-        "x": 26.72,
+        "x": 26.64,
         "y": 12.43,
-        "sceneWidth": 53.44,
+        "sceneWidth": 53.28,
         "sceneHeight": 24.85,
         "nodes": [
+          "Room Node: far-fields/far-fields-fort-lower-passage#rosary-threads",
           "Room Node: far-fields/far-fields-fort-lower-passage#the-highest-highs",
           "Room Node: far-fields/far-fields-fort-lower-passage#the-pit-of-despair"
         ],
@@ -12156,7 +12188,8 @@
         "sceneHeight": 107.0,
         "nodes": [
           "Room Node: far-fields/far-fields-fort-upper-passage#check-niche",
-          "Room Node: far-fields/far-fields-fort-upper-passage#main-area"
+          "Room Node: far-fields/far-fields-fort-upper-passage#main-area",
+          "Room Node: far-fields/far-fields-fort-upper-passage#rosary-horde"
         ],
         "act3Only": false,
         "requiresSilkSoar": false,
@@ -12170,12 +12203,12 @@
         "roomId": "far-fields/far-fields-map-shop",
         "roomName": "Far Fields Map Shop",
         "area": "Far Fields",
-        "x": 0.5,
-        "y": 0.5,
-        "sceneWidth": 1.0,
-        "sceneHeight": 1.0,
+        "x": 13.37,
+        "y": 5.93,
+        "sceneWidth": 26.74,
+        "sceneHeight": 11.87,
         "nodes": [
-          "Room Node: far-fields/far-fields-map-shop#room"
+          "Room Node: far-fields/far-fields-map-shop#shakra-s-far-off-bazaar"
         ],
         "act3Only": false,
         "requiresSilkSoar": false,
@@ -12218,7 +12251,7 @@
         ],
         "act3Only": false,
         "requiresSilkSoar": false,
-        "act1Scope": true
+        "act1Scope": false
       },
       {
         "id": 84254103,
@@ -12229,9 +12262,9 @@
         "roomName": "Far Fields Pilgrim's Rest Deep Passage",
         "area": "Far Fields",
         "x": 40.0,
-        "y": 9.72,
+        "y": 9.5,
         "sceneWidth": 80.0,
-        "sceneHeight": 19.44,
+        "sceneHeight": 19.0,
         "nodes": [
           "Room Node: far-fields/hunters-march-pilgrims-rest-deep-passage#deep-rest-passage"
         ],
@@ -12247,17 +12280,18 @@
         "roomId": "far-fields/far-fields-pinstress-attic",
         "roomName": "Far Fields Pinstress Attic",
         "area": "Far Fields",
-        "x": 39.71,
+        "x": 48.93,
         "y": 100.0,
-        "sceneWidth": 79.42,
+        "sceneWidth": 97.86,
         "sceneHeight": 200.0,
         "nodes": [
           "Room Node: far-fields/far-fields-pinstress-attic#bottom-left-area",
-          "Room Node: far-fields/far-fields-pinstress-attic#thorn-pit-spire-landing"
+          "Room Node: far-fields/far-fields-pinstress-attic#thorn-pit-spire-landing",
+          "Room Node: far-fields/far-fields-pinstress-attic#upper-right-area"
         ],
         "act3Only": false,
         "requiresSilkSoar": false,
-        "act1Scope": true
+        "act1Scope": false
       },
       {
         "id": 84254105,
@@ -12276,7 +12310,7 @@
         ],
         "act3Only": false,
         "requiresSilkSoar": false,
-        "act1Scope": true
+        "act1Scope": false
       },
       {
         "id": 84254106,
@@ -12291,7 +12325,9 @@
         "sceneWidth": 100.0,
         "sceneHeight": 97.0,
         "nodes": [
-          "Room Node: far-fields/far-fields-pinstress-room#lower-left-exit-area",
+          "Room Node: far-fields/far-fields-pinstress-room#lava-basin",
+          "Room Node: far-fields/far-fields-pinstress-room#lonely-fertid-hangoff",
+          "Room Node: far-fields/far-fields-pinstress-room#lower-hangoff-platform",
           "Room Node: far-fields/far-fields-pinstress-room#upper-right-exit-area"
         ],
         "act3Only": false,
@@ -12306,12 +12342,12 @@
         "roomId": "far-fields/far-fields-skull-arena",
         "roomName": "Far Fields Skull Arena",
         "area": "Far Fields",
-        "x": 0.5,
-        "y": 0.5,
-        "sceneWidth": 1.0,
-        "sceneHeight": 1.0,
+        "x": 13.69,
+        "y": 142.62,
+        "sceneWidth": 27.38,
+        "sceneHeight": 285.24,
         "nodes": [
-          "Room Node: far-fields/far-fields-skull-arena#entrance"
+          "Room Node: far-fields/far-fields-skull-arena#arena"
         ],
         "act3Only": false,
         "requiresSilkSoar": false,
@@ -12466,10 +12502,10 @@
         "roomId": "choral-chambers/grand-bellway",
         "roomName": "Grand Bellway",
         "area": "Choral Chambers",
-        "x": 56.05,
-        "y": 17.57,
-        "sceneWidth": 112.1,
-        "sceneHeight": 35.14,
+        "x": 56.0,
+        "y": 18.0,
+        "sceneWidth": 112.0,
+        "sceneHeight": 36.0,
         "nodes": [
           "Room Node: choral-chambers/grand-bellway#base",
           "Room Node: choral-chambers/grand-bellway#secret-tunnel"
@@ -12544,11 +12580,13 @@
         "roomId": "grand-gate/grand-elevator",
         "roomName": "Grand Elevator",
         "area": "Grand Gate",
-        "x": 0.5,
-        "y": 0.5,
-        "sceneWidth": 1.0,
-        "sceneHeight": 1.0,
+        "x": 27.0,
+        "y": 80.0,
+        "sceneWidth": 54.0,
+        "sceneHeight": 160.0,
         "nodes": [
+          "Room Node: grand-gate/grand-elevator#crash-site",
+          "Room Node: grand-gate/grand-elevator#elevator",
           "Room Node: grand-gate/grand-elevator#top"
         ],
         "act3Only": false,
@@ -13262,9 +13300,9 @@
         "roomId": "hunter-s-march/hunters-march-entrance",
         "roomName": "Hunter's March Entrance",
         "area": "Hunter's March",
-        "x": 65.0,
+        "x": 63.92,
         "y": 12.5,
-        "sceneWidth": 130.0,
+        "sceneWidth": 127.84,
         "sceneHeight": 25.0,
         "nodes": [
           "Room Node: hunter-s-march/hunters-march-entrance#before-door"
@@ -13451,25 +13489,85 @@
       },
       {
         "id": 84254166,
+        "name": "Grass: M2",
+        "kind": "grass",
+        "scene": "Dust_Maze_02",
+        "roomId": "the-mist/m2",
+        "roomName": "M2",
+        "area": "Sinner's Road",
+        "x": 43.0,
+        "y": 33.5,
+        "sceneWidth": 86.0,
+        "sceneHeight": 67.0,
+        "nodes": [
+          "Room Node: the-mist/m2#left"
+        ],
+        "act3Only": true,
+        "requiresSilkSoar": false,
+        "act1Scope": false
+      },
+      {
+        "id": 84254167,
+        "name": "Grass: M3",
+        "kind": "grass",
+        "scene": "Dust_Maze_03",
+        "roomId": "the-mist/m3",
+        "roomName": "M3",
+        "area": "Sinner's Road",
+        "x": 0.5,
+        "y": 0.5,
+        "sceneWidth": 1.0,
+        "sceneHeight": 1.0,
+        "nodes": [
+          "Room Node: the-mist/m3#room"
+        ],
+        "act3Only": true,
+        "requiresSilkSoar": false,
+        "act1Scope": false
+      },
+      {
+        "id": 84254168,
+        "name": "Grass: M4",
+        "kind": "grass",
+        "scene": "Dust_Maze_04",
+        "roomId": "the-mist/m4",
+        "roomName": "M4",
+        "area": "Sinner's Road",
+        "x": 73.5,
+        "y": 34.98,
+        "sceneWidth": 147.0,
+        "sceneHeight": 69.97,
+        "nodes": [
+          "Room Node: the-mist/m4#lower-middle-right",
+          "Room Node: the-mist/m4#right-entrance"
+        ],
+        "act3Only": true,
+        "requiresSilkSoar": false,
+        "act1Scope": false
+      },
+      {
+        "id": 84254169,
         "name": "Grass: Memorium Bench",
         "kind": "grass",
         "scene": "Arborium_04",
         "roomId": "memorium/memorium-bench",
         "roomName": "Memorium Bench",
         "area": "Memorium",
-        "x": 0.5,
-        "y": 0.5,
-        "sceneWidth": 1.0,
-        "sceneHeight": 1.0,
+        "x": 66.0,
+        "y": 15.0,
+        "sceneWidth": 132.0,
+        "sceneHeight": 30.0,
         "nodes": [
-          "Room Node: memorium/memorium-bench#post-wall"
+          "Room Node: memorium/memorium-bench#mossmir-enclosure-right",
+          "Room Node: memorium/memorium-bench#post-wall",
+          "Room Node: memorium/memorium-bench#vine-wall-right"
         ],
         "act3Only": false,
         "requiresSilkSoar": false,
         "act1Scope": false
       },
       {
-        "id": 84254167,
+        "id": 84254170,
         "name": "Grass: Memorium Entrance Tunnel",
         "kind": "grass",
         "scene": "Song_25",
@@ -13489,7 +13587,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254168,
+        "id": 84254171,
         "name": "Grass: Memorium Mossy",
         "kind": "grass",
         "scene": "Arborium_09",
@@ -13510,7 +13608,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254169,
+        "id": 84254172,
         "name": "Grass: Memorium Puzzle",
         "kind": "grass",
         "scene": "Arborium_10",
@@ -13529,26 +13627,46 @@
         "act1Scope": false
       },
       {
-        "id": 84254170,
+        "id": 84254173,
         "name": "Grass: Memorium Rhino Room",
         "kind": "grass",
         "scene": "Arborium_02",
         "roomId": "memorium/memorium-rhino-room",
         "roomName": "Memorium Rhino Room",
         "area": "Memorium",
-        "x": 0.5,
-        "y": 0.5,
-        "sceneWidth": 1.0,
-        "sceneHeight": 1.0,
+        "x": 66.0,
+        "y": 14.5,
+        "sceneWidth": 132.0,
+        "sceneHeight": 29.0,
         "nodes": [
-          "Room Node: memorium/memorium-rhino-room#room"
+          "Room Node: memorium/memorium-rhino-room#everything-but-that-one-guy"
         ],
         "act3Only": false,
         "requiresSilkSoar": false,
         "act1Scope": false
       },
       {
-        "id": 84254171,
+        "id": 84254174,
+        "name": "Grass: Memorium Seed Shooty",
+        "kind": "grass",
+        "scene": "Arborium_03",
+        "roomId": "memorium/seed-shooty-memorium",
+        "roomName": "Memorium Seed Shooty",
+        "area": "Memorium",
+        "x": 14.5,
+        "y": 51.95,
+        "sceneWidth": 29.0,
+        "sceneHeight": 103.91,
+        "nodes": [
+          "Room Node: memorium/seed-shooty-memorium#bottom",
+          "Room Node: memorium/seed-shooty-memorium#flower-hell"
+        ],
+        "act3Only": false,
+        "requiresSilkSoar": false,
+        "act1Scope": false
+      },
+      {
+        "id": 84254175,
         "name": "Grass: Memorium Start Shaft",
         "kind": "grass",
         "scene": "Arborium_01",
@@ -13556,20 +13674,21 @@
         "roomName": "Memorium Start Shaft",
         "area": "Memorium",
         "x": 14.5,
-        "y": 51.04,
+        "y": 71.56,
         "sceneWidth": 29.0,
-        "sceneHeight": 102.08,
+        "sceneHeight": 143.11,
         "nodes": [
           "Room Node: memorium/memorium-start-shaft#above-evil-wall",
-          "Room Node: memorium/memorium-start-shaft#almost-middle",
-          "Room Node: memorium/memorium-start-shaft#base"
+          "Room Node: memorium/memorium-start-shaft#base",
+          "Room Node: memorium/memorium-start-shaft#ventrica-ledge",
+          "Room Node: memorium/memorium-start-shaft#vine-wall"
         ],
         "act3Only": false,
         "requiresSilkSoar": false,
         "act1Scope": false
       },
       {
-        "id": 84254172,
+        "id": 84254176,
         "name": "Grass: Memorium Ventrica",
         "kind": "grass",
         "scene": "Arborium_Tube",
@@ -13588,17 +13707,17 @@
         "act1Scope": false
       },
       {
-        "id": 84254173,
+        "id": 84254177,
         "name": "Grass: Memorium Voltnest",
         "kind": "grass",
         "scene": "Arborium_07",
         "roomId": "memorium/memorium-voltnest",
         "roomName": "Memorium Voltnest",
         "area": "Memorium",
-        "x": 0.5,
-        "y": 0.5,
-        "sceneWidth": 1.0,
-        "sceneHeight": 1.0,
+        "x": 82.0,
+        "y": 9.76,
+        "sceneWidth": 164.0,
+        "sceneHeight": 19.51,
         "nodes": [
           "Room Node: memorium/memorium-voltnest#left"
         ],
@@ -13607,7 +13726,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254174,
+        "id": 84254178,
         "name": "Grass: Memorium Water Room",
         "kind": "grass",
         "scene": "Arborium_05",
@@ -13627,7 +13746,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254175,
+        "id": 84254179,
         "name": "Grass: Memory Karmelita",
         "kind": "grass",
         "scene": "Memory_Ant_Queen",
@@ -13646,16 +13765,35 @@
         "act1Scope": false
       },
       {
-        "id": 84254176,
+        "id": 84254180,
+        "name": "Grass: Mist Entrance",
+        "kind": "grass",
+        "scene": "Dust_Maze_09_entrance",
+        "roomId": "the-mist/mist-entrance",
+        "roomName": "Mist Entrance",
+        "area": "Sinner's Road",
+        "x": 0.5,
+        "y": 0.5,
+        "sceneWidth": 1.0,
+        "sceneHeight": 1.0,
+        "nodes": [
+          "Room Node: the-mist/mist-entrance#room"
+        ],
+        "act3Only": true,
+        "requiresSilkSoar": false,
+        "act1Scope": false
+      },
+      {
+        "id": 84254181,
         "name": "Grass: Moss Grotto Center",
         "kind": "grass",
         "scene": "Tut_01",
         "roomId": "moss-grotto/moss-grotto-center",
         "roomName": "Moss Grotto Center",
         "area": "Mosslands",
-        "x": 60.0,
+        "x": 59.5,
         "y": 60.0,
-        "sceneWidth": 120.0,
+        "sceneWidth": 119.0,
         "sceneHeight": 120.0,
         "nodes": [
           "Room Node: moss-grotto/moss-grotto-center#lower-crossing",
@@ -13668,7 +13806,7 @@
         "act1Scope": true
       },
       {
-        "id": 84254177,
+        "id": 84254182,
         "name": "Grass: Moss Grotto East",
         "kind": "grass",
         "scene": "Tut_01b",
@@ -13688,7 +13826,7 @@
         "act1Scope": true
       },
       {
-        "id": 84254178,
+        "id": 84254183,
         "name": "Grass: Moss Grotto West",
         "kind": "grass",
         "scene": "Tut_02",
@@ -13710,7 +13848,7 @@
         "act1Scope": true
       },
       {
-        "id": 84254179,
+        "id": 84254184,
         "name": "Grass: Mosshome Basement Passage",
         "kind": "grass",
         "scene": "Bone_01b",
@@ -13729,7 +13867,7 @@
         "act1Scope": true
       },
       {
-        "id": 84254180,
+        "id": 84254185,
         "name": "Grass: Mosshome Lower",
         "kind": "grass",
         "scene": "Bone_11",
@@ -13748,7 +13886,7 @@
         "act1Scope": true
       },
       {
-        "id": 84254181,
+        "id": 84254186,
         "name": "Grass: Mosshome Middle",
         "kind": "grass",
         "scene": "Mosstown_01",
@@ -13767,7 +13905,7 @@
         "act1Scope": true
       },
       {
-        "id": 84254182,
+        "id": 84254187,
         "name": "Grass: Mosshome Upper",
         "kind": "grass",
         "scene": "Mosstown_02",
@@ -13788,7 +13926,7 @@
         "act1Scope": true
       },
       {
-        "id": 84254183,
+        "id": 84254188,
         "name": "Grass: Mount Fay Entrance",
         "kind": "grass",
         "scene": "Peak_01",
@@ -13807,7 +13945,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254184,
+        "id": 84254189,
         "name": "Grass: Mount Fay Lower Slope",
         "kind": "grass",
         "scene": "Peak_05",
@@ -13826,7 +13964,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254185,
+        "id": 84254190,
         "name": "Grass: Mount Fay Right Side Middle Room",
         "kind": "grass",
         "scene": "Peak_07",
@@ -13846,7 +13984,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254186,
+        "id": 84254191,
         "name": "Grass: Mount Fay Upper Slope",
         "kind": "grass",
         "scene": "Peak_08",
@@ -13865,7 +14003,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254187,
+        "id": 84254192,
         "name": "Grass: Nyleth Fight",
         "kind": "grass",
         "scene": "Shellwood_11b_Memory",
@@ -13884,7 +14022,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254188,
+        "id": 84254193,
         "name": "Grass: Nyleth Shrine",
         "kind": "grass",
         "scene": "Shellwood_11b",
@@ -13903,7 +14041,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254189,
+        "id": 84254194,
         "name": "Grass: Palestag",
         "kind": "grass",
         "scene": "Clover_19",
@@ -13923,7 +14061,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254190,
+        "id": 84254195,
         "name": "Grass: Pimpillo Room",
         "kind": "grass",
         "scene": "Wisp_06",
@@ -13942,7 +14080,7 @@
         "act1Scope": true
       },
       {
-        "id": 84254191,
+        "id": 84254196,
         "name": "Grass: Putrified Ducts Bellway",
         "kind": "grass",
         "scene": "Bellway_Aqueduct",
@@ -13961,7 +14099,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254192,
+        "id": 84254197,
         "name": "Grass: Putrified Ducts Connection To Bilewater",
         "kind": "grass",
         "scene": "Aqueduct_04",
@@ -13980,7 +14118,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254193,
+        "id": 84254198,
         "name": "Grass: Putrified Ducts Entrance",
         "kind": "grass",
         "scene": "Aqueduct_01",
@@ -13999,7 +14137,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254194,
+        "id": 84254199,
         "name": "Grass: Putrified Ducts Lower Bridge Room",
         "kind": "grass",
         "scene": "Aqueduct_03",
@@ -14019,7 +14157,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254195,
+        "id": 84254200,
         "name": "Grass: Putrified Ducts Map Room",
         "kind": "grass",
         "scene": "Aqueduct_07",
@@ -14038,7 +14176,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254196,
+        "id": 84254201,
         "name": "Grass: Putrified Ducts Path To Vog",
         "kind": "grass",
         "scene": "Aqueduct_06",
@@ -14057,7 +14195,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254197,
+        "id": 84254202,
         "name": "Grass: Putrified Ducts Rosary Room",
         "kind": "grass",
         "scene": "Aqueduct_08",
@@ -14076,7 +14214,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254198,
+        "id": 84254203,
         "name": "Grass: Putrified Ducts Tall Room",
         "kind": "grass",
         "scene": "Aqueduct_02",
@@ -14095,7 +14233,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254199,
+        "id": 84254204,
         "name": "Grass: Rotating Tunnel",
         "kind": "grass",
         "scene": "Song_20b",
@@ -14103,9 +14241,9 @@
         "roomName": "Rotating Tunnel",
         "area": "Choral Chambers",
         "x": 25.05,
-        "y": 39.59,
+        "y": 121.5,
         "sceneWidth": 50.1,
-        "sceneHeight": 79.18,
+        "sceneHeight": 243.0,
         "nodes": [
           "Room Node: choral-chambers/rotating-tunnel#bottom-area"
         ],
@@ -14114,7 +14252,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254200,
+        "id": 84254205,
         "name": "Grass: Ruined Chapel",
         "kind": "grass",
         "scene": "Tut_03",
@@ -14133,7 +14271,7 @@
         "act1Scope": true
       },
       {
-        "id": 84254201,
+        "id": 84254206,
         "name": "Grass: Ruined Chapel Crest Chamber",
         "kind": "grass",
         "scene": "Tut_05",
@@ -14153,7 +14291,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254202,
+        "id": 84254207,
         "name": "Grass: Sands of Karak Lower Left Long Room",
         "kind": "grass",
         "scene": "Coral_23",
@@ -14172,7 +14310,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254203,
+        "id": 84254208,
         "name": "Grass: Sands of Karak Lower Right Long Room",
         "kind": "grass",
         "scene": "Coral_24",
@@ -14192,7 +14330,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254204,
+        "id": 84254209,
         "name": "Grass: Sands of Karak Right Side Tall room",
         "kind": "grass",
         "scene": "Coral_26",
@@ -14211,17 +14349,17 @@
         "act1Scope": false
       },
       {
-        "id": 84254205,
+        "id": 84254210,
         "name": "Grass: Sands of Karak Tall Centre Room",
         "kind": "grass",
         "scene": "Coral_35b",
         "roomId": "sands-of-karak/sands-of-karak-tall-centre-room",
         "roomName": "Sands of Karak Tall Centre Room",
         "area": "Sands of Karak",
-        "x": 14.89,
-        "y": 75.81,
-        "sceneWidth": 29.78,
-        "sceneHeight": 151.62,
+        "x": 14.5,
+        "y": 80.12,
+        "sceneWidth": 29.0,
+        "sceneHeight": 160.24,
         "nodes": [
           "Room Node: sands-of-karak/sands-of-karak-tall-centre-room#ground-level"
         ],
@@ -14230,7 +14368,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254206,
+        "id": 84254211,
         "name": "Grass: Sands of Karak Upper Left Long Room",
         "kind": "grass",
         "scene": "Coral_27",
@@ -14249,7 +14387,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254207,
+        "id": 84254212,
         "name": "Grass: Sands of Karak Upper Right Long Room",
         "kind": "grass",
         "scene": "Coral_44",
@@ -14268,7 +14406,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254208,
+        "id": 84254213,
         "name": "Grass: Sands of Shakra",
         "kind": "grass",
         "scene": "Coral_40",
@@ -14287,27 +14425,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254209,
-        "name": "Grass: Seed Shooty Memorium",
-        "kind": "grass",
-        "scene": "Arborium_03",
-        "roomId": "memorium/seed-shooty-memorium",
-        "roomName": "Seed Shooty Memorium",
-        "area": "Memorium",
-        "x": 14.5,
-        "y": 51.95,
-        "sceneWidth": 29.0,
-        "sceneHeight": 103.91,
-        "nodes": [
-          "Room Node: memorium/seed-shooty-memorium#bottom",
-          "Room Node: memorium/seed-shooty-memorium#top"
-        ],
-        "act3Only": false,
-        "requiresSilkSoar": false,
-        "act1Scope": false
-      },
-      {
-        "id": 84254210,
+        "id": 84254214,
         "name": "Grass: Shellgrave",
         "kind": "grass",
         "scene": "Shellgrave",
@@ -14315,9 +14433,9 @@
         "roomName": "Shellgrave",
         "area": "Shellwood",
         "x": 66.67,
-        "y": 8.29,
+        "y": 8.15,
         "sceneWidth": 133.33,
-        "sceneHeight": 16.58,
+        "sceneHeight": 16.3,
         "nodes": [
           "Room Node: shellwood/shellgrave#lower",
           "Room Node: shellwood/shellgrave#upper"
@@ -14327,7 +14445,7 @@
         "act1Scope": true
       },
       {
-        "id": 84254211,
+        "id": 84254215,
         "name": "Grass: Shellwood Bellway",
         "kind": "grass",
         "scene": "Shellwood_19",
@@ -14347,7 +14465,7 @@
         "act1Scope": true
       },
       {
-        "id": 84254212,
+        "id": 84254216,
         "name": "Grass: Shellwood Big Room Left",
         "kind": "grass",
         "scene": "Shellwood_02",
@@ -14359,16 +14477,17 @@
         "sceneWidth": 80.0,
         "sceneHeight": 102.0,
         "nodes": [
-          "Room Node: shellwood/shellwood-big-room-left#ground-centre",
+          "Room Node: shellwood/shellwood-big-room-left#below-pollip",
           "Room Node: shellwood/shellwood-big-room-left#ground-left",
-          "Room Node: shellwood/shellwood-big-room-left#platforms"
+          "Room Node: shellwood/shellwood-big-room-left#ground-other-old-centre",
+          "Room Node: shellwood/shellwood-big-room-left#twig-platform"
         ],
         "act3Only": false,
         "requiresSilkSoar": false,
         "act1Scope": true
       },
       {
-        "id": 84254213,
+        "id": 84254217,
         "name": "Grass: Shellwood Connection To Blasted steps",
         "kind": "grass",
         "scene": "Shellwood_08",
@@ -14387,7 +14506,7 @@
         "act1Scope": true
       },
       {
-        "id": 84254214,
+        "id": 84254218,
         "name": "Grass: Shellwood Diddy Basement Main",
         "kind": "grass",
         "scene": "Shellwood_25",
@@ -14406,7 +14525,7 @@
         "act1Scope": true
       },
       {
-        "id": 84254215,
+        "id": 84254219,
         "name": "Grass: Shellwood Flower Pogo Upper Hall",
         "kind": "grass",
         "scene": "Shellwood_20",
@@ -14425,7 +14544,7 @@
         "act1Scope": true
       },
       {
-        "id": 84254216,
+        "id": 84254220,
         "name": "Grass: Shellwood Greyroot Entrance",
         "kind": "grass",
         "scene": "Shellwood_Witch",
@@ -14444,7 +14563,7 @@
         "act1Scope": true
       },
       {
-        "id": 84254217,
+        "id": 84254221,
         "name": "Grass: Shellwood Hidden Bellhart Connection",
         "kind": "grass",
         "scene": "Shellwood_15",
@@ -14464,7 +14583,7 @@
         "act1Scope": true
       },
       {
-        "id": 84254218,
+        "id": 84254222,
         "name": "Grass: Shellwood Left Side Long Pond Room",
         "kind": "grass",
         "scene": "Shellwood_04b",
@@ -14486,7 +14605,7 @@
         "act1Scope": true
       },
       {
-        "id": 84254219,
+        "id": 84254223,
         "name": "Grass: Shellwood Lower Left Tall Room",
         "kind": "grass",
         "scene": "Shellwood_03",
@@ -14506,7 +14625,7 @@
         "act1Scope": true
       },
       {
-        "id": 84254220,
+        "id": 84254224,
         "name": "Grass: Shellwood Mask Shard Room",
         "kind": "grass",
         "scene": "Shellwood_14",
@@ -14525,7 +14644,7 @@
         "act1Scope": true
       },
       {
-        "id": 84254221,
+        "id": 84254225,
         "name": "Grass: Shellwood Right Side Big room",
         "kind": "grass",
         "scene": "Shellwood_01",
@@ -14533,20 +14652,21 @@
         "roomName": "Shellwood Right Side Big room",
         "area": "Shellwood",
         "x": 66.0,
-        "y": 44.45,
+        "y": 44.07,
         "sceneWidth": 132.0,
-        "sceneHeight": 88.9,
+        "sceneHeight": 88.14,
         "nodes": [
-          "Room Node: shellwood/shellwood-right-side-big-room#central-platforms",
+          "Room Node: shellwood/shellwood-right-side-big-room#below-pollip",
           "Room Node: shellwood/shellwood-right-side-big-room#ground-level-left",
-          "Room Node: shellwood/shellwood-right-side-big-room#right-platforms"
+          "Room Node: shellwood/shellwood-right-side-big-room#next-to-below-pollip",
+          "Room Node: shellwood/shellwood-right-side-big-room#top-exit"
         ],
         "act3Only": false,
         "requiresSilkSoar": false,
         "act1Scope": true
       },
       {
-        "id": 84254222,
+        "id": 84254226,
         "name": "Grass: Shellwood Sister Splinter Bench",
         "kind": "grass",
         "scene": "Shellwood_01b",
@@ -14570,20 +14690,21 @@
         "act1Scope": true
       },
       {
-        "id": 84254223,
+        "id": 84254227,
         "name": "Grass: Shellwood Top Room",
         "kind": "grass",
         "scene": "Shellwood_26",
         "roomId": "shellwood/shellwood-top-room",
         "roomName": "Shellwood Top Room",
         "area": "Shellwood",
-        "x": 67.5,
-        "y": 58.32,
-        "sceneWidth": 135.0,
-        "sceneHeight": 116.64,
+        "x": 66.3,
+        "y": 62.98,
+        "sceneWidth": 132.59,
+        "sceneHeight": 125.95,
         "nodes": [
+          "Room Node: shellwood/shellwood-top-room#central-left",
+          "Room Node: shellwood/shellwood-top-room#central-upper",
           "Room Node: shellwood/shellwood-top-room#left-side",
-          "Room Node: shellwood/shellwood-top-room#pollip-room",
           "Room Node: shellwood/shellwood-top-room#right-side",
           "Room Node: shellwood/shellwood-top-room#upper-area"
         ],
@@ -14592,7 +14713,7 @@
         "act1Scope": true
       },
       {
-        "id": 84254224,
+        "id": 84254228,
         "name": "Grass: Shellwood Upper Bellhart Entrance",
         "kind": "grass",
         "scene": "Shellwood_13",
@@ -14612,7 +14733,7 @@
         "act1Scope": true
       },
       {
-        "id": 84254225,
+        "id": 84254229,
         "name": "Grass: Shopkeeper Hides",
         "kind": "grass",
         "scene": "Arborium_11",
@@ -14631,7 +14752,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254226,
+        "id": 84254230,
         "name": "Grass: Shrine Guardian Seth",
         "kind": "grass",
         "scene": "Shellwood_22",
@@ -14650,7 +14771,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254227,
+        "id": 84254231,
         "name": "Grass: Sinner's Road Entrance",
         "kind": "grass",
         "scene": "Dust_01",
@@ -14669,7 +14790,7 @@
         "act1Scope": true
       },
       {
-        "id": 84254228,
+        "id": 84254232,
         "name": "Grass: Sinner's Road Flea Rescue",
         "kind": "grass",
         "scene": "Dust_12",
@@ -14688,7 +14809,7 @@
         "act1Scope": true
       },
       {
-        "id": 84254229,
+        "id": 84254233,
         "name": "Grass: Sinner's Road Hanging Cages",
         "kind": "grass",
         "scene": "Dust_04",
@@ -14707,7 +14828,7 @@
         "act1Scope": true
       },
       {
-        "id": 84254230,
+        "id": 84254234,
         "name": "Grass: Sinner's Road Mist Maze Completed",
         "kind": "grass",
         "scene": "Dust_Maze_08_completed",
@@ -14726,7 +14847,7 @@
         "act1Scope": true
       },
       {
-        "id": 84254231,
+        "id": 84254235,
         "name": "Grass: Sinner's Road Muckroach Cages",
         "kind": "grass",
         "scene": "Dust_03",
@@ -14745,7 +14866,7 @@
         "act1Scope": true
       },
       {
-        "id": 84254232,
+        "id": 84254236,
         "name": "Grass: Sinner's Road North Hall",
         "kind": "grass",
         "scene": "Dust_05",
@@ -14753,9 +14874,9 @@
         "roomName": "Sinner's Road North Hall",
         "area": "Sinner's Road",
         "x": 176.0,
-        "y": 14.0,
+        "y": 15.5,
         "sceneWidth": 352.0,
-        "sceneHeight": 28.0,
+        "sceneHeight": 31.0,
         "nodes": [
           "Room Node: sinner-s-road/sinner-s-road-north-hall#behind-left-wall"
         ],
@@ -14764,7 +14885,7 @@
         "act1Scope": true
       },
       {
-        "id": 84254233,
+        "id": 84254237,
         "name": "Grass: Sinner's Road Styx Room",
         "kind": "grass",
         "scene": "Dust_11",
@@ -14784,7 +14905,7 @@
         "act1Scope": true
       },
       {
-        "id": 84254234,
+        "id": 84254238,
         "name": "Grass: Sinner's Road Vertical Hall East",
         "kind": "grass",
         "scene": "Dust_06",
@@ -14803,7 +14924,7 @@
         "act1Scope": true
       },
       {
-        "id": 84254235,
+        "id": 84254239,
         "name": "Grass: Sinner's Road Vertical Hall West",
         "kind": "grass",
         "scene": "Dust_02",
@@ -14822,7 +14943,7 @@
         "act1Scope": true
       },
       {
-        "id": 84254236,
+        "id": 84254240,
         "name": "Grass: Sister Splinter",
         "kind": "grass",
         "scene": "Shellwood_18",
@@ -14834,7 +14955,7 @@
         "sceneWidth": 140.0,
         "sceneHeight": 35.0,
         "nodes": [
-          "Room Node: shellwood/sister-splinter#arena-side",
+          "Room Node: shellwood/sister-splinter#right-side",
           "Room Node: shellwood/sister-splinter#top-side"
         ],
         "act3Only": false,
@@ -14842,7 +14963,7 @@
         "act1Scope": true
       },
       {
-        "id": 84254237,
+        "id": 84254241,
         "name": "Grass: Slab Arena",
         "kind": "grass",
         "scene": "Slab_16",
@@ -14863,7 +14984,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254238,
+        "id": 84254242,
         "name": "Grass: Slab Broodmother Alcove",
         "kind": "grass",
         "scene": "slab_16b",
@@ -14882,7 +15003,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254239,
+        "id": 84254243,
         "name": "Grass: Slab Cave Entrance",
         "kind": "grass",
         "scene": "Slab_08",
@@ -14901,7 +15022,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254240,
+        "id": 84254244,
         "name": "Grass: Slab Cavern Exit",
         "kind": "grass",
         "scene": "Slab_23",
@@ -14921,7 +15042,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254241,
+        "id": 84254245,
         "name": "Grass: Slab Cell",
         "kind": "grass",
         "scene": "Slab_03",
@@ -14942,7 +15063,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254242,
+        "id": 84254246,
         "name": "Grass: Slab Chilly Prison",
         "kind": "grass",
         "scene": "Slab_15",
@@ -14961,7 +15082,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254243,
+        "id": 84254247,
         "name": "Grass: Slab Chilly Top",
         "kind": "grass",
         "scene": "Slab_22",
@@ -14981,7 +15102,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254244,
+        "id": 84254248,
         "name": "Grass: Slab First Sinner Antechamber",
         "kind": "grass",
         "scene": "Slab_10c",
@@ -15000,7 +15121,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254245,
+        "id": 84254249,
         "name": "Grass: Slab Flea Cell",
         "kind": "grass",
         "scene": "Slab_Cell",
@@ -15019,7 +15140,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254246,
+        "id": 84254250,
         "name": "Grass: Slab Flea Prison",
         "kind": "grass",
         "scene": "Slab_13",
@@ -15039,7 +15160,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254247,
+        "id": 84254251,
         "name": "Grass: Slab Grindle",
         "kind": "grass",
         "scene": "Slab_20",
@@ -15058,7 +15179,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254248,
+        "id": 84254252,
         "name": "Grass: Slab Indolent Room",
         "kind": "grass",
         "scene": "Slab_14",
@@ -15077,7 +15198,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254249,
+        "id": 84254253,
         "name": "Grass: Slab Infleatween Bottom",
         "kind": "grass",
         "scene": "Slab_05",
@@ -15097,7 +15218,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254250,
+        "id": 84254254,
         "name": "Grass: Slab Infleatween Top",
         "kind": "grass",
         "scene": "Slab_04",
@@ -15117,7 +15238,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254251,
+        "id": 84254255,
         "name": "Grass: Slab Penitent Cell",
         "kind": "grass",
         "scene": "Slab_Cell_Creature",
@@ -15136,7 +15257,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254252,
+        "id": 84254256,
         "name": "Grass: Slab Prelude",
         "kind": "grass",
         "scene": "Slab_19b",
@@ -15156,7 +15277,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254253,
+        "id": 84254257,
         "name": "Grass: Slab Quiet Cell",
         "kind": "grass",
         "scene": "Slab_Cell_Quiet",
@@ -15175,7 +15296,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254254,
+        "id": 84254258,
         "name": "Grass: Slab Secret Side Room",
         "kind": "grass",
         "scene": "Slab_18",
@@ -15194,7 +15315,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254255,
+        "id": 84254259,
         "name": "Grass: Slab Why Room",
         "kind": "grass",
         "scene": "Slab_17",
@@ -15213,16 +15334,16 @@
         "act1Scope": false
       },
       {
-        "id": 84254256,
+        "id": 84254260,
         "name": "Grass: Songclave",
         "kind": "grass",
         "scene": "Song_Enclave",
         "roomId": "choral-chambers/songclave",
         "roomName": "Songclave",
         "area": "Songclave",
-        "x": 60.0,
+        "x": 53.53,
         "y": 16.5,
-        "sceneWidth": 120.0,
+        "sceneWidth": 107.07,
         "sceneHeight": 33.0,
         "nodes": [
           "Room Node: choral-chambers/songclave#top-platform"
@@ -15232,7 +15353,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254257,
+        "id": 84254261,
         "name": "Grass: Songclave Tube",
         "kind": "grass",
         "scene": "Song_Enclave_Tube",
@@ -15251,7 +15372,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254258,
+        "id": 84254262,
         "name": "Grass: Sprintmaster Cave",
         "kind": "grass",
         "scene": "Sprintmaster_Cave",
@@ -15270,7 +15391,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254259,
+        "id": 84254263,
         "name": "Grass: Terminus Ventrica",
         "kind": "grass",
         "scene": "Tube_Hub",
@@ -15292,7 +15413,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254260,
+        "id": 84254264,
         "name": "Grass: The Big Fall",
         "kind": "grass",
         "scene": "Aspid_01",
@@ -15313,7 +15434,7 @@
         "act1Scope": true
       },
       {
-        "id": 84254261,
+        "id": 84254265,
         "name": "Grass: The Marrow Bell Bench",
         "kind": "grass",
         "scene": "Bone_01c",
@@ -15333,7 +15454,7 @@
         "act1Scope": true
       },
       {
-        "id": 84254262,
+        "id": 84254266,
         "name": "Grass: The Marrow Bellway",
         "kind": "grass",
         "scene": "Bone_05",
@@ -15352,7 +15473,7 @@
         "act1Scope": true
       },
       {
-        "id": 84254263,
+        "id": 84254267,
         "name": "Grass: The Marrow Entrance",
         "kind": "grass",
         "scene": "Bone_01",
@@ -15376,7 +15497,7 @@
         "act1Scope": true
       },
       {
-        "id": 84254264,
+        "id": 84254268,
         "name": "Grass: The Marrow Flea Caravan",
         "kind": "grass",
         "scene": "Bone_10",
@@ -15397,7 +15518,7 @@
         "act1Scope": true
       },
       {
-        "id": 84254265,
+        "id": 84254269,
         "name": "Grass: The Marrow Jail Pathway",
         "kind": "grass",
         "scene": "Bone_08",
@@ -15416,7 +15537,7 @@
         "act1Scope": true
       },
       {
-        "id": 84254266,
+        "id": 84254270,
         "name": "Grass: The Marrow Lava Docks",
         "kind": "grass",
         "scene": "Bone_09",
@@ -15436,7 +15557,7 @@
         "act1Scope": true
       },
       {
-        "id": 84254267,
+        "id": 84254271,
         "name": "Grass: The Marrow Lava Intro",
         "kind": "grass",
         "scene": "Bone_02",
@@ -15459,7 +15580,7 @@
         "act1Scope": true
       },
       {
-        "id": 84254268,
+        "id": 84254272,
         "name": "Grass: The Marrow Lower Pogo",
         "kind": "grass",
         "scene": "Bone_07",
@@ -15482,7 +15603,7 @@
         "act1Scope": true
       },
       {
-        "id": 84254269,
+        "id": 84254273,
         "name": "Grass: The Marrow Map Shop",
         "kind": "grass",
         "scene": "Bone_04",
@@ -15502,7 +15623,7 @@
         "act1Scope": true
       },
       {
-        "id": 84254270,
+        "id": 84254274,
         "name": "Grass: The Marrow Mr Burns House",
         "kind": "grass",
         "scene": "Bone_14",
@@ -15522,7 +15643,7 @@
         "act1Scope": true
       },
       {
-        "id": 84254271,
+        "id": 84254275,
         "name": "Grass: The Marrow Shaft",
         "kind": "grass",
         "scene": "Bone_03",
@@ -15544,7 +15665,7 @@
         "act1Scope": true
       },
       {
-        "id": 84254272,
+        "id": 84254276,
         "name": "Grass: The Marrow Skull Wall",
         "kind": "grass",
         "scene": "Bone_06",
@@ -15564,7 +15685,7 @@
         "act1Scope": true
       },
       {
-        "id": 84254273,
+        "id": 84254277,
         "name": "Grass: Trobbio",
         "kind": "grass",
         "scene": "Library_13",
@@ -15572,9 +15693,9 @@
         "roomName": "Trobbio",
         "area": "Whispering Vaults",
         "x": 62.0,
-        "y": 26.18,
+        "y": 28.0,
         "sceneWidth": 124.0,
-        "sceneHeight": 52.35,
+        "sceneHeight": 56.0,
         "nodes": [
           "Room Node: whispering-vaults/trobbio#bottom-left-entrance",
           "Room Node: whispering-vaults/trobbio#bottom-right"
@@ -15584,17 +15705,17 @@
         "act1Scope": false
       },
       {
-        "id": 84254274,
+        "id": 84254278,
         "name": "Grass: Trobbio Entrance",
         "kind": "grass",
         "scene": "Library_13b",
         "roomId": "whispering-vaults/trobbio-entrance",
         "roomName": "Trobbio Entrance",
         "area": "Whispering Vaults",
-        "x": 34.69,
-        "y": 12.5,
-        "sceneWidth": 69.37,
-        "sceneHeight": 25.0,
+        "x": 36.5,
+        "y": 9.0,
+        "sceneWidth": 73.0,
+        "sceneHeight": 18.0,
         "nodes": [
           "Room Node: whispering-vaults/trobbio-entrance#not-the-jump"
         ],
@@ -15603,35 +15724,35 @@
         "act1Scope": false
       },
       {
-        "id": 84254275,
+        "id": 84254279,
         "name": "Grass: Underworks Below Vaultkeeper",
         "kind": "grass",
         "scene": "Library_12b",
         "roomId": "underworks/underworks-below-vaultkeeper",
         "roomName": "Underworks Below Vaultkeeper",
         "area": "Underworks",
-        "x": 98.75,
+        "x": 99.67,
         "y": 50.0,
-        "sceneWidth": 197.51,
+        "sceneWidth": 199.35,
         "sceneHeight": 100.0,
         "nodes": [
-          "Room Node: underworks/underworks-below-vaultkeeper#left-side-shaft-exit"
+          "Room Node: underworks/underworks-below-vaultkeeper#left-exit-area"
         ],
         "act3Only": false,
         "requiresSilkSoar": false,
         "act1Scope": false
       },
       {
-        "id": 84254276,
+        "id": 84254280,
         "name": "Grass: Underworks Crushing Path",
         "kind": "grass",
         "scene": "Under_04",
         "roomId": "underworks/underworks-crushing-path",
         "roomName": "Underworks Crushing Path",
         "area": "Underworks",
-        "x": 59.05,
+        "x": 57.66,
         "y": 16.0,
-        "sceneWidth": 118.11,
+        "sceneWidth": 115.32,
         "sceneHeight": 32.0,
         "nodes": [
           "Room Node: underworks/underworks-crushing-path#top-left"
@@ -15641,16 +15762,16 @@
         "act1Scope": false
       },
       {
-        "id": 84254277,
+        "id": 84254281,
         "name": "Grass: Underworks Exhaust Organ Transit",
         "kind": "grass",
         "scene": "Library_12",
         "roomId": "underworks/underworks-exhaust-organ-transit",
         "roomName": "Underworks Exhaust Organ Transit",
         "area": "Underworks",
-        "x": 65.04,
+        "x": 66.67,
         "y": 58.0,
-        "sceneWidth": 130.08,
+        "sceneWidth": 133.34,
         "sceneHeight": 116.0,
         "nodes": [
           "Room Node: underworks/underworks-exhaust-organ-transit#lower-left"
@@ -15660,7 +15781,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254278,
+        "id": 84254282,
         "name": "Grass: Underworks Wisp Thicket Passage",
         "kind": "grass",
         "scene": "Under_23",
@@ -15668,9 +15789,9 @@
         "roomName": "Underworks Wisp Thicket Passage",
         "area": "Underworks",
         "x": 80.0,
-        "y": 15.86,
+        "y": 13.71,
         "sceneWidth": 160.0,
-        "sceneHeight": 31.72,
+        "sceneHeight": 27.43,
         "nodes": [
           "Room Node: underworks/underworks-wisp-thicket-passage#lower-flea-corridor"
         ],
@@ -15679,7 +15800,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254279,
+        "id": 84254283,
         "name": "Grass: Vaultkeeper Cauldron Entrance",
         "kind": "grass",
         "scene": "Library_10",
@@ -15699,7 +15820,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254280,
+        "id": 84254284,
         "name": "Grass: Vaults & Bellway Cauldron Entrance",
         "kind": "grass",
         "scene": "Library_11",
@@ -15707,18 +15828,18 @@
         "roomName": "Vaults & Bellway Cauldron Entrance",
         "area": "Underworks",
         "x": 22.5,
-        "y": 129.94,
+        "y": 134.46,
         "sceneWidth": 45.0,
-        "sceneHeight": 259.88,
+        "sceneHeight": 268.92,
         "nodes": [
-          "Room Node: underworks/vaults-bellay-cauldron-entrance#elevator-shaft"
+          "Room Node: underworks/vaults-bellay-cauldron-entrance#elevator-shaft-entrance"
         ],
         "act3Only": false,
         "requiresSilkSoar": false,
         "act1Scope": false
       },
       {
-        "id": 84254281,
+        "id": 84254285,
         "name": "Grass: Verdania Big Button Room",
         "kind": "grass",
         "scene": "Clover_18",
@@ -15740,7 +15861,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254282,
+        "id": 84254286,
         "name": "Grass: Verdania Big Room",
         "kind": "grass",
         "scene": "Clover_02c",
@@ -15764,7 +15885,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254283,
+        "id": 84254287,
         "name": "Grass: Verdania Capital",
         "kind": "grass",
         "scene": "Clover_04b",
@@ -15786,7 +15907,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254284,
+        "id": 84254288,
         "name": "Grass: Verdania Cloverstag Steps",
         "kind": "grass",
         "scene": "Clover_16",
@@ -15810,7 +15931,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254285,
+        "id": 84254289,
         "name": "Grass: Verdania Entrance",
         "kind": "grass",
         "scene": "Clover_01b",
@@ -15830,7 +15951,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254286,
+        "id": 84254290,
         "name": "Grass: Verdania Kindanir Egg Room",
         "kind": "grass",
         "scene": "Clover_11",
@@ -15849,7 +15970,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254287,
+        "id": 84254291,
         "name": "Grass: Verdania Left Side Essence Shrine",
         "kind": "grass",
         "scene": "Clover_21",
@@ -15870,7 +15991,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254288,
+        "id": 84254292,
         "name": "Grass: Verdania Left Side Tall Room",
         "kind": "grass",
         "scene": "Clover_05c",
@@ -15893,7 +16014,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254289,
+        "id": 84254293,
         "name": "Grass: Verdania Right Side Tall Room",
         "kind": "grass",
         "scene": "Clover_03",
@@ -15916,7 +16037,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254290,
+        "id": 84254294,
         "name": "Grass: Verdania Top Room",
         "kind": "grass",
         "scene": "Clover_06",
@@ -15938,7 +16059,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254291,
+        "id": 84254295,
         "name": "Grass: Voltnest",
         "kind": "grass",
         "scene": "Coral_29",
@@ -15957,7 +16078,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254292,
+        "id": 84254296,
         "name": "Grass: Weavenest Absolom",
         "kind": "grass",
         "scene": "Abyss_08",
@@ -15977,7 +16098,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254293,
+        "id": 84254297,
         "name": "Grass: Weavenest Atla Bench",
         "kind": "grass",
         "scene": "Weave_07",
@@ -15996,7 +16117,7 @@
         "act1Scope": true
       },
       {
-        "id": 84254294,
+        "id": 84254298,
         "name": "Grass: Weavenest Atla Entrance",
         "kind": "grass",
         "scene": "Weave_04",
@@ -16015,7 +16136,7 @@
         "act1Scope": true
       },
       {
-        "id": 84254295,
+        "id": 84254299,
         "name": "Grass: Weavenest Atla Eva",
         "kind": "grass",
         "scene": "Weave_10",
@@ -16035,7 +16156,7 @@
         "act1Scope": true
       },
       {
-        "id": 84254296,
+        "id": 84254300,
         "name": "Grass: Weavenest Atla Grotto",
         "kind": "grass",
         "scene": "Weave_03",
@@ -16058,7 +16179,7 @@
         "act1Scope": true
       },
       {
-        "id": 84254297,
+        "id": 84254301,
         "name": "Grass: Weavenest Atla Hallway",
         "kind": "grass",
         "scene": "Weave_13",
@@ -16077,7 +16198,7 @@
         "act1Scope": true
       },
       {
-        "id": 84254298,
+        "id": 84254302,
         "name": "Grass: Weavenest Atla Lore",
         "kind": "grass",
         "scene": "Weave_08",
@@ -16097,7 +16218,7 @@
         "act1Scope": true
       },
       {
-        "id": 84254299,
+        "id": 84254303,
         "name": "Grass: Weavenest Atla Power Room",
         "kind": "grass",
         "scene": "Weave_12",
@@ -16116,7 +16237,7 @@
         "act1Scope": true
       },
       {
-        "id": 84254300,
+        "id": 84254304,
         "name": "Grass: Weavenest Atla Snare",
         "kind": "grass",
         "scene": "Weave_14",
@@ -16135,7 +16256,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254301,
+        "id": 84254305,
         "name": "Grass: Weavenest Atla Spool",
         "kind": "grass",
         "scene": "Weave_11",
@@ -16154,7 +16275,7 @@
         "act1Scope": true
       },
       {
-        "id": 84254302,
+        "id": 84254306,
         "name": "Grass: Weavenest Atla Teleporter",
         "kind": "grass",
         "scene": "Weave_02",
@@ -16174,7 +16295,7 @@
         "act1Scope": true
       },
       {
-        "id": 84254303,
+        "id": 84254307,
         "name": "Grass: Weaver Jail Lore Room",
         "kind": "grass",
         "scene": "Cradle_02b",
@@ -16193,21 +16314,20 @@
         "act1Scope": false
       },
       {
-        "id": 84254304,
+        "id": 84254308,
         "name": "Grass: Whispering Vaults Bench",
         "kind": "grass",
         "scene": "Library_08",
         "roomId": "whispering-vaults/whispering-vaults-bench",
         "roomName": "Whispering Vaults Bench",
         "area": "Whispering Vaults",
-        "x": 55.72,
-        "y": 17.8,
-        "sceneWidth": 111.43,
-        "sceneHeight": 35.59,
+        "x": 57.5,
+        "y": 19.5,
+        "sceneWidth": 115.0,
+        "sceneHeight": 39.0,
         "nodes": [
           "Room Node: whispering-vaults/whispering-vaults-bench#bench-room",
           "Room Node: whispering-vaults/whispering-vaults-bench#cardinius",
-          "Room Node: whispering-vaults/whispering-vaults-bench#cylinder",
           "Room Node: whispering-vaults/whispering-vaults-bench#side-room"
         ],
         "act3Only": false,
@@ -16215,7 +16335,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254305,
+        "id": 84254309,
         "name": "Grass: Whispering Vaults East To West",
         "kind": "grass",
         "scene": "Library_05",
@@ -16236,7 +16356,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254306,
+        "id": 84254310,
         "name": "Grass: Whispering Vaults Flea Shaft",
         "kind": "grass",
         "scene": "Library_01",
@@ -16248,15 +16368,14 @@
         "sceneWidth": 60.0,
         "sceneHeight": 112.0,
         "nodes": [
-          "Room Node: whispering-vaults/whispering-vaults-flea-shaft#bottom",
-          "Room Node: whispering-vaults/whispering-vaults-flea-shaft#lower-platforms"
+          "Room Node: whispering-vaults/whispering-vaults-flea-shaft#cl-platform"
         ],
         "act3Only": false,
         "requiresSilkSoar": false,
         "act1Scope": false
       },
       {
-        "id": 84254307,
+        "id": 84254311,
         "name": "Grass: Whispering Vaults Hell",
         "kind": "grass",
         "scene": "Library_04",
@@ -16276,18 +16395,19 @@
         "act1Scope": false
       },
       {
-        "id": 84254308,
+        "id": 84254312,
         "name": "Grass: Whispering Vaults Jumps",
         "kind": "grass",
         "scene": "Library_09",
         "roomId": "whispering-vaults/whispering-vaults-jumps",
         "roomName": "Whispering Vaults Jumps",
         "area": "Whispering Vaults",
-        "x": 73.91,
-        "y": 49.11,
-        "sceneWidth": 147.81,
-        "sceneHeight": 98.22,
+        "x": 80.0,
+        "y": 52.33,
+        "sceneWidth": 160.0,
+        "sceneHeight": 104.65,
         "nodes": [
+          "Room Node: whispering-vaults/whispering-vaults-jumps#left-entry",
           "Room Node: whispering-vaults/whispering-vaults-jumps#room-with-stuff"
         ],
         "act3Only": false,
@@ -16295,7 +16415,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254309,
+        "id": 84254313,
         "name": "Grass: Whispering Vaults Music Box",
         "kind": "grass",
         "scene": "Library_16",
@@ -16314,38 +16434,38 @@
         "act1Scope": false
       },
       {
-        "id": 84254310,
+        "id": 84254314,
         "name": "Grass: Whispering Vaults Silkeater",
         "kind": "grass",
         "scene": "Library_14",
         "roomId": "whispering-vaults/whispering-vaults-silkeater",
         "roomName": "Whispering Vaults Silkeater",
         "area": "Whispering Vaults",
-        "x": 32.5,
-        "y": 9.46,
-        "sceneWidth": 65.0,
-        "sceneHeight": 18.91,
+        "x": 30.0,
+        "y": 10.0,
+        "sceneWidth": 60.0,
+        "sceneHeight": 20.0,
         "nodes": [
-          "Room Node: whispering-vaults/whispering-vaults-silkeater#the-room"
+          "Room Node: whispering-vaults/whispering-vaults-silkeater#silkeater"
         ],
         "act3Only": false,
         "requiresSilkSoar": false,
         "act1Scope": false
       },
       {
-        "id": 84254311,
+        "id": 84254315,
         "name": "Grass: Whispering Vaults Totally Not White Palace",
         "kind": "grass",
         "scene": "Library_07",
         "roomId": "whispering-vaults/whispering-vaults-palace",
         "roomName": "Whispering Vaults Totally Not White Palace",
         "area": "Whispering Vaults",
-        "x": 38.2,
+        "x": 39.5,
         "y": 86.0,
-        "sceneWidth": 76.4,
+        "sceneWidth": 79.0,
         "sceneHeight": 172.0,
         "nodes": [
-          "Room Node: whispering-vaults/whispering-vaults-palace#collectibles-tm",
+          "Room Node: whispering-vaults/whispering-vaults-palace#collectibles-2-tm",
           "Room Node: whispering-vaults/whispering-vaults-palace#down-we-go"
         ],
         "act3Only": false,
@@ -16353,26 +16473,27 @@
         "act1Scope": false
       },
       {
-        "id": 84254312,
+        "id": 84254316,
         "name": "Grass: Whispering Vaults Vaultborn Lever",
         "kind": "grass",
         "scene": "Library_15",
         "roomId": "whispering-vaults/whispering-vaults-vaultborn-lever",
         "roomName": "Whispering Vaults Vaultborn Lever",
         "area": "Whispering Vaults",
-        "x": 0.5,
-        "y": 0.5,
-        "sceneWidth": 1.0,
-        "sceneHeight": 1.0,
+        "x": 45.0,
+        "y": 12.5,
+        "sceneWidth": 90.0,
+        "sceneHeight": 25.0,
         "nodes": [
-          "Room Node: whispering-vaults/whispering-vaults-vaultborn-lever#room"
+          "Room Node: whispering-vaults/whispering-vaults-vaultborn-lever#entry",
+          "Room Node: whispering-vaults/whispering-vaults-vaultborn-lever#lever-room"
         ],
         "act3Only": false,
         "requiresSilkSoar": false,
         "act1Scope": false
       },
       {
-        "id": 84254313,
+        "id": 84254317,
         "name": "Grass: Whiteward Descent",
         "kind": "grass",
         "scene": "Ward_06",
@@ -16391,7 +16512,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254314,
+        "id": 84254318,
         "name": "Grass: Whiteward Descent Connection",
         "kind": "grass",
         "scene": "Ward_03",
@@ -16410,7 +16531,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254315,
+        "id": 84254319,
         "name": "Grass: Whiteward Entrance",
         "kind": "grass",
         "scene": "Ward_01",
@@ -16431,7 +16552,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254316,
+        "id": 84254320,
         "name": "Grass: Whiteward Junk Dump",
         "kind": "grass",
         "scene": "Ward_07",
@@ -16450,7 +16571,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254317,
+        "id": 84254321,
         "name": "Grass: Whiteward Long Horizontal",
         "kind": "grass",
         "scene": "Ward_05",
@@ -16469,26 +16590,26 @@
         "act1Scope": false
       },
       {
-        "id": 84254318,
+        "id": 84254322,
         "name": "Grass: Whiteward Sherma Gauntlet",
         "kind": "grass",
         "scene": "Ward_09",
         "roomId": "whiteward/whiteward-sherma-gauntlet",
         "roomName": "Whiteward Sherma Gauntlet",
         "area": "Whiteward",
-        "x": 0.5,
-        "y": 0.5,
-        "sceneWidth": 1.0,
-        "sceneHeight": 1.0,
+        "x": 36.0,
+        "y": 9.0,
+        "sceneWidth": 72.0,
+        "sceneHeight": 18.0,
         "nodes": [
-          "Room Node: whiteward/whiteward-sherma-gauntlet#room"
+          "Room Node: whiteward/whiteward-sherma-gauntlet#entry"
         ],
         "act3Only": false,
         "requiresSilkSoar": false,
         "act1Scope": false
       },
       {
-        "id": 84254319,
+        "id": 84254323,
         "name": "Grass: Whiteward Silkeater",
         "kind": "grass",
         "scene": "Ward_04",
@@ -16507,7 +16628,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254320,
+        "id": 84254324,
         "name": "Grass: Whiteward Tunnel Room",
         "kind": "grass",
         "scene": "Ward_02b",
@@ -16528,7 +16649,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254321,
+        "id": 84254325,
         "name": "Grass: Whiteward Unravelled Arena Room",
         "kind": "grass",
         "scene": "Ward_02",
@@ -16550,7 +16671,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254322,
+        "id": 84254326,
         "name": "Grass: Wisp Thicket Bench",
         "kind": "grass",
         "scene": "Wisp_04",
@@ -16571,7 +16692,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254323,
+        "id": 84254327,
         "name": "Grass: Wisp Thicket Cave",
         "kind": "grass",
         "scene": "Wisp_09",
@@ -16590,7 +16711,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254324,
+        "id": 84254328,
         "name": "Grass: Wisp Thicket Grounds",
         "kind": "grass",
         "scene": "Wisp_02",
@@ -16612,7 +16733,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254325,
+        "id": 84254329,
         "name": "Grass: Wisp Thicket Secret Path",
         "kind": "grass",
         "scene": "Wisp_05",
@@ -16631,7 +16752,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254326,
+        "id": 84254330,
         "name": "Grass: Wisp Thicket Shaft",
         "kind": "grass",
         "scene": "Wisp_08",
@@ -16652,7 +16773,7 @@
         "act1Scope": false
       },
       {
-        "id": 84254327,
+        "id": 84254331,
         "name": "Grass: Witch Chapel",
         "kind": "grass",
         "scene": "Shellwood_25b",
@@ -16671,26 +16792,26 @@
         "act1Scope": true
       },
       {
-        "id": 84254328,
+        "id": 84254332,
         "name": "Grass: Wormways Craggler Hallway",
         "kind": "grass",
         "scene": "Crawl_04",
         "roomId": "wormways/wormways-craggler-hallway",
         "roomName": "Wormways Craggler Hallway",
         "area": "Wormways",
-        "x": 0.5,
-        "y": 0.5,
-        "sceneWidth": 1.0,
-        "sceneHeight": 1.0,
+        "x": 82.5,
+        "y": 10.0,
+        "sceneWidth": 165.0,
+        "sceneHeight": 20.0,
         "nodes": [
-          "Room Node: wormways/wormways-craggler-hallway#room"
+          "Room Node: wormways/wormways-craggler-hallway#crab-street"
         ],
         "act3Only": false,
         "requiresSilkSoar": false,
         "act1Scope": true
       },
       {
-        "id": 84254329,
+        "id": 84254333,
         "name": "Grass: Wormways Flea Rescue",
         "kind": "grass",
         "scene": "Crawl_06",
@@ -16710,35 +16831,35 @@
         "act1Scope": true
       },
       {
-        "id": 84254330,
+        "id": 84254334,
         "name": "Grass: Wormways Laboratory",
         "kind": "grass",
         "scene": "Crawl_08",
         "roomId": "wormways/wormways-laboratory",
         "roomName": "Wormways Laboratory",
         "area": "Wormways",
-        "x": 0.5,
-        "y": 0.5,
-        "sceneWidth": 1.0,
-        "sceneHeight": 1.0,
+        "x": 50.5,
+        "y": 11.0,
+        "sceneWidth": 101.0,
+        "sceneHeight": 22.0,
         "nodes": [
-          "Room Node: wormways/wormways-laboratory#room"
+          "Room Node: wormways/wormways-laboratory#zyolotl-lab"
         ],
         "act3Only": false,
         "requiresSilkSoar": false,
         "act1Scope": true
       },
       {
-        "id": 84254331,
+        "id": 84254335,
         "name": "Grass: Wormways Lower East",
         "kind": "grass",
         "scene": "Crawl_07",
         "roomId": "wormways/wormways-lower-east",
         "roomName": "Wormways Lower East",
         "area": "Wormways",
-        "x": 43.0,
+        "x": 40.16,
         "y": 27.68,
-        "sceneWidth": 86.0,
+        "sceneWidth": 80.33,
         "sceneHeight": 55.36,
         "nodes": [
           "Room Node: wormways/wormways-lower-east#left-exit-area"
@@ -16748,7 +16869,7 @@
         "act1Scope": true
       },
       {
-        "id": 84254332,
+        "id": 84254336,
         "name": "Grass: Wormways Lower West",
         "kind": "grass",
         "scene": "Crawl_09",
@@ -16760,14 +16881,15 @@
         "sceneWidth": 150.0,
         "sceneHeight": 54.84,
         "nodes": [
-          "Room Node: wormways/wormways-lower-west#left-exit-shaft"
+          "Room Node: wormways/wormways-lower-west#left-exit-shaft",
+          "Room Node: wormways/wormways-lower-west#lower-tunnels"
         ],
         "act3Only": false,
         "requiresSilkSoar": false,
         "act1Scope": true
       },
       {
-        "id": 84254333,
+        "id": 84254337,
         "name": "Grass: Wormways Middle",
         "kind": "grass",
         "scene": "Crawl_03b",
@@ -16786,7 +16908,7 @@
         "act1Scope": true
       },
       {
-        "id": 84254334,
+        "id": 84254338,
         "name": "Grass: Wormways Shaft",
         "kind": "grass",
         "scene": "Crawl_02",
@@ -16805,7 +16927,7 @@
         "act1Scope": true
       },
       {
-        "id": 84254335,
+        "id": 84254339,
         "name": "Grass: Wormways Upper East",
         "kind": "grass",
         "scene": "Crawl_01",
@@ -16813,22 +16935,22 @@
         "roomName": "Wormways Upper East",
         "area": "Wormways",
         "x": 73.09,
-        "y": 62.66,
+        "y": 59.92,
         "sceneWidth": 146.19,
-        "sceneHeight": 125.32,
+        "sceneHeight": 119.84,
         "nodes": [
-          "Room Node: wormways/wormways-upper-east#abyss-crossing",
-          "Room Node: wormways/wormways-upper-east#central-elevator",
+          "Room Node: wormways/wormways-upper-east#elevator-passage",
           "Room Node: wormways/wormways-upper-east#pilgrim-grave",
           "Room Node: wormways/wormways-upper-east#shakra-camp",
-          "Room Node: wormways/wormways-upper-east#spike-abyss"
+          "Room Node: wormways/wormways-upper-east#shakra-camp-crawlspace",
+          "Room Node: wormways/wormways-upper-east#spike-abyss-exit"
         ],
         "act3Only": false,
         "requiresSilkSoar": false,
         "act1Scope": true
       },
       {
-        "id": 84254336,
+        "id": 84254340,
         "name": "Grass: Wormways Upper West",
         "kind": "grass",
         "scene": "Crawl_03",
@@ -16848,26 +16970,26 @@
         "act1Scope": true
       },
       {
-        "id": 84254337,
+        "id": 84254341,
         "name": "Grass: Wormways Zango Arena",
         "kind": "grass",
         "scene": "Crawl_10",
         "roomId": "wormways/wormways-zango-arena",
         "roomName": "Wormways Zango Arena",
         "area": "Wormways",
-        "x": 0.5,
-        "y": 0.5,
-        "sceneWidth": 1.0,
-        "sceneHeight": 1.0,
+        "x": 26.5,
+        "y": 9.03,
+        "sceneWidth": 53.0,
+        "sceneHeight": 18.06,
         "nodes": [
-          "Room Node: wormways/wormways-zango-arena#room"
+          "Room Node: wormways/wormways-zango-arena#zango-s-rest"
         ],
         "act3Only": false,
         "requiresSilkSoar": false,
         "act1Scope": true
       },
       {
-        "id": 84254338,
+        "id": 84254342,
         "name": "Grass: Yarnaby Place",
         "kind": "grass",
         "scene": "Wisp_03",
@@ -16887,7 +17009,7 @@
         "act1Scope": true
       },
       {
-        "id": 84254339,
+        "id": 84254343,
         "name": "Grass: shellwood Far Left Tall Room",
         "kind": "grass",
         "scene": "Shellwood_04c",
@@ -16906,7 +17028,7 @@
         "act1Scope": true
       },
       {
-        "id": 84254340,
+        "id": 84254344,
         "name": "Grass: shellwood Shakra",
         "kind": "grass",
         "scene": "Shellwood_16",

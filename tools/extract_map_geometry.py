@@ -58,6 +58,12 @@ SS_AREA_NAMES = {
     "Crawl": "Wormways",
     "Dock": "Deep Docks",
     "Weavehome": "Weavenest",
+    "Pharloom_Bay": "Pharloom Bay",
+    "Galleon": "The Dauntilus",
+    "Undersea": "Gamorga",
+    "BlueIsland": "Gamorga",
+    "Bay_Fort": "Scourer's Fort",
+    "Kelp_Forest": "Drowned Depths",
     "Ant": "Hunter's March",
     "Wilds": "Far Fields",
     "Greymoor": "Greymoor",
@@ -85,6 +91,14 @@ SS_AREA_NAMES = {
     "Abyss": "The Abyss",
     "Surface": "The Cradle",
 }
+
+SS_NESTED_AREAS = {"Undersea", "BlueIsland", "Bay_Fort", "Kelp_Forest", "Galleon"}
+
+# The Sea of Sorrow zones beyond the coast share one patch of map space in game
+# (each is its own map layer). The atlas lays them out side by side, east of
+# Pharloom Bay, top to bottom in this order.
+SS_SEA_LAYOUT = ("Scourer's Fort", "Gamorga", "The Dauntilus", "Drowned Depths")
+SS_SEA_GAP = 1.2
 
 SS_SKIP_PARENTS = {
     "Pan Audio Loop",
@@ -268,6 +282,9 @@ WHITE_PALACE_ROUTES = [
 def _should_skip_child(name: str) -> bool:
     if not name:
         return True
+    # Sea of Sorrow "_sub" children mark submersible stops, not rooms.
+    if name.lower().endswith("_sub"):
+        return True
     return any(tok in name for tok in SKIP_CHILD_SUBSTRINGS)
 
 
@@ -424,46 +441,83 @@ def extract_ss(steam_common: Path) -> dict:
         asx = area_tr.m_LocalScale.x
         asy = area_tr.m_LocalScale.y
 
-        for gch in area_tr.m_Children:
-            room_tr = gch.read()
-            room_go = room_tr.m_GameObject.read()
-            name = room_go.m_Name
-            if _should_skip_child(name):
-                continue
-            sr = next(
-                (c.component.read() for c in room_go.m_Component if c.component.type.name == "SpriteRenderer"),
-                None,
-            )
-            wx = ax + room_tr.m_LocalPosition.x * asx
-            wy = ay + room_tr.m_LocalPosition.y * asy
-            sx = asx * room_tr.m_LocalScale.x
-            sy = asy * room_tr.m_LocalScale.y
-
-            if sr is not None and sr.m_Sprite.path_id in sprites:
-                sprite = sprites[sr.m_Sprite.path_id]
-                cx, cy, w, h = _sprite_bounds_world(sprite, wx, wy, sx, sy)
-            else:
-                # Some unmapped/dust-maze rooms have transforms without sprites.
-                if not re.match(r"^[A-Z][a-zA-Z]+_[0-9A-Za-z_]+$", name):
+        # Sea of Sorrow areas group their rooms one level deeper (island or ship
+        # containers without a sprite), so walk spriteless groups that have children.
+        stack = [(area_tr, ax, ay, asx, asy)]
+        while stack:
+            parent_tr, px, py, psx, psy = stack.pop()
+            for gch in parent_tr.m_Children:
+                room_tr = gch.read()
+                room_go = room_tr.m_GameObject.read()
+                name = room_go.m_Name
+                if _should_skip_child(name):
                     continue
-                cx, cy, w, h = wx, wy, 0.85, 0.55
+                sr = next(
+                    (c.component.read() for c in room_go.m_Component if c.component.type.name == "SpriteRenderer"),
+                    None,
+                )
+                wx = px + room_tr.m_LocalPosition.x * psx
+                wy = py + room_tr.m_LocalPosition.y * psy
+                sx = psx * room_tr.m_LocalScale.x
+                sy = psy * room_tr.m_LocalScale.y
 
-            if w < 0.08 or h < 0.08:
-                continue
+                if sr is not None and sr.m_Sprite.path_id in sprites:
+                    sprite = sprites[sr.m_Sprite.path_id]
+                    cx, cy, w, h = _sprite_bounds_world(sprite, wx, wy, sx, sy)
+                elif raw_area in SS_NESTED_AREAS and room_tr.m_Children:
+                    stack.append((room_tr, wx, wy, sx, sy))
+                    continue
+                else:
+                    # Some unmapped/dust-maze rooms have transforms without sprites.
+                    if not re.match(r"^[A-Z][a-zA-Z]+_[0-9A-Za-z_]+$", name):
+                        continue
+                    cx, cy, w, h = wx, wy, 0.85, 0.55
 
-            area = _ss_area_from_scene(name, default_area)
-            prev = rooms.get(name)
-            if prev is None or (w * h > prev["w"] * prev["h"]):
-                rooms[name] = {
-                    "id": name,
-                    "area": area,
-                    "x": _r(cx),
-                    "y": _r(cy),
-                    "w": _r(w),
-                    "h": _r(h),
-                }
+                if w < 0.08 or h < 0.08:
+                    continue
 
+                area = _ss_area_from_scene(name, default_area)
+                prev = rooms.get(name)
+                if prev is None or (w * h > prev["w"] * prev["h"]):
+                    rooms[name] = {
+                        "id": name,
+                        "area": area,
+                        "x": _r(cx),
+                        "y": _r(cy),
+                        "w": _r(w),
+                        "h": _r(h),
+                    }
+
+    _layout_sea_zones(rooms)
     return {"rooms": [rooms[k] for k in sorted(rooms)]}
+
+
+def _layout_sea_zones(rooms: dict[str, dict]) -> None:
+    def bounds(items: list[dict]) -> tuple[float, float, float, float]:
+        return (
+            min(r["x"] - r["w"] / 2 for r in items),
+            max(r["x"] + r["w"] / 2 for r in items),
+            min(r["y"] - r["h"] / 2 for r in items),
+            max(r["y"] + r["h"] / 2 for r in items),
+        )
+
+    coast = [r for r in rooms.values() if r["area"] == "Pharloom Bay"]
+    if not coast:
+        return
+    _, coast_right, _, coast_top = bounds(coast)
+    left = coast_right + SS_SEA_GAP
+    top = coast_top
+    for area in SS_SEA_LAYOUT:
+        members = [r for r in rooms.values() if r["area"] == area]
+        if not members:
+            continue
+        x0, _, _, y1 = bounds(members)
+        dx, dy = left - x0, top - y1
+        for r in members:
+            r["x"] = _r(r["x"] + dx)
+            r["y"] = _r(r["y"] + dy)
+        _, _, y0, _ = bounds(members)
+        top = y0 - SS_SEA_GAP
 
 
 def main() -> None:
