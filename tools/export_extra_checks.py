@@ -375,7 +375,7 @@ def _ss_room_dimensions(room: dict[str, Any]) -> tuple[float, float]:
 
 
 def _extract_ss(steam_common: Path, geom: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
-    UnityPy.config.FALLBACK_UNITY_VERSION = "6000.0.50f1"
+    UnityPy.config.FALLBACK_UNITY_VERSION = "6000.0.61f1"
     ss_aa = (
         steam_common
         / "Hollow Knight Silksong"

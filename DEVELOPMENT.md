@@ -106,7 +106,7 @@ Silksong stores most assets in Addressables bundles under `Hollow Knight Silkson
 
 ```python
 import UnityPy
-UnityPy.config.FALLBACK_UNITY_VERSION = "6000.0.50f1"
+UnityPy.config.FALLBACK_UNITY_VERSION = "6000.0.61f1"
 ```
 
 Hollow Knight's assets are in `hollow_knight_Data\resources.assets` and `sharedassets*.assets` and load without that setting. Extracted files stay in `local/`.

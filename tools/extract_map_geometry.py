@@ -381,7 +381,7 @@ def _ss_area_from_scene(scene_name: str, default_area: str) -> str:
 
 
 def extract_ss(steam_common: Path) -> dict:
-    UnityPy.config.FALLBACK_UNITY_VERSION = "6000.0.50f1"
+    UnityPy.config.FALLBACK_UNITY_VERSION = "6000.0.61f1"
     aa = (
         steam_common
         / "Hollow Knight Silksong"

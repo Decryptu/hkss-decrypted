@@ -57,7 +57,7 @@ impl Game {
     pub fn tested_build(self) -> &'static str {
         match self {
             Game::HollowKnight => "22529139",
-            Game::Silksong => "22479045",
+            Game::Silksong => "27374781",
         }
     }
 }

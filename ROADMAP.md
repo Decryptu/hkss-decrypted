@@ -19,7 +19,7 @@ In priority order. Check the licence of any mod before porting its code.
 
 ## Decisions
 
-- Target the current Steam builds (Hollow Knight 1.5.12620, Silksong 1.0.30000), not the legacy 1.5.78 modding branch.
+- Target the current Steam builds (Hollow Knight 1.5.12620, Silksong 1.1.33404), not the legacy 1.5.78 modding branch.
 - BepInEx 5 x64 for both games; HK Modding API features are rebuilt on MonoMod/HarmonyX.
 - One Archipelago game (`Hollow Knight x Silksong`) with game-prefixed names and a fixed ID block per game.
 - One unified codebase: existing mods are never dependencies. Port upstream code file by file with provenance headers; never merge upstream history. LGPL-2.1 code stays in separate assemblies.

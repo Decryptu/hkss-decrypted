@@ -9,8 +9,8 @@ This document records the design decisions. It describes the target; sections ma
 | | Hollow Knight | Hollow Knight: Silksong |
 |---|---|---|
 | Steam app ID | `367520` | `1030300` |
-| Version targeted | 1.5.12620 (current Steam build) | 1.0.30000 (current Steam build) |
-| Engine | Unity `6000.0.61f1`, Mono, x64 | Unity `6000.0.50f1`, Mono, x64 |
+| Version targeted | 1.5.12620 (current Steam build) | 1.1.33404 (current Steam build, Sea of Sorrow) |
+| Engine | Unity `6000.0.61f1`, Mono, x64 | Unity `6000.0.61f1`, Mono, x64 |
 | Executable | `hollow_knight.exe` | `Hollow Knight Silksong.exe` |
 | Saves | `%USERPROFILE%\AppData\LocalLow\Team Cherry\Hollow Knight\userN.dat` | `...\Team Cherry\Hollow Knight Silksong\<steamid>\userN.dat` |
 | Existing randomizer | Archipelago.HollowKnight (MIT) on ItemChanger, RandomizerMod, MenuChanger, Benchwarp (LGPL-2.1) and the HK Modding API | [Silksong Decrypted](https://github.com/Decryptu/silksong-decrypted) (MIT) on BepInEx 5 |
