@@ -1,4 +1,4 @@
-// Ported from Decryptu/silksong-decrypted, src/SilksongRandomizer/Patches/QuillPatches.cs, commit 34857d0 (MIT)
+// Based on BatAtVideoGames' Silksong Archipelago Randomizer, src/SilksongRandomizer/Patches/QuillPatches.cs (MIT)
 #nullable disable
 using System;
 using System.Collections.Generic;

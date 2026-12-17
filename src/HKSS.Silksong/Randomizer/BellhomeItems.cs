@@ -1,4 +1,4 @@
-// Ported from Decryptu/silksong-decrypted, src/SilksongRandomizer/BellhomeItems.cs, commit 34857d0 (MIT)
+// Based on BatAtVideoGames' Silksong Archipelago Randomizer, src/SilksongRandomizer/BellhomeItems.cs (MIT)
 #nullable disable
 using System;
 using System.Collections;

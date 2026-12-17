@@ -1,4 +1,4 @@
-// Ported from Decryptu/silksong-decrypted, src/SilksongRandomizer/Patches/ArchipelagoJsonCompatibilityPatches.cs, commit 34857d0 (MIT)
+// Based on BatAtVideoGames' Silksong Archipelago Randomizer, src/SilksongRandomizer/Patches/ArchipelagoJsonCompatibilityPatches.cs (MIT)
 #nullable disable
 using Archipelago.MultiClient.Net;
 using Archipelago.MultiClient.Net.Converters;

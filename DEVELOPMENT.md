@@ -12,7 +12,7 @@ Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) first. This file covers the lo
 | `local/` | Ignored: reference checkouts, decompiled code, extracted assets, save backups |
 | `src/`, `tests/` | Plugins, shared code and tests, see the architecture's [layout](docs/ARCHITECTURE.md#2-one-codebase-shared-as-far-as-possible) |
 | `launcher/` | HKSS Launcher (Tauri 2) |
-| `apworld/hkss/` | Combined Archipelago world (`hk/` and `silksong/` are vendored at build time) |
+| `apworld/hkss/` | Combined Archipelago world (`silksong/` is HKSS source; `hk/` is vendored from Archipelago at build time) |
 
 ## Requirements
 
@@ -30,13 +30,13 @@ pwsh tools/fetch-references.ps1
 pwsh tools/backup-saves.ps1
 ```
 
-`fetch-references.ps1` clones the upstream projects we port from into `local/reference/`: the Hollow Knight Archipelago client, ItemChanger, RandomizerMod, RandomizerCore, MenuChanger, Benchwarp, the HK Modding API (to see which hooks we must rebuild), Silksong Decrypted, and Archipelago 0.6.8's `worlds/hk`.
+`fetch-references.ps1` clones the upstream projects we port from into `local/reference/`: the Hollow Knight Archipelago client, ItemChanger, RandomizerMod, RandomizerCore, MenuChanger, Benchwarp, the HK Modding API (to see which hooks we must rebuild), BatAtVideoGames' Silksong Archipelago Randomizer, and Archipelago 0.6.8's `worlds/hk`.
 
 ## Building and running
 
 ```powershell
 dotnet test tests/HKSS.Core.Tests
-python tools/build_apworld.py                # vendors worlds/hk and silksong into dist/hkss.apworld
+python tools/build_apworld.py                # vendors worlds/hk and builds dist/hkss.apworld
 python tools/test_apworld.py                 # verifies IDs, archive, solo and multiworld generation on AP 0.6.8 (cases run in parallel; --jobs N, --only <case,...>)
 python tools/export_cross_game_areas.py      # sealable areas and their scenes (apworld/hkss/cross_game_areas.json); --check verifies
 pwsh tools/build-payload.ps1                 # BepInEx and both plugins into local/payload
@@ -113,10 +113,10 @@ Hollow Knight's assets are in `hollow_knight_Data\resources.assets` and `shareda
 
 ## Save safety
 
-Both games keep saves under `%USERPROFILE%\AppData\LocalLow\Team Cherry\`. Other projects (Silksong Decrypted) test against the same folders.
+Both games keep saves under `%USERPROFILE%\AppData\LocalLow\Team Cherry\`. Other projects test against the same folders.
 
 - Run `tools/backup-saves.ps1` before any test that can write saves. It copies both folders into `local/saves/<timestamp>/` and never writes to the live folders.
-- Never write, delete or load-and-save another player's or project's files: vanilla `userN.dat`, Silksong Decrypted's `userN.randomizersave`, `userN.randomizerdata` and `randomizer_userN_*.dat`.
+- Never write, delete or load-and-save another player's or project's files: vanilla `userN.dat`, the standalone Silksong randomizer's `userN.randomizersave`, `userN.randomizerdata` and `randomizer_userN_*.dat`.
 - HKSS code writes only inside its own run folders ([saves](docs/ARCHITECTURE.md#5-saves)).
 - Restore by hand with both games closed, copying back only the files you changed.
 

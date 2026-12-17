@@ -1,4 +1,4 @@
-// Ported from Decryptu/silksong-decrypted, src/SilksongRandomizer/AlphabetMode/AlphabetTextFilter.cs, commit 34857d0 (MIT)
+// Based on BatAtVideoGames' Silksong Archipelago Randomizer, src/SilksongRandomizer/AlphabetMode/AlphabetTextFilter.cs (MIT)
 #nullable disable
 using System;
 using System.Text;

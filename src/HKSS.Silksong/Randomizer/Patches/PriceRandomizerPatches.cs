@@ -1,4 +1,4 @@
-// Ported from Decryptu/silksong-decrypted, src/SilksongRandomizer/Patches/PriceRandomizerPatches.cs, commit 34857d0 (MIT)
+// Based on BatAtVideoGames' Silksong Archipelago Randomizer, src/SilksongRandomizer/Patches/PriceRandomizerPatches.cs (MIT)
 #nullable disable
 using HarmonyLib;
 using HutongGames.PlayMaker;

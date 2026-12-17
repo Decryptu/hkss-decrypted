@@ -1,4 +1,4 @@
-// Ported from Decryptu/silksong-decrypted, src/SilksongRandomizer/SaveFolderManager.cs, commit 34857d0 (MIT)
+// Based on BatAtVideoGames' Silksong Archipelago Randomizer, src/SilksongRandomizer/SaveFolderManager.cs (MIT)
 #nullable disable
 using BepInEx.Configuration;
 using HarmonyLib;

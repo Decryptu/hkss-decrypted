@@ -1,4 +1,4 @@
-// Ported from Decryptu/silksong-decrypted, src/SilksongRandomizer/Patches/ArchipelagoJsonCompatibilityPatches.cs
+// Based on BatAtVideoGames' Silksong Archipelago Randomizer, src/SilksongRandomizer/Patches/ArchipelagoJsonCompatibilityPatches.cs (MIT)
 // Upstream commit: 34857d0 (MIT License).
 
 using System;

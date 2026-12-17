@@ -1,4 +1,4 @@
-// Ported from Decryptu/silksong-decrypted, src/SilksongRandomizer/RecentItemsDisplay.cs, commit 34857d0 (MIT)
+// Based on BatAtVideoGames' Silksong Archipelago Randomizer, src/SilksongRandomizer/RecentItemsDisplay.cs (MIT)
 #nullable disable
 using System.Collections.Generic;
 using System.Linq;

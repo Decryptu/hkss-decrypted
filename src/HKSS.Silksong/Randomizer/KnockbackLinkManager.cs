@@ -1,4 +1,4 @@
-// Ported from Decryptu/silksong-decrypted, src/SilksongRandomizer/KnockbackLinkManager.cs, commit 34857d0 (MIT)
+// Based on BatAtVideoGames' Silksong Archipelago Randomizer, src/SilksongRandomizer/KnockbackLinkManager.cs (MIT)
 #nullable disable
 using Archipelago.MultiClient.Net;
 using Archipelago.MultiClient.Net.Helpers;

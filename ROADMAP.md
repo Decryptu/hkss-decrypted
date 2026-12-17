@@ -24,7 +24,7 @@ In priority order. Check the licence of any mod before porting its code.
 - One Archipelago game (`Hollow Knight x Silksong`) with game-prefixed names and a fixed ID block per game.
 - One unified codebase: existing mods are never dependencies. Port upstream code file by file with provenance headers; never merge upstream history. LGPL-2.1 code stays in separate assemblies.
 - Modded games run from mirror folders; nothing is written to the Steam installs.
-- Each combo run keeps both saves in its own folder; vanilla saves and Silksong Decrypted saves are never written.
+- Each combo run keeps both saves in its own folder; vanilla saves and standalone Silksong randomizer saves are never written.
 - Runs start in Hallownest. Travel is gate to gate between Dirtmouth and Bone Bottom, one game open at a time.
 - Target Archipelago 0.6.8 or newer.
 - Player-facing tools are self-hosted on GitHub Pages and deployed by GitHub Actions.

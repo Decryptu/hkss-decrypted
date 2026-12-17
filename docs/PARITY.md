@@ -1,6 +1,6 @@
 # Feature parity
 
-Tracks features ported from [Silksong Decrypted](https://github.com/Decryptu/silksong-decrypted) (commit `34857d0`, MIT) into `HKSS.Silksong`, wired onto `HKSS.Core` and `HKSS.Unity`.
+Tracks Silksong randomizer features (from BatAtVideoGames' [Silksong Archipelago Randomizer](https://github.com/Batatvideogames/silksong-archipelago-randomizer), MIT) in `HKSS.Silksong`, wired onto `HKSS.Core` and `HKSS.Unity`.
 
 | Feature area | Upstream source | Status | Combo adaptation |
 |---|---|---|---|

@@ -13,7 +13,7 @@ This document records the design decisions. It describes the target; sections ma
 | Engine | Unity `6000.0.61f1`, Mono, x64 | Unity `6000.0.61f1`, Mono, x64 |
 | Executable | `hollow_knight.exe` | `Hollow Knight Silksong.exe` |
 | Saves | `%USERPROFILE%\AppData\LocalLow\Team Cherry\Hollow Knight\userN.dat` | `...\Team Cherry\Hollow Knight Silksong\<steamid>\userN.dat` |
-| Existing randomizer | Archipelago.HollowKnight (MIT) on ItemChanger, RandomizerMod, MenuChanger, Benchwarp (LGPL-2.1) and the HK Modding API | [Silksong Decrypted](https://github.com/Decryptu/silksong-decrypted) (MIT) on BepInEx 5 |
+| Existing randomizer | Archipelago.HollowKnight (MIT) on ItemChanger, RandomizerMod, MenuChanger, Benchwarp (LGPL-2.1) and the HK Modding API | BatAtVideoGames' [Silksong Archipelago Randomizer](https://github.com/Batatvideogames/silksong-archipelago-randomizer) (MIT) on BepInEx 5 |
 | Existing Archipelago world | `worlds/hk` in Archipelago (game `Hollow Knight`) | `silksong.apworld` (game `Hollow Knight: Silksong`) |
 
 The HK Modding API and every HK mod built on it only support the legacy 1.5.78.11833 build. Since 1.5.12459 the game runs on Unity 6 with the new Input System, like Silksong. We do not keep a frozen legacy copy: we port the HK randomizer code we need onto the current build.
@@ -22,7 +22,7 @@ The HK Modding API and every HK mod built on it only support the legacy 1.5.78.1
 
 ### 1. One mod loader for both games: BepInEx 5 (x64)
 
-Both games are now Unity 6 Mono x64 builds, and Silksong Decrypted already runs on BepInEx 5.4.23.x. Using the same loader for Hollow Knight means:
+Both games are now Unity 6 Mono x64 builds, and the Silksong randomizer already runs on BepInEx 5.4.23.x. Using the same loader for Hollow Knight means:
 
 - one install and update path, one profile layout, one launcher code path;
 - one shared core library loaded the same way in both games;
@@ -55,13 +55,13 @@ The plugins target `netstandard2.1`. Code that only one game needs goes in that 
 
 Upstream code is never merged with its history. Files are ported one at a time with a header naming the upstream repository, path and commit, so later upstream fixes can be found and ported by hand. `tools/fetch-references.ps1` clones every upstream into `local/reference/` for reading.
 
-Feature parity is tracked as a table once porting starts. The first release needs the core set on both sides; Silksong Decrypted's larger feature set follows.
+Feature parity is tracked as a table once porting starts. The first release needs the core set on both sides; the Silksong randomizer's larger feature set follows.
 
 ### 3. One Archipelago game: `Hollow Knight x Silksong`
 
 The world is a single game in Archipelago (package `hkss`, game name `Hollow Knight x Silksong`). One YAML, one slot, one item pool.
 
-- **Composition, not rewriting.** The world composes the two existing worlds' data: Hollow Knight regions, locations, items and rules from Archipelago's `worlds/hk` (itself generated from RandomizerMod), and Silksong's from silksong-decrypted's APWorld. A build step (`tools/build_apworld.py`) vendors both into `apworld/hkss/hk/` and `apworld/hkss/silksong/` and rewrites their imports, so the shipped `.apworld` does not depend on whatever HK or Silksong world the player has installed.
+- **Composition, not rewriting.** The world composes the two existing worlds' data: Hollow Knight regions, locations, items and rules from Archipelago's `worlds/hk` (itself generated from RandomizerMod), and Silksong's from the world HKSS maintains in `apworld/hkss/silksong/` (started from BatAtVideoGames' Silksong Archipelago Randomizer). A build step (`tools/build_apworld.py`) vendors `worlds/hk` into `apworld/hkss/hk/` and rewrites its imports, so the shipped `.apworld` does not depend on whatever HK or Silksong world the player has installed.
 - **Names.** Both games have items and locations with the same names (Mask Shard, for example). Every name gets a game prefix: `HK Mask Shard`, `SS Mask Shard`, `HK Crossroads_04 Mask Shard`. Display names in game drop the prefix.
 - **IDs.** The game has its own ID space. Hollow Knight occupies one block and Silksong another, with a fixed offset from each upstream ID, so data can be resynced without renumbering. The block boundaries live in one table in `apworld/hkss/ids.py` and are mirrored in `HKSS.Core`.
 - **Cross-game logic.** Each game's graph is kept as is. Play starts in Hallownest: `Menu` connects to the Hollow Knight start, the Dirtmouth gate connects to the Silksong start, and the Bone Bottom gate connects back (see 7). Single-game modes start in their own game. The opt-in `cross_game_seals` option (see below) adds rules that cross between the games.
@@ -73,7 +73,7 @@ The world is a single game in Archipelago (package `hkss`, game name `Hollow Kni
 - **Multiworld links.** Three unified combo options turn on matching links in both games. Each is `per_game` (default), `off` or `on`. `currency_link` sets `GeoLink` and `rosary_link`. `resource_link` sets `SoulLink` (the base 99 Soul vessel) and `silk_link` (the base Spool). `combo_knockback_link` sets `KnockbackLink` and `knockback_link`; both games use the same `KnockbackLink` bounce tag, so knockback crosses games. Shell Shard Link keeps its own Silksong option. Geo and Soul use their own team data-storage keys (`HKSS:GeoLink:v1:Geo`, `HKSS:SoulLink:v1:BaseSoul`), separate from the Silksong pools. Geo carried by a shade and Soul lost on death leave the shared pool, as Rosaries and Silk do in Silksong. A cracked Soul vessel limits what that player holds without draining the pool. The Hollow Knight plugin (`HkLinksManager`) reads the links from `slot_data["hollow_knight"]["options"]`; the `F6` overlay shows them read-only, and seeds from before these options use the local overlay toggles.
 - **QoL and starting options.** Five unified combo options set both games' own options. Each defaults to `per_game`. `combo_automatic_compass` sets `AutomaticCompass` and `automatic_compass`. `enemy_currency_multiplier` (x1 to x10) sets `EnemyGeoMultiplier` and `enemy_rosary_multiplier`. `combo_faster_dialogue` sets `FasterDialogue` and `faster_dialogue`. `early_dash` sets `EarlyDash` and `early_sprint`. `starting_currency` (0 to 1000) sets `StartingGeo` and `starting_rosaries`. The Hollow Knight options reach the plugin in `slot_data["hollow_knight"]["options"]`. Seeds from before these options keep the compass and fast dialogue always on and use the local Geo multiplier setting. When the seed sets the Geo multiplier, the `F6` overlay shows it read-only. Starting Rosaries are granted once per save, and `SaveState.startingRosariesGranted` records the grant. Early items are placed locally. Before fill, their names are remapped to the prefixed names in the pool, or to the shared item when Cross-Game Items merges them. With both games in the slot, early items go to Hallownest checks, because runs start there. If the locked early items leave the progression fill stuck, they are released and placed normally, so early placement is best effort.
 - **Extra check types.** Unified combo toggles (`shuffle_levers`, `shuffle_breakable_walls`, `shuffle_grass`) and per-game toggles (`RandomizeLevers`, `RandomizeBreakableWalls`, `RandomizeGrass`, `lever_randomization`, `breakable_wall_randomization`, `grass_randomization`) turn levers, breakable walls (including dive floors in Hollow Knight), and grass-bearing rooms into Archipelago locations balanced 1:1 with matching filler items. Objects keep their normal vanilla behavior when hit or cut and also send their check. Metadata and coordinates live in `apworld/hkss/extra_checks_data.json` (generated by `tools/export_extra_checks.py`) in dedicated sub-ranges of each game's ID block (`84,150,000+` for Hollow Knight, `84,250,000+` for Silksong), embedded into `HKSS.Core`, evaluated by both in-game check maps, and exported to the player hub and PopTracker pack.
-- **Options.** One option set with three layers: shared (goal, DeathLink, hints, item links), Hollow Knight options (ported from `worlds/hk`), Silksong options (from silksong-decrypted). A `games` option allows `both`, `hollow_knight_only` or `silksong_only`, so the same world, client and hub also cover single-game play.
+- **Options.** One option set with three layers: shared (goal, DeathLink, hints, item links), Hollow Knight options (ported from `worlds/hk`), Silksong options (from the Silksong world). A `games` option allows `both`, `hollow_knight_only` or `silksong_only`, so the same world, client and hub also cover single-game play.
 - **Goal.** Configurable: complete both games' goals (default), either, or a count of bosses/endings across both.
 - **Tracker.** Universal Tracker support from day one (both upstreams already support it), then a PopTracker pack.
 
@@ -127,7 +127,7 @@ Checks found offline are kept with the run and sent when the room reconnects. Ho
 
 **Gates** (built). A standing door with the game's normal "Enter" prompt, built at runtime from the player's own game assets (a Dream Gate style portal in Dirtmouth, a Weaver door in Bone Bottom). The plugin creates it as its own object on ground that is clear in every state of the town, because both towns change: Bone Bottom in Act 3 (`Black Thread States`, `seenBonetownDestroyed`) and after the Skull Tyrant (`skullKingInvaded`), Dirtmouth with the Grimm Troupe, Divine and Nymm. Travel is refused without control, in memories and in boss fights.
 
-**Reaching Bone Bottom.** Silksong's vanilla start leads to Bone Bottom without any item. Randomized Ledge Grab moves the start to Bone Bottom itself, as in Silksong Decrypted. Combo runs also accept Silksong's other starting locations (`starting_location`), and shuffled entrances include the Moss Grotto to Bone Bottom route. Those openings may not reach Bone Bottom without items, so the town warp to the Bone Bottom gate works from the first arrival in Pharloom, and the way back to Hallownest never depends on items. The world judges Silksong's opening from the Dirtmouth gate, which Hollow Knight progression opens.
+**Reaching Bone Bottom.** Silksong's vanilla start leads to Bone Bottom without any item. Randomized Ledge Grab moves the start to Bone Bottom itself, as in the standalone Silksong randomizer. Combo runs also accept Silksong's other starting locations (`starting_location`), and shuffled entrances include the Moss Grotto to Bone Bottom route. Those openings may not reach Bone Bottom without items, so the town warp to the Bone Bottom gate works from the first arrival in Pharloom, and the way back to Hallownest never depends on items. The world judges Silksong's opening from the Dirtmouth gate, which Hollow Knight progression opens.
 
 **One game at a time** (built, the default). Keeping both open costs about 3.5 GB of private memory, so the default closes one and starts the other:
 
@@ -152,7 +152,7 @@ Every fallback is the normal path, because the paused game saved before it parke
 
 ### 8. Player hub (GitHub Pages)
 
-`site/` is a static site deployed from `main` by GitHub Actions. It is styled as a game menu: Silksong Decrypted's title-screen layout recoloured to mix Hollow Knight's blue soul light with Silksong's red embers.
+`site/` is a static site deployed from `main` by GitHub Actions. It is styled as a game menu: a Silksong title-screen layout recoloured to mix Hollow Knight's blue soul light with Silksong's red embers.
 
 The pages share a catalog exported from the shipped `.apworld`. The setup and download links use the catalog’s release version. See [Development](../DEVELOPMENT.md#player-hub) for the refresh and verification commands.
 
@@ -167,6 +167,6 @@ The pages share a catalog exported from the shipped `.apworld`. The setup and do
 ### Licensing
 
 - Project code: MIT.
-- Ported from Archipelago.HollowKnight, Archipelago (`worlds/hk`), Silksong Decrypted, Custom Knight and Patchwork: MIT, credited in [NOTICE.md](../NOTICE.md) and in file headers.
+- Ported from Archipelago.HollowKnight, Archipelago (`worlds/hk`), BatAtVideoGames' Silksong Archipelago Randomizer, Custom Knight and Patchwork: MIT, credited in [NOTICE.md](../NOTICE.md) and in file headers.
 - Ported from ItemChanger, RandomizerMod, RandomizerCore, MenuChanger and Benchwarp: LGPL-2.1. That code stays in its own assembly (`HKSS.HollowKnight.ItemChanger` and siblings) with its license file and full source in this repository, so the MIT plugins only link to it.
 - Game files, decompiled code and extracted assets are never committed.

@@ -1,4 +1,4 @@
-// Ported from Decryptu/silksong-decrypted, src/SilksongRandomizer/EnemySoulMapMarkers.cs, commit 34857d0 (MIT)
+// Based on BatAtVideoGames' Silksong Archipelago Randomizer, src/SilksongRandomizer/EnemySoulMapMarkers.cs (MIT)
 #nullable disable
 using System;
 using System.Collections.Generic;

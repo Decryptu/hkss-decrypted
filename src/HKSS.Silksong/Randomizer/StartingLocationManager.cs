@@ -1,4 +1,4 @@
-// Ported from Decryptu/silksong-decrypted, src/SilksongRandomizer/StartingLocationManager.cs, commit 34857d0 (MIT)
+// Based on BatAtVideoGames' Silksong Archipelago Randomizer, src/SilksongRandomizer/StartingLocationManager.cs (MIT)
 #nullable disable
 using GlobalEnums;
 using HarmonyLib;

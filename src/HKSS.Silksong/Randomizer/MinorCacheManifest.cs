@@ -1,4 +1,4 @@
-// Ported from Decryptu/silksong-decrypted, src/SilksongRandomizer/MinorCacheManifest.cs, commit 34857d0 (MIT)
+// Based on BatAtVideoGames' Silksong Archipelago Randomizer, src/SilksongRandomizer/MinorCacheManifest.cs (MIT)
 #nullable disable
 // Checked-in generated minor-cache source manifest. Source identities and
 // positions correspond to the game scenes. Entries are append-only so AP

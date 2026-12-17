@@ -1,4 +1,4 @@
-// Ported from Decryptu/silksong-decrypted, src/SilksongRandomizer/Patches/MottledSkarrSourcePatches.cs, commit 34857d0 (MIT)
+// Based on BatAtVideoGames' Silksong Archipelago Randomizer, src/SilksongRandomizer/Patches/MottledSkarrSourcePatches.cs (MIT)
 #nullable disable
 using HarmonyLib;
 using System;

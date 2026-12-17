@@ -1,4 +1,3 @@
-// Ported from Decryptu/silksong-decrypted, src/SilksongRandomizer/PlaytestDiagnostics.cs, commit 34857d0 (MIT)
 #nullable disable
 using BepInEx;
 using BepInEx.Bootstrap;
@@ -54,8 +53,8 @@ namespace SilksongRandomizer
                         ? Path.Combine(gameRoot, "BepInEx")
                         : Paths.BepInExRootPath;
 
-                    reportsDirectory = Path.Combine(gameRoot, "SilksongDecryptedReports");
-                    string logsDirectory = Path.Combine(bepRoot, "SilksongDecrypted", "logs");
+                    reportsDirectory = Path.Combine(gameRoot, "HKSSReports");
+                    string logsDirectory = Path.Combine(bepRoot, "HKSS", "silksong-logs");
                     Directory.CreateDirectory(logsDirectory);
                     PruneOldSessionLogs(logsDirectory);
 
@@ -209,7 +208,7 @@ namespace SilksongRandomizer
                 }
 
                 string targetDir = string.IsNullOrWhiteSpace(reportsDirectory)
-                    ? Path.Combine(Environment.CurrentDirectory, "SilksongDecryptedReports")
+                    ? Path.Combine(Environment.CurrentDirectory, "HKSSReports")
                     : reportsDirectory;
                 Directory.CreateDirectory(targetDir);
 
@@ -266,7 +265,7 @@ namespace SilksongRandomizer
             try
             {
                 string targetDir = string.IsNullOrWhiteSpace(reportsDirectory)
-                    ? Path.Combine(Environment.CurrentDirectory, "SilksongDecryptedReports")
+                    ? Path.Combine(Environment.CurrentDirectory, "HKSSReports")
                     : reportsDirectory;
                 Directory.CreateDirectory(targetDir);
                 Process.Start(new ProcessStartInfo
@@ -286,7 +285,7 @@ namespace SilksongRandomizer
         private static string BuildSummaryReport(string userNote)
         {
             StringBuilder sb = new StringBuilder(4096);
-            sb.AppendLine("=== Silksong Decrypted Playtest Report ===");
+            sb.AppendLine("=== HKSS Silksong Playtest Report ===");
             sb.AppendLine("Generated (UTC): " + DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss'Z'", CultureInfo.InvariantCulture));
             sb.AppendLine($"Plugin: {RandomizerPlugin.PluginName} {RandomizerPlugin.PluginVersion} ({RandomizerPlugin.ReleaseLabel})");
             sb.AppendLine($"Game: {Application.version} | Unity: {Application.unityVersion} | Platform: {Application.platform}");

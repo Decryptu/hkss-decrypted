@@ -1,4 +1,4 @@
-// Ported from Decryptu/silksong-decrypted, src/SilksongRandomizer/Plugin.cs, commit 34857d0 (MIT)
+// Based on BatAtVideoGames' Silksong Archipelago Randomizer, src/SilksongRandomizer/Plugin.cs (MIT)
 #nullable disable
 using BepInEx;
 using BepInEx.Logging;
@@ -27,7 +27,7 @@ namespace SilksongRandomizer
         internal static bool IsConnectionGuiOpen =>
             Instance != null && Instance.showConnectionGui;
         public const string PluginGuid = "moriko.silksong.randomizer";
-        public const string PluginName = "Silksong Decrypted";
+        public const string PluginName = "HKSS Silksong";
         public const string PluginVersion = "0.5.5";
         public const string ReleaseLabel = "0.5.5-rc.2";
 
@@ -2081,7 +2081,7 @@ namespace SilksongRandomizer
 
             GUILayout.Label(
                 AlphabetModeManager.FilterDirectText(
-                    "Session logs are also saved automatically under BepInEx/SilksongDecrypted/logs."
+                    "Session logs are also saved automatically under BepInEx/HKSS/silksong-logs."
                 )
             );
             GUILayout.EndScrollView();

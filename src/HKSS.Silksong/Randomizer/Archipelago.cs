@@ -1,4 +1,4 @@
-// Ported from Decryptu/silksong-decrypted, src/SilksongRandomizer/Archipelago.cs, commit 34857d0 (MIT)
+// Based on BatAtVideoGames' Silksong Archipelago Randomizer, src/SilksongRandomizer/Archipelago.cs (MIT)
 #nullable disable
 using Archipelago.MultiClient.Net;
 using Archipelago.MultiClient.Net.Enums;
@@ -24,9 +24,9 @@ namespace SilksongRandomizer
     public sealed class Archipelago
     {
         internal const string VersionHelpUrl =
-            "https://github.com/Decryptu/silksong-decrypted/blob/main/SETUP.md#troubleshoot";
+            "https://decryptu.github.io/hkss-decrypted/setup.html";
         internal const string VersionHelpSuffix =
-            " More help can be found in the FAQ: " + VersionHelpUrl;
+            " Setup help: " + VersionHelpUrl;
         public const string GoalLocationName = "Goal";
         public const string ActOneGoal = "act_1";
         public const string ActTwoGoal = "act_2";
@@ -3282,12 +3282,12 @@ namespace SilksongRandomizer
             if (string.IsNullOrWhiteSpace(worldVersion))
             {
                 return "This seed does not report its APWorld version, so it cannot be checked against " +
-                       "Silksong Decrypted " + RandomizerPlugin.PluginVersion +
+                       "HKSS Silksong " + RandomizerPlugin.PluginVersion +
                        ". Ask the host which version was used to generate this seed." + VersionHelpSuffix;
             }
 
             return "This seed was generated with APWorld " + worldVersion +
-                   ", but you have Silksong Decrypted " + RandomizerPlugin.PluginVersion +
+                   ", but you have HKSS Silksong " + RandomizerPlugin.PluginVersion +
                    " installed. This run can only be continued on version " +
                    worldVersion + ". Install the matching plugin and APWorld from the same release." + VersionHelpSuffix;
         }

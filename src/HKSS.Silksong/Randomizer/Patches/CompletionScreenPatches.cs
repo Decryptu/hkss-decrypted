@@ -1,4 +1,4 @@
-// Ported from Decryptu/silksong-decrypted, src/SilksongRandomizer/Patches/CompletionScreenPatches.cs, commit 34857d0 (MIT)
+// Based on BatAtVideoGames' Silksong Archipelago Randomizer, src/SilksongRandomizer/Patches/CompletionScreenPatches.cs (MIT)
 #nullable disable
 using HarmonyLib;
 using UnityEngine;

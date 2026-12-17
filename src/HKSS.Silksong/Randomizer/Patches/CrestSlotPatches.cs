@@ -1,4 +1,4 @@
-// Ported from Decryptu/silksong-decrypted, src/SilksongRandomizer/Patches/CrestSlotPatches.cs, commit 34857d0 (MIT)
+// Based on BatAtVideoGames' Silksong Archipelago Randomizer, src/SilksongRandomizer/Patches/CrestSlotPatches.cs (MIT)
 #nullable disable
 using Archipelago.MultiClient.Net.Enums;
 using HarmonyLib;
