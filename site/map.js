@@ -96,6 +96,11 @@ function attachPanZoom(viewport, svg, mapKey, baseW, baseH) {
     state.x = Math.max(0, Math.min(baseW - state.w, state.x));
     state.y = Math.max(0, Math.min(baseH - state.h, state.y));
     svg.setAttribute("viewBox", `${state.x.toFixed(1)} ${state.y.toFixed(1)} ${state.w.toFixed(1)} ${state.h.toFixed(1)}`);
+    // Pins grow on screen at the square root of the zoom, so zooming in spreads them apart.
+    const scale = Math.sqrt(state.w / baseW).toFixed(3);
+    for (const pin of svg.querySelectorAll(".atlas-pin")) {
+      pin.setAttribute("transform", `translate(${pin.dataset.x}, ${pin.dataset.y}) scale(${scale})`);
+    }
   }
   apply();
 
@@ -185,6 +190,8 @@ function buildInteractiveMap({ mapKey, gameClass, imageUrl, width, height, pins,
       role: "button",
       "aria-label": `${pin.title}: ${pin.summary}`,
     });
+    g.dataset.x = pin.x.toFixed(1);
+    g.dataset.y = pin.y.toFixed(1);
     if (pin.roomId) g.dataset.room = pin.roomId;
     if (pin.areaKey) g.dataset.area = pin.areaKey;
     if (pin.isPop) g.classList.add("pop");
