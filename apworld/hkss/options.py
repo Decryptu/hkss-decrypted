@@ -321,6 +321,19 @@ class RandomizeGrass(Toggle):
     default = False
 
 
+class SeaOfSorrow(Toggle):
+    """Open Pharloom Bay and the Undersea (the Sea of Sorrow expansion, Silksong 1.1) and add its checks.
+
+    The Bay shop's maps, Trextant and Memory Locket, and the expansion's maps, relics, tools,
+    Memory Lockets and Pearl Cluster become checks. Story items, keys, quest rewards and the
+    Seafarer Crest stay where they are. The expansion is reached from Bilewater or Fleatopia, and
+    logic expects Hornet's full movement kit there. When this is off, the expansion keeps its vanilla items.
+    """
+
+    display_name = "Sea of Sorrow"
+    default = False
+
+
 class LeverRandomization(Toggle):
     """Add Silksong levers as checks in the shared item pool.
 
@@ -655,6 +668,7 @@ _hk_fields = [
 _ss_type_hints = get_type_hints(SilksongOptions, globalns={**vars(_Options), **vars(_ss_options_mod)})
 
 _ss_extra_fields = [
+    ("sea_of_sorrow", SeaOfSorrow),
     ("lever_randomization", LeverRandomization),
     ("breakable_wall_randomization", BreakableWallRandomization),
     ("grass_randomization", GrassRandomization),

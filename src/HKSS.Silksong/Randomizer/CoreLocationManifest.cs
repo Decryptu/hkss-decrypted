@@ -2,6 +2,7 @@
 #nullable disable
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using SilksongRandomizer.Patches;
 
 namespace SilksongRandomizer
@@ -37,6 +38,9 @@ namespace SilksongRandomizer
             "Crafting Kit Source: Crow Feathers";
 
         internal static readonly NativeShopLocation[] ShopLocations =
+            BaseShopLocations().Concat(SeaOfSorrowContent.ShopLocations()).ToArray();
+
+        private static NativeShopLocation[] BaseShopLocations() => new[]
         {
             new NativeShopLocation("Bellhart Furnishing Desk", "Desk", "BelltownFurnishingDesk", ItemType.Bellhome),
             new NativeShopLocation("Bellhart Furnishing Lights", "Gleamlights", "BelltownFurnishingFairyLights", ItemType.Bellhome),

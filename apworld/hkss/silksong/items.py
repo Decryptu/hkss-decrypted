@@ -819,6 +819,17 @@ item_data_table.update({row["item"]: SilksongItemData(row["item_id"], "BossSoul"
 
 item_data_table[SETH_SOUL] = SilksongItemData(item_table[SETH_SOUL], "BossSoul", ItemClassification.progression)
 
+# Sea of Sorrow items. HKSS's sea_of_sorrow module adds them to the pool when the
+# expansion's checks are enabled; their own category keeps every other pool out.
+from .sea_of_sorrow import ITEMS as SEA_OF_SORROW_ITEMS, ITEM_CATEGORY as SEA_OF_SORROW_CATEGORY
+
+for _name, _row in SEA_OF_SORROW_ITEMS.items():
+    item_table[_name] = _row["item_id"]
+    ITEM_CATEGORY_BY_NAME[_name] = SEA_OF_SORROW_CATEGORY
+    item_data_table[_name] = SilksongItemData(
+        _row["item_id"], SEA_OF_SORROW_CATEGORY, getattr(ItemClassification, _row["classification"]))
+item_name_groups["Sea of Sorrow"] = set(SEA_OF_SORROW_ITEMS)
+
 # Archipelago permits several copies to share one item ID/name. The client
 # applies these by received-item index, so progressive upgrades and currency
 # remain repeatable without inventing numbered aliases.

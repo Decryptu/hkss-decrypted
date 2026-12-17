@@ -2,6 +2,7 @@
 #nullable disable
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace SilksongRandomizer
@@ -101,6 +102,9 @@ namespace SilksongRandomizer
         internal const string CrawSummons = "Craw Summons";
 
         internal static readonly DirectPickupEntry[] DirectPickups =
+            BaseDirectPickups().Concat(SeaOfSorrowContent.DirectPickups()).ToArray();
+
+        private static DirectPickupEntry[] BaseDirectPickups() => new[]
         {
             new DirectPickupEntry("Grass Doll", ItemType.QuestCollectible, "Bone_East_18b",
                 "Ant Trapper Item", "ant_item_string/Item Holder/Collectable Item Pickup", 107.47f, 19.25f),

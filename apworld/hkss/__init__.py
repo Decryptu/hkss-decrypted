@@ -21,6 +21,7 @@ from .cross_game_items import (
     is_cross_game_item,
     merge_cross_game_items,
 )
+from . import sea_of_sorrow
 from .extra_checks import (
     build_extra_location_groups,
     build_extra_location_name_to_id,
@@ -124,6 +125,7 @@ def _build_location_name_to_id() -> dict[str, int]:
         if code is not None:
             table[ss_name(name)] = ss_id(code)
     table.update(build_extra_location_name_to_id())
+    table.update(sea_of_sorrow.location_name_to_id())
     return table
 
 
@@ -159,7 +161,7 @@ def _build_location_name_groups(all_locations: dict[str, int]) -> dict[str, set[
             groups[f"SS {group_name}"] = prefixed
             if group_name != "Everywhere":
                 groups.setdefault(group_name, set()).update(prefixed)
-    for group_name, members in build_extra_location_groups().items():
+    for group_name, members in {**build_extra_location_groups(), **sea_of_sorrow.location_groups()}.items():
         filtered = {m for m in members if m in all_locations}
         if filtered:
             groups.setdefault(group_name, set()).update(filtered)
@@ -213,6 +215,7 @@ class HKSSWorld(SilksongWorld, CachedRuleBuilderWorld):
         self._cross_game_items: list[CrossGameItemSpec] = []
         self._extra_hk_entries: list[dict[str, Any]] = []
         self._extra_ss_entries: list[tuple[dict[str, Any], list[str]]] = []
+        self._sea_of_sorrow_entrances: list[str] = []
         self._early_rule_active = False
         self._early_items_released = False
 
@@ -469,6 +472,7 @@ class HKSSWorld(SilksongWorld, CachedRuleBuilderWorld):
         if self.has_silksong:
             SilksongWorld.create_regions(self)
         self._extra_hk_entries, self._extra_ss_entries = create_extra_regions_and_locations(self)
+        self._sea_of_sorrow_entrances = sea_of_sorrow.create_locations(self)
 
     def create_items(self) -> None:
         if self.has_hk:
@@ -476,6 +480,7 @@ class HKSSWorld(SilksongWorld, CachedRuleBuilderWorld):
         if self.has_silksong:
             SilksongWorld.create_items(self)
         create_extra_filler_items(self, len(self._extra_hk_entries), len(self._extra_ss_entries))
+        sea_of_sorrow.create_items(self, self._sea_of_sorrow_entrances)
         self._cross_game_items = merge_cross_game_items(self)
         self._remap_early_items()
 
@@ -539,6 +544,7 @@ class HKSSWorld(SilksongWorld, CachedRuleBuilderWorld):
         if self.has_silksong:
             SilksongWorld.set_rules(self)
         set_extra_rules(self, self._extra_hk_entries, self._extra_ss_entries)
+        sea_of_sorrow.set_rules(self, self._sea_of_sorrow_entrances)
         self._refresh_completion_rule()
         self._seals = choose_seals(self, self.options.cross_game_seals.value)
         apply_hk_seals(self, self._seals)
@@ -896,6 +902,8 @@ class HKSSWorld(SilksongWorld, CachedRuleBuilderWorld):
             ss_data["starting_rosaries"] = int(self.options.starting_rosaries.value)
             if self._extra_ss_entries:
                 ss_data["requirements"].update(export_ss_extra_requirements(self._extra_ss_entries))
+            ss_data["sea_of_sorrow"] = bool(self._sea_of_sorrow_entrances)
+            ss_data["requirements"].update(sea_of_sorrow.slot_data(self, self._sea_of_sorrow_entrances))
         return {
             "world_version": WORLD_VERSION,
             "games": self.options.games.current_key,

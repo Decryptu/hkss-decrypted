@@ -215,6 +215,11 @@ def _run_cases(
                     left_state.collect(w.create_item("HK Left_Mothwing_Cloak"), True)
                     left_state.sweep_for_advancements(locations=events)
                     assert spike_grub.can_reach(left_state), "Crossroads spike grub must be reachable with left dash"
+                if label == "solo_both_sea_of_sorrow":
+                    bay = [l for l in mw.get_locations(p) if l.name.startswith("SS ") and "Sea of Sorrow" in w.location_name_groups and l.name in w.location_name_groups["Sea of Sorrow"]]
+                    assert len(bay) == 16, len(bay)
+                    assert sd["silksong"]["sea_of_sorrow"] is True
+                    assert all(l.name[3:] in sd["silksong"]["requirements"] for l in bay)
                 for loc in mw.get_locations(p):
                     if loc.address is not None:
                         if loc.name.startswith("HK "):
@@ -674,6 +679,15 @@ CASES: list[tuple[str, dict[str, str]]] = [
             "  RandomizeNail: true\n"
             "  WhitePalace: include\n"
             "  cross_game_seals: 2\n"
+        )
+    }),
+    ("solo_both_sea_of_sorrow", {
+        "ComboSeaOfSorrow.yaml": (
+            "name: ComboSeaOfSorrow\n"
+            "game: Hollow Knight x Silksong\n"
+            "Hollow Knight x Silksong:\n"
+            "  games: both\n"
+            "  sea_of_sorrow: true\n"
         )
     }),
     ("solo_both_extra_checks_act2", {

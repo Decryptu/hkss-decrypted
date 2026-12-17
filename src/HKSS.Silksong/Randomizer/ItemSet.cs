@@ -527,7 +527,7 @@ namespace SilksongRandomizer
             return canonicalName;
         }
 
-        public Item[] items = JournalRandomization.Items().Concat(BossSoulItems()).Concat(NpcSoulItems()).Concat(EnemySoulItems()).Concat(BossCreditItems()).Concat(AlphabetModeItems.Append(
+        public Item[] items = SeaOfSorrowContent.Items().Concat(JournalRandomization.Items()).Concat(BossSoulItems()).Concat(NpcSoulItems()).Concat(EnemySoulItems()).Concat(BossCreditItems()).Concat(AlphabetModeItems.Append(
             LoreTabletManifest.AppendItems(new Item[]
         {
             // Skills

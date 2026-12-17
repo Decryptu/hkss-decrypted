@@ -28,6 +28,7 @@
     <EmbeddedResource Include="Assets/Shaders/ShaderTrapShaders.Windows" LogicalName="SilksongRandomizer.ShaderTrapShaders.Windows" />
     <EmbeddedResource Include="Assets/Shaders/ShaderTrapShaders.Linux" LogicalName="SilksongRandomizer.ShaderTrapShaders.Linux" />
     <EmbeddedResource Include="Assets/Shaders/ShaderTrapShaders.Mac" LogicalName="SilksongRandomizer.ShaderTrapShaders.Mac" />
+    <EmbeddedResource Include="$(SilksongApWorldDir)\sea_of_sorrow.json" LogicalName="SilksongRandomizer.SeaOfSorrow.json" />
     <EmbeddedResource Include="$(SilksongApWorldDir)\npc_souls.json" LogicalName="SilksongRandomizer.NpcSouls.json" Condition="Exists('$(SilksongApWorldDir)\npc_souls.json')" />
     <EmbeddedResource Include="$(SilksongApWorldDir)\enemy_souls.json" LogicalName="SilksongRandomizer.EnemySouls.json" Condition="Exists('$(SilksongApWorldDir)\enemy_souls.json')" />
     <EmbeddedResource Include="$(SilksongApWorldDir)\map_logic.json" LogicalName="SilksongRandomizer.MapLogic.json" Condition="Exists('$(SilksongApWorldDir)\map_logic.json')" />
