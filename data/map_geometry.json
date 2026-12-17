@@ -2813,10 +2813,10 @@
       "Abyss_16": "Abyss_06_Core",
       "Abyss_Lighthouse_room": "Abyss_09",
       "Cliffs_03": "Cliffs_02",
-      "Deepnest_45_v02": "Deepnest_45_v02",
+      "Deepnest_45_v02": "Deepnest_40",
       "Deepnest_East_17": "Deepnest_East_07",
-      "Fungus1_35": "Fungus1_35",
-      "Fungus1_36": "Fungus1_36",
+      "Fungus1_35": "Fungus1_26",
+      "Fungus1_36": "Fungus1_21",
       "Mines_35": "Mines_34",
       "RestingGrounds_07": "RestingGrounds_05",
       "Room_Tram": "Crossroads_46",
@@ -3838,7 +3838,7 @@
         "id": "Bay_Cave_01",
         "area": "Drowned Depths",
         "x": 36.108,
-        "y": -16.816,
+        "y": -17.388,
         "w": 2.25,
         "h": 0.55
       },
@@ -3846,7 +3846,7 @@
         "id": "Bay_Cave_02",
         "area": "Drowned Depths",
         "x": 42.668,
-        "y": -18.722,
+        "y": -19.294,
         "w": 3.68,
         "h": 0.73
       },
@@ -3854,7 +3854,7 @@
         "id": "Bay_Cave_03",
         "area": "Drowned Depths",
         "x": 34.436,
-        "y": -19.964,
+        "y": -20.536,
         "w": 3.24,
         "h": 0.48
       },
@@ -3862,7 +3862,7 @@
         "id": "Bay_Cave_04",
         "area": "Drowned Depths",
         "x": 39.078,
-        "y": -19.438,
+        "y": -20.01,
         "w": 3.09,
         "h": 0.76
       },
@@ -3870,7 +3870,7 @@
         "id": "Bay_Cave_05",
         "area": "Drowned Depths",
         "x": 39.028,
-        "y": -18.492,
+        "y": -19.064,
         "w": 3.61,
         "h": 1.13
       },
@@ -3878,7 +3878,7 @@
         "id": "Bay_Cave_05_right",
         "area": "Drowned Depths",
         "x": 39.028,
-        "y": -18.492,
+        "y": -19.064,
         "w": 3.61,
         "h": 1.13
       },
@@ -3886,7 +3886,7 @@
         "id": "Bay_Cave_05_shortcut",
         "area": "Drowned Depths",
         "x": 37.102,
-        "y": -18.217,
+        "y": -18.789,
         "w": 0.82,
         "h": 0.45
       },
@@ -3894,7 +3894,7 @@
         "id": "Bay_Cave_05_top",
         "area": "Drowned Depths",
         "x": 39.4,
-        "y": -18.361,
+        "y": -18.933,
         "w": 2.18,
         "h": 0.84
       },
@@ -3902,7 +3902,7 @@
         "id": "Bay_Cave_06",
         "area": "Drowned Depths",
         "x": 36.638,
-        "y": -18.907,
+        "y": -19.479,
         "w": 1.18,
         "h": 2.53
       },
@@ -3910,7 +3910,7 @@
         "id": "Bay_Cave_07",
         "area": "Drowned Depths",
         "x": 42.838,
-        "y": -20.525,
+        "y": -21.097,
         "w": 2.14,
         "h": 1.09
       },
@@ -3918,7 +3918,7 @@
         "id": "Bay_Cave_07_top",
         "area": "Drowned Depths",
         "x": 42.838,
-        "y": -20.525,
+        "y": -21.097,
         "w": 2.14,
         "h": 1.09
       },
@@ -3926,7 +3926,7 @@
         "id": "Bay_Cave_08",
         "area": "Drowned Depths",
         "x": 31.558,
-        "y": -20.113,
+        "y": -20.685,
         "w": 2.52,
         "h": 0.44
       },
@@ -3934,7 +3934,7 @@
         "id": "Bay_Cave_08_left",
         "area": "Drowned Depths",
         "x": 31.558,
-        "y": -20.113,
+        "y": -20.685,
         "w": 2.52,
         "h": 0.44
       },
@@ -3942,7 +3942,7 @@
         "id": "Bay_Cave_09",
         "area": "Drowned Depths",
         "x": 37.501,
-        "y": -17.342,
+        "y": -17.914,
         "w": 0.55,
         "h": 1.06
       },
@@ -3950,7 +3950,7 @@
         "id": "Bay_Cave_10",
         "area": "Drowned Depths",
         "x": 39.653,
-        "y": -22.494,
+        "y": -23.066,
         "w": 1.94,
         "h": 1.93
       },
@@ -3958,7 +3958,7 @@
         "id": "Bay_Cave_11",
         "area": "Drowned Depths",
         "x": 46.124,
-        "y": -18.141,
+        "y": -18.713,
         "w": 3.24,
         "h": 1.21
       },
@@ -3966,7 +3966,7 @@
         "id": "Bay_Cave_11_right",
         "area": "Drowned Depths",
         "x": 46.124,
-        "y": -18.141,
+        "y": -18.713,
         "w": 3.24,
         "h": 1.21
       },
@@ -3974,7 +3974,7 @@
         "id": "Bay_Cave_12",
         "area": "Drowned Depths",
         "x": 41.194,
-        "y": -20.74,
+        "y": -21.312,
         "w": 1.16,
         "h": 2.4
       },
@@ -3982,7 +3982,7 @@
         "id": "Bay_Cave_12_bot",
         "area": "Drowned Depths",
         "x": 41.194,
-        "y": -20.74,
+        "y": -21.312,
         "w": 1.16,
         "h": 2.4
       },
@@ -4237,79 +4237,79 @@
       {
         "id": "Bay_Island",
         "area": "Gamorga",
-        "x": 39.421,
-        "y": -5.467,
+        "x": 35.515,
+        "y": -9.962,
         "w": 10.433,
         "h": 3.301
       },
       {
         "id": "Bay_Island_Basement",
         "area": "Gamorga",
-        "x": 37.481,
-        "y": -9.203,
+        "x": 33.575,
+        "y": -13.698,
         "w": 5.88,
         "h": 4.3
       },
       {
         "id": "Bay_Island_Basement After",
         "area": "Gamorga",
-        "x": 37.481,
-        "y": -9.203,
+        "x": 33.575,
+        "y": -13.698,
         "w": 5.88,
         "h": 4.3
       },
       {
         "id": "Bay_Island_Basement_03",
         "area": "Gamorga",
-        "x": 36.594,
-        "y": -10.753,
+        "x": 32.688,
+        "y": -15.248,
         "w": 4.63,
         "h": 1.33
       },
       {
         "id": "Bay_Island_Basement_Bot",
         "area": "Gamorga",
-        "x": 39.549,
-        "y": -10.537,
+        "x": 35.643,
+        "y": -15.032,
         "w": 1.56,
         "h": 1.72
       },
       {
         "id": "Bay_Island_Basement_Bot_Left",
         "area": "Gamorga",
-        "x": 39.549,
-        "y": -10.537,
+        "x": 35.643,
+        "y": -15.032,
         "w": 1.56,
         "h": 1.72
       },
       {
         "id": "Bay_Island_Basement_Main After",
         "area": "Gamorga",
-        "x": 37.481,
-        "y": -9.203,
+        "x": 33.575,
+        "y": -13.698,
         "w": 5.88,
         "h": 4.3
       },
       {
         "id": "Bay_Island_Clam",
-        "area": "Gamorga",
-        "x": 37.639,
+        "area": "Clambite Cove",
+        "x": 58.498,
         "y": -5.071,
         "w": 9.556,
         "h": 4.056
       },
       {
         "id": "Bay_Island_Clam_Bot",
-        "area": "Gamorga",
-        "x": 38.669,
+        "area": "Clambite Cove",
+        "x": 59.528,
         "y": -6.311,
         "w": 4.61,
         "h": 1.6
       },
       {
         "id": "Bay_Island_Clam_Top",
-        "area": "Gamorga",
-        "x": 38.642,
+        "area": "Clambite Cove",
+        "x": 59.501,
         "y": -4.757,
         "w": 4.6,
         "h": 2.16
@@ -4317,296 +4317,296 @@
       {
         "id": "Bay_Island_Lab",
         "area": "Gamorga",
-        "x": 39.599,
-        "y": -4.817,
+        "x": 35.693,
+        "y": -9.312,
         "w": 0.85,
         "h": 0.55
       },
       {
         "id": "Bay_Island_Left",
         "area": "Gamorga",
-        "x": 37.969,
-        "y": -5.967,
+        "x": 34.063,
+        "y": -10.462,
         "w": 3.78,
         "h": 2.28
       },
       {
         "id": "Bay_Island_Pillars",
-        "area": "Gamorga",
-        "x": 38.669,
-        "y": -5.652,
+        "area": "The Pillars",
+        "x": 84.833,
+        "y": -4.518,
         "w": 5.33,
         "h": 2.95
       },
       {
         "id": "Bay_Island_Pillars_Top",
-        "area": "Gamorga",
-        "x": 38.669,
-        "y": -5.652,
+        "area": "The Pillars",
+        "x": 84.833,
+        "y": -4.518,
         "w": 5.33,
         "h": 2.95
       },
       {
         "id": "Bay_Island_Right",
         "area": "Gamorga",
-        "x": 41.369,
-        "y": -5.634,
+        "x": 37.463,
+        "y": -10.129,
         "w": 3.62,
         "h": 3.01
       },
       {
         "id": "Bay_Island_Tavern",
-        "area": "Gamorga",
-        "x": 38.106,
-        "y": -5.775,
+        "area": "The Salty Shell",
+        "x": 47.329,
+        "y": -4.389,
         "w": 10.382,
         "h": 2.691
       },
       {
         "id": "Bay_Island_Tavern_Bot",
-        "area": "Gamorga",
-        "x": 37.869,
-        "y": -6.857,
+        "area": "The Salty Shell",
+        "x": 47.092,
+        "y": -5.471,
         "w": 2.31,
         "h": 0.51
       },
       {
         "id": "Bay_Island_Tavern_Top",
-        "area": "Gamorga",
-        "x": 37.869,
-        "y": -6.05,
+        "area": "The Salty Shell",
+        "x": 47.092,
+        "y": -4.664,
         "w": 2.25,
         "h": 1.48
       },
       {
         "id": "Bay_Island_Test",
-        "area": "Gamorga",
-        "x": 41.547,
-        "y": -5.983,
+        "area": "Sharpshoal Reef",
+        "x": 72.722,
+        "y": -4.213,
         "w": 16.493,
         "h": 2.34
       },
       {
         "id": "Bay_Island_Test_Left",
-        "area": "Gamorga",
-        "x": 38.069,
-        "y": -6.543,
+        "area": "Sharpshoal Reef",
+        "x": 69.244,
+        "y": -4.773,
         "w": 2.5,
         "h": 1.16
       },
       {
         "id": "Bay_Island_Test_Mid",
-        "area": "Gamorga",
-        "x": 41.651,
-        "y": -6.548,
+        "area": "Sharpshoal Reef",
+        "x": 72.826,
+        "y": -4.778,
         "w": 5.53,
         "h": 1.13
       },
       {
         "id": "Bay_Island_Test_Right",
-        "area": "Gamorga",
-        "x": 44.144,
-        "y": -6.547,
+        "area": "Sharpshoal Reef",
+        "x": 75.32,
+        "y": -4.777,
         "w": 3.49,
         "h": 1.15
       },
       {
         "id": "Bay_Island_Top",
         "area": "Gamorga",
-        "x": 39.627,
-        "y": -4.649,
+        "x": 35.721,
+        "y": -9.143,
         "w": 7.08,
         "h": 1.47
       },
       {
         "id": "Bay_Island_Twins",
-        "area": "Gamorga",
-        "x": 39.919,
-        "y": -5.84,
+        "area": "Twin Isles",
+        "x": 35.618,
+        "y": -4.337,
         "w": 10.639,
         "h": 2.587
       },
       {
         "id": "Bay_Island_Twins_Left",
-        "area": "Gamorga",
-        "x": 37.819,
-        "y": -6.09,
+        "area": "Twin Isles",
+        "x": 33.518,
+        "y": -4.587,
         "w": 2.13,
         "h": 2.07
       },
       {
         "id": "Bay_Island_Twins_Right",
-        "area": "Gamorga",
-        "x": 39.628,
-        "y": -6.05,
+        "area": "Twin Isles",
+        "x": 35.327,
+        "y": -4.546,
         "w": 2.09,
         "h": 2.13
       },
       {
         "id": "Bay_Mansion",
-        "area": "Gamorga",
-        "x": 37.003,
-        "y": -5.544,
+        "area": "Saltbreak Manor",
+        "x": 56.434,
+        "y": 3.577,
         "w": 13.409,
         "h": 3.173
       },
       {
         "id": "Bay_Mansion_Basement",
-        "area": "Gamorga",
-        "x": 38.379,
-        "y": -7.549,
+        "area": "Saltbreak Manor",
+        "x": 57.81,
+        "y": 1.572,
         "w": 1.98,
         "h": 0.92
       },
       {
         "id": "Bay_Mansion_Bot_Right",
-        "area": "Gamorga",
-        "x": 40.242,
-        "y": -6.708,
+        "area": "Saltbreak Manor",
+        "x": 59.673,
+        "y": 2.413,
         "w": 2.19,
         "h": 0.8
       },
       {
         "id": "Bay_Mansion_Interior",
-        "area": "Gamorga",
-        "x": 35.81,
-        "y": -6.574,
+        "area": "Saltbreak Manor",
+        "x": 55.241,
+        "y": 2.547,
         "w": 7.14,
         "h": 1.05
       },
       {
         "id": "Bay_Mansion_Interior_bot",
-        "area": "Gamorga",
-        "x": 38.839,
-        "y": -6.844,
+        "area": "Saltbreak Manor",
+        "x": 58.27,
+        "y": 2.277,
         "w": 0.56,
         "h": 0.49
       },
       {
         "id": "Bay_Mansion_Interior_top",
-        "area": "Gamorga",
-        "x": 36.17,
-        "y": -6.248,
+        "area": "Saltbreak Manor",
+        "x": 55.601,
+        "y": 2.873,
         "w": 6.26,
         "h": 1.72
       },
       {
         "id": "Bay_Mansion_Left",
-        "area": "Gamorga",
-        "x": 37.269,
-        "y": -5.792,
+        "area": "Saltbreak Manor",
+        "x": 56.7,
+        "y": 3.329,
         "w": 1.98,
         "h": 2.63
       },
       {
         "id": "Bay_Mansion_Top_Left_Room",
-        "area": "Gamorga",
-        "x": 37.875,
-        "y": -5.587,
+        "area": "Saltbreak Manor",
+        "x": 57.306,
+        "y": 3.534,
         "w": 0.75,
         "h": 0.38
       },
       {
         "id": "Bay_Mansion_Top_Right",
-        "area": "Gamorga",
-        "x": 39.579,
-        "y": -5.602,
+        "area": "Saltbreak Manor",
+        "x": 59.01,
+        "y": 3.519,
         "w": 3.56,
         "h": 2.31
       },
       {
         "id": "Bay_Mansion_Top_Right_Room",
-        "area": "Gamorga",
-        "x": 38.95,
-        "y": -5.591,
+        "area": "Saltbreak Manor",
+        "x": 58.381,
+        "y": 3.53,
         "w": 0.73,
         "h": 0.33
       },
       {
         "id": "Bay_Mansion_top_exit",
-        "area": "Gamorga",
-        "x": 37.929,
-        "y": -6.289,
+        "area": "Saltbreak Manor",
+        "x": 57.36,
+        "y": 2.832,
         "w": 2.74,
         "h": 1.94
       },
       {
         "id": "Bay_Raft",
         "area": "Gamorga",
-        "x": 39.499,
-        "y": -6.112,
+        "x": 35.593,
+        "y": -10.607,
         "w": 0.85,
         "h": 0.55
       },
       {
         "id": "Bay_Ship_01",
         "area": "The Dauntilus",
-        "x": 34.837,
-        "y": -13.884,
+        "x": 46.471,
+        "y": -9.577,
         "w": 7.01,
         "h": 2.49
       },
       {
         "id": "Bay_Ship_02",
         "area": "The Dauntilus",
-        "x": 33.298,
-        "y": -13.968,
+        "x": 44.931,
+        "y": -9.661,
         "w": 4.39,
         "h": 2.7
       },
       {
         "id": "Bay_Ship_03",
         "area": "The Dauntilus",
-        "x": 32.393,
-        "y": -13.898,
+        "x": 44.026,
+        "y": -9.591,
         "w": 4.19,
         "h": 2.56
       },
       {
         "id": "Bay_Ship_04",
         "area": "The Dauntilus",
-        "x": 34.428,
-        "y": -14.084,
+        "x": 46.061,
+        "y": -9.777,
         "w": 5.78,
         "h": 2.41
       },
       {
         "id": "Bay_Ship_05",
         "area": "The Dauntilus",
-        "x": 35.178,
-        "y": -14.001,
+        "x": 46.811,
+        "y": -9.694,
         "w": 7.29,
         "h": 2.68
       },
       {
         "id": "Bay_Ship_06",
         "area": "The Dauntilus",
-        "x": 34.52,
-        "y": -13.969,
+        "x": 46.154,
+        "y": -9.662,
         "w": 5.65,
         "h": 2.36
       },
       {
         "id": "Bay_Ship_07",
         "area": "The Dauntilus",
-        "x": 32.795,
-        "y": -14.113,
+        "x": 44.428,
+        "y": -9.806,
         "w": 3.39,
         "h": 2.35
       },
       {
         "id": "Bay_Ship_08",
         "area": "The Dauntilus",
-        "x": 32.626,
-        "y": -14.303,
+        "x": 44.259,
+        "y": -9.996,
         "w": 3.25,
         "h": 1.97
       },
       {
         "id": "Bay_Ship_09",
         "area": "The Dauntilus",
-        "x": 36.822,
-        "y": -13.326,
+        "x": 48.456,
+        "y": -9.019,
         "w": 0.96,
         "h": 0.57
       },

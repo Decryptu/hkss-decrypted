@@ -97,8 +97,23 @@ SS_NESTED_AREAS = {"Undersea", "BlueIsland", "Bay_Fort", "Kelp_Forest", "Galleon
 # The Sea of Sorrow zones beyond the coast share one patch of map space in game
 # (each is its own map layer). The atlas lays them out side by side, east of
 # Pharloom Bay, top to bottom in this order.
-SS_SEA_LAYOUT = ("Scourer's Fort", "Gamorga", "The Dauntilus", "Drowned Depths")
+SS_SEA_LAYOUT = (
+    ("Scourer's Fort", "Saltbreak Manor"),
+    ("Twin Isles", "The Salty Shell", "Clambite Cove", "Sharpshoal Reef", "The Pillars"),
+    ("Gamorga", "The Dauntilus"),
+    ("Drowned Depths",),
+)
 SS_SEA_GAP = 1.2
+# The game files every boat stop island under the Gamorga map group; name each one
+# after its own island (stops from FastTravelScenes._baySubScenes).
+SS_SEA_ISLANDS = (
+    ("Bay_Island_Twins", "Twin Isles"),
+    ("Bay_Island_Tavern", "The Salty Shell"),
+    ("Bay_Island_Clam", "Clambite Cove"),
+    ("Bay_Island_Test", "Sharpshoal Reef"),
+    ("Bay_Island_Pillars", "The Pillars"),
+    ("Bay_Mansion", "Saltbreak Manor"),
+)
 
 SS_SKIP_PARENTS = {
     "Pan Audio Loop",
@@ -215,12 +230,9 @@ HK_INTERIOR_TO_MAP_ROOM = {
     "Hive_03": "Hive_03",
     "Hive_04": "Hive_04",
     "Hive_05": "Hive_05",
-    "Fungus1_35": "Fungus1_35",
-    "Fungus1_36": "Fungus1_36",
     "Fungus2_25": "Fungus2_25",
     "Fungus3_44": "Fungus3_44",
     "Fungus3_49": "Fungus3_49",
-    "Deepnest_45_v02": "Deepnest_45_v02",
     "Deepnest_East_14b": "Deepnest_East_14b",
     "Waterways_13": "Waterways_13",
     "Ruins1_31b": "Ruins1_31b",
@@ -493,6 +505,7 @@ def extract_ss(steam_common: Path) -> dict:
 
 
 def _layout_sea_zones(rooms: dict[str, dict]) -> None:
+    """Lay the sea zones out east of the coast, one row of islands at a time."""
     def bounds(items: list[dict]) -> tuple[float, float, float, float]:
         return (
             min(r["x"] - r["w"] / 2 for r in items),
@@ -501,23 +514,32 @@ def _layout_sea_zones(rooms: dict[str, dict]) -> None:
             max(r["y"] + r["h"] / 2 for r in items),
         )
 
+    for room_id, room in rooms.items():
+        for prefix, island in SS_SEA_ISLANDS:
+            if room_id.startswith(prefix):
+                room["area"] = island
+                break
     coast = [r for r in rooms.values() if r["area"] == "Pharloom Bay"]
     if not coast:
         return
     _, coast_right, _, coast_top = bounds(coast)
-    left = coast_right + SS_SEA_GAP
     top = coast_top
-    for area in SS_SEA_LAYOUT:
-        members = [r for r in rooms.values() if r["area"] == area]
-        if not members:
-            continue
-        x0, _, _, y1 = bounds(members)
-        dx, dy = left - x0, top - y1
-        for r in members:
-            r["x"] = _r(r["x"] + dx)
-            r["y"] = _r(r["y"] + dy)
-        _, _, y0, _ = bounds(members)
-        top = y0 - SS_SEA_GAP
+    for row in SS_SEA_LAYOUT:
+        left, bottom = coast_right + SS_SEA_GAP, None
+        for area in row:
+            members = [r for r in rooms.values() if r["area"] == area]
+            if not members:
+                continue
+            x0, _, _, y1 = bounds(members)
+            dx, dy = left - x0, top - y1
+            for r in members:
+                r["x"] = _r(r["x"] + dx)
+                r["y"] = _r(r["y"] + dy)
+            _, x1, y0, _ = bounds(members)
+            left = x1 + SS_SEA_GAP
+            bottom = y0 if bottom is None else min(bottom, y0)
+        if bottom is not None:
+            top = bottom - SS_SEA_GAP
 
 
 def main() -> None:

@@ -24,9 +24,36 @@ SS_FALLBACK_ROOMS = {
     "Fleatopia - Rosary Necklace": "Aqueduct_05",
     "Fleatopia - Rosary String": "Aqueduct_05",
     "Grand bellway hidden chest": "Song_24",
+    "Journal: Void Tendrils": "Abyss_08",
     "Underworks: Needolin Lore": "Under_20",
     "Underworks: Needolin Lore #1": "Library_12b",
 }
+
+ENTRANCE_POOL = REPO_ROOT / "apworld/hkss/silksong/entrance_pool.json"
+
+
+def nearest_mapped_rooms(mapped: set[str]) -> dict[str, str]:
+    """Pin each undrawn Silksong room on the closest drawn room it connects to."""
+    graph: dict[str, set[str]] = defaultdict(set)
+    for entry in json.loads(ENTRANCE_POOL.read_text(encoding="utf-8")):
+        a, b = entry.get("scene"), entry.get("target_scene")
+        if a and b and a != b:
+            graph[a].add(b)
+            graph[b].add(a)
+    anchors = {}
+    for start in graph:
+        if start in mapped:
+            continue
+        seen, frontier = {start}, [start]
+        while frontier and start not in anchors:
+            hits = sorted(n for room in frontier for n in graph[room] if n in mapped)
+            if hits:
+                anchors[start] = hits[0]
+                break
+            frontier = [n for room in frontier for n in sorted(graph[room]) if n not in seen]
+            seen.update(frontier)
+    return anchors
+
 
 # The unillustrated crest chamber is entered through the Ruined Chapel interior.
 SS_INTERIOR_TO_MAP_ROOM = {
@@ -34,6 +61,14 @@ SS_INTERIOR_TO_MAP_ROOM = {
     # Sea of Sorrow rooms the game map does not draw.
     "Bay_Shop": "Bay_01",
     "Bay_Fort_Sub": "Bay_Fort_07",
+    # Arenas, memories and the vent terminus sit off the transition graph.
+    "Bellway_Centipede_Arena": "Bellway_City",
+    "Tube_Hub": "Cradle_01",
+    "Memory_Ant_Queen": "Ant_Queen",
+    "Shellwood_11b_Memory": "Shellwood_11b",
+    # Wish boards are menus, not scenes: pin them on their town.
+    "wish-menus/bellhart-wish-wall": "Belltown",
+    "wish-menus/bone-bottom-wish-wall": "Bonetown",
 }
 
 DEFAULT_ROOMS = (
@@ -215,6 +250,7 @@ def export(archive: Path, ap_dir: Path, rooms_path: Path) -> dict:
     hk_interior = {k.lower(): v for k, v in geom.get("HK", {}).get("interiorToMapRoom", {}).items()}
     hk_mapped_ci = {r.lower(): r for r in hk_mapped_rooms}
     ss_mapped_ci = {r.lower(): r for r in ss_mapped_rooms}
+    ss_neighbour_anchor = nearest_mapped_rooms(ss_mapped_rooms)
 
     ss_slug_to_scene: dict[str, str] = {}
     with ZipFile(archive) as package:
@@ -320,6 +356,8 @@ def export(archive: Path, ap_dir: Path, rooms_path: Path) -> dict:
                     map_room = hk_mapped_ci[cand.lower()]
                 elif room.lower() in hk_mapped_ci:
                     map_room = hk_mapped_ci[room.lower()]
+                elif (parent := hk_interior.get(room.lower())) and parent.lower() in hk_mapped_ci:
+                    map_room = hk_mapped_ci[parent.lower()]
                 areas = [extra.get("area") or hk_area(room) or "Unmapped"]
                 check_types = {extra_type_labels.get(extra.get("kind", ""), "Other")}
                 label = raw.replace("_", " ").replace("-", " — ")
@@ -382,6 +420,8 @@ def export(archive: Path, ap_dir: Path, rooms_path: Path) -> dict:
                 if anchor in ss_map_areas:
                     map_room = anchor
                     areas = {ss_map_areas[anchor]}
+            if not map_room and game == "SS" and room in ss_neighbour_anchor:
+                map_room = ss_neighbour_anchor[room]
         entry = {
             "id": code, "key": name, "game": game, "name": label,
             "areas": sorted(areas), "types": sorted(check_types),
