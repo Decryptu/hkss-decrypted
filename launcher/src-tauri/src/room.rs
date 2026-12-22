@@ -2,6 +2,7 @@
 //!
 //! Matches `ApSettings` in HKSS.Core: the plugins read the same file when a game starts.
 
+use crate::files;
 use serde::{Deserialize, Serialize};
 use std::{fs, io, path::Path};
 
@@ -58,10 +59,7 @@ pub fn load(dir: &Path) -> io::Result<Option<Room>> {
 }
 
 pub fn save(dir: &Path, room: &Room) -> io::Result<()> {
-    fs::create_dir_all(dir)?;
-    let temp = dir.join("ap.json.new");
-    fs::write(&temp, serde_json::to_vec_pretty(room)?)?;
-    fs::rename(temp, dir.join(FILE))
+    files::save_json(&dir.join(FILE), room)
 }
 
 pub fn clear(dir: &Path) -> io::Result<()> {

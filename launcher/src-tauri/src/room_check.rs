@@ -187,6 +187,36 @@ fn version_warning(world_version: Option<&str>, launcher_version: &str) -> Optio
     }
 }
 
+fn disconnected() -> String {
+    "The room disconnected before accepting the slot. Check the room details and try again.".into()
+}
+
+fn refusal(packet: &Value) -> String {
+    let mut messages = Vec::new();
+    for error in packet["errors"].as_array().into_iter().flatten() {
+        let message = match error.as_str() {
+            Some("InvalidPassword") => "The room password is incorrect.",
+            Some("InvalidSlot") => {
+                "The slot name was not found. Use the exact name from your host."
+            }
+            Some("InvalidGame") => {
+                "This slot is for a different game. Ask your host for your combo slot."
+            }
+            Some("IncompatibleVersion") => "The room rejected this client's Archipelago version.",
+            Some("SlotAlreadyTaken") => {
+                "The slot is already in use. Close the game or check with your host."
+            }
+            _ => continue,
+        };
+        messages.push(message);
+    }
+    if messages.is_empty() {
+        return "The room refused the login. Check the slot name and password with your host."
+            .into();
+    }
+    messages.join(" ")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -308,34 +338,4 @@ mod tests {
             .collect();
         assert_eq!(explicit_urls, vec!["ws://example.com:38281/"]);
     }
-}
-
-fn disconnected() -> String {
-    "The room disconnected before accepting the slot. Check the room details and try again.".into()
-}
-
-fn refusal(packet: &Value) -> String {
-    let mut messages = Vec::new();
-    for error in packet["errors"].as_array().into_iter().flatten() {
-        let message = match error.as_str() {
-            Some("InvalidPassword") => "The room password is incorrect.",
-            Some("InvalidSlot") => {
-                "The slot name was not found. Use the exact name from your host."
-            }
-            Some("InvalidGame") => {
-                "This slot is for a different game. Ask your host for your combo slot."
-            }
-            Some("IncompatibleVersion") => "The room rejected this client's Archipelago version.",
-            Some("SlotAlreadyTaken") => {
-                "The slot is already in use. Close the game or check with your host."
-            }
-            _ => continue,
-        };
-        messages.push(message);
-    }
-    if messages.is_empty() {
-        return "The room refused the login. Check the slot name and password with your host."
-            .into();
-    }
-    messages.join(" ")
 }

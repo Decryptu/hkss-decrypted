@@ -72,6 +72,8 @@
   let updateProgress = $state<UpdateProgress | null>(null);
   type CheckResult = { world_version: string | null; version_warning: string | null };
   let testing = $state(false);
+  let working = $state(false);
+  const slowCommands = new Set(["delete_run", "reset_run", "remove_game_folders", "export_diagnostics"]);
   let connection = $state<{ text: string; kind: "ok" | "warn" | "error" } | null>(null);
   let activeRun = $state<number | null>(null);
   let failedRun = $state<number | null>(null);
@@ -92,7 +94,7 @@
   let launcherSettings = $state<LauncherSettings | null>(null);
   // Both games together hold about 3.5 GB, which leaves too little on smaller PCs.
   const instantTravelMemoryMb = 16 * 1024 - 512;
-  const busy = $derived(playing || testing || updating);
+  const busy = $derived(playing || testing || updating || working);
 
   function edit(slot: Slot) {
     showSettings = false;
@@ -105,12 +107,15 @@
 
   async function act(command: string, args: Record<string, unknown>, done: string, close = true) {
     error = message = "";
+    working = slowCommands.has(command);
     try {
       const result = await invoke<string | null>(command, args);
       message = result ? `${done} ${result}` : done;
       if (close) editing = null;
     } catch (e) {
       error = String(e);
+    } finally {
+      working = false;
     }
     await refresh();
   }
@@ -245,23 +250,35 @@
     return total > 0 ? hk.play_seconds / total : 0.5;
   };
 
-  async function updateSettings(patch: Partial<SharedSettings>) {
+  // Shown at once and saved in order, so two quick changes never overwrite each other.
+  let settingsSaves = Promise.resolve();
+  let pendingSettings = 0;
+  function updateSettings(patch: Partial<SharedSettings>) {
     if (!launcherSettings) return;
     error = "";
-    const { memory_mb: _memory, ...current } = launcherSettings;
-    const next: SharedSettings = { ...current, ...patch };
-    try {
-      await invoke("save_launcher_settings", { settings: next });
-    } catch (e) {
-      error = String(e);
-    }
-    launcherSettings = await invoke<LauncherSettings>("launcher_settings").catch(() => launcherSettings);
+    launcherSettings = { ...launcherSettings, ...patch };
+    const { memory_mb: _memory, ...next } = launcherSettings;
+    pendingSettings++;
+    settingsSaves = settingsSaves.then(async () => {
+      try {
+        await invoke("save_launcher_settings", { settings: next });
+      } catch (e) {
+        error = String(e);
+      }
+      pendingSettings--;
+      await loadSettings();
+    });
+  }
+
+  async function loadSettings() {
+    const loaded = await invoke<LauncherSettings>("launcher_settings").catch(() => null);
+    if (loaded && !pendingSettings) launcherSettings = loaded;
   }
 
   async function refresh() {
     try {
       const first = !status;
-      launcherSettings = await invoke<LauncherSettings>("launcher_settings").catch(() => launcherSettings);
+      await loadSettings();
       status = await invoke<Status>("status");
       if (first) checkUpdate(false);
     } catch (e) {

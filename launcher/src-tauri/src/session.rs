@@ -1,6 +1,6 @@
 //! Plays a run: starts the current game behind the travel screen, and swaps games on request.
 
-use crate::{game::Game, mirror, preflight, process, runs, settings, steam};
+use crate::{files, game::Game, mirror, preflight, process, runs, settings, steam};
 use serde::{Deserialize, Serialize};
 use std::{
     fs::{self, File, OpenOptions},
@@ -294,7 +294,7 @@ fn resume(mut parked: Parked, signals: &Path, signal_file: &Path, log: &mut Log)
     let child = parked.child.as_mut()?;
     let started = Instant::now();
     let asked = format!(r#"{{"session":"{session}","state":"resume"}}"#);
-    if write_cover_with_retry(&signals.join("cover.json"), asked.as_bytes()).is_ok() && process::resume(child) {
+    if write_cover(&signals.join("cover.json"), asked.as_bytes()).is_ok() && process::resume(child) {
         if let Some(window) = window {
             process::show_window(window);
         }
@@ -344,7 +344,7 @@ fn leave(
         format!(r#"{{"session":"{session}","state":"cover"}}"#)
     };
     let signal_file = signals.join(format!("{}.json", game.key()));
-    if let Err(err) = write_cover_with_retry(&signals.join("cover.json"), cover_payload.as_bytes()) {
+    if let Err(err) = write_cover(&signals.join("cover.json"), cover_payload.as_bytes()) {
         log.write(format_args!("{} travel cover could not be acknowledged: {err}", game.key()));
         let _ = child.kill();
         let _ = child.wait();
@@ -384,7 +384,7 @@ fn leave(
 fn park_game(child: Child, game: Game, session: &str, record: &Path) -> Result<Parked, Child> {
     // Keep recovery information on disk before the game can become an invisible suspended process.
     let data = serde_json::to_vec(&ParkedRecord { pid: child.id() }).expect("a process ID is serializable");
-    if write_cover_with_retry(record, &data).is_err() {
+    if write_cover(record, &data).is_err() {
         return Err(child);
     }
     let window = process::window_id(child.id());
@@ -401,26 +401,9 @@ fn park_game(child: Child, game: Game, session: &str, record: &Path) -> Result<P
     Ok(Parked { game, child: Some(child), session: session.to_owned(), window, record: record.to_owned() })
 }
 
-fn write_cover_with_retry(target: &Path, bytes: &[u8]) -> io::Result<()> {
-    let temp = target.with_extension("json.new");
-    fs::write(&temp, bytes)?;
-    let deadline = Instant::now() + Duration::from_secs(2);
-    loop {
-        match fs::rename(&temp, target) {
-            Ok(()) => return Ok(()),
-            Err(e) if is_sharing_violation(&e) && Instant::now() < deadline => {
-                sleep(Duration::from_millis(25));
-            }
-            Err(e) => {
-                let _ = fs::remove_file(&temp);
-                return Err(e);
-            }
-        }
-    }
-}
-
-fn is_sharing_violation(e: &io::Error) -> bool {
-    e.kind() == io::ErrorKind::PermissionDenied || e.raw_os_error() == Some(32)
+/// The travel screen depends on these files, so they get longer than a settings save.
+fn write_cover(target: &Path, bytes: &[u8]) -> io::Result<()> {
+    files::replace(target, bytes, Duration::from_secs(2))
 }
 
 fn clear_preloader_logs(mirror_dir: &Path) {

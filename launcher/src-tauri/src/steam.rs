@@ -39,7 +39,7 @@ fn values(text: &str, key: &str) -> Vec<String> {
     text.lines()
         .filter_map(|line| {
             let mut parts = line.trim().splitn(5, '"');
-            (parts.next()? == "" && parts.next()?.eq_ignore_ascii_case(key)).then_some(())?;
+            (parts.next()?.is_empty() && parts.next()?.eq_ignore_ascii_case(key)).then_some(())?;
             parts.next()?;
             Some(parts.next()?.replace(r"\\", r"\"))
         })

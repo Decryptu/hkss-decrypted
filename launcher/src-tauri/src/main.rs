@@ -1,5 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod files;
 mod game;
 mod manage;
 mod mirror;
@@ -103,7 +104,7 @@ struct Status {
     version: &'static str,
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn status() -> Result<Status, String> {
     let playing = OPERATION.load(Ordering::SeqCst) == PLAYING;
     let games = Game::ALL.map(|game| match steam::find(game) {
@@ -269,14 +270,14 @@ fn clear_room(slot: u8) -> Result<(), String> {
     room::clear(&dir).map_err(|e| format!("The room could not be removed: {e}"))
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn delete_run(slot: u8) -> Result<(), String> {
     let _guard = manage_files()?;
     let dir = runs::dir(slot).map_err(|e| e.to_string())?;
     manage::delete_run(&dir).map_err(|e| format!("Run {slot} could not be deleted: {e}"))
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn reset_run(slot: u8) -> Result<(), String> {
     let _guard = manage_files()?;
     let dir = runs::dir(slot).map_err(|e| e.to_string())?;
@@ -291,13 +292,13 @@ fn set_double_steel_soul(slot: u8, enabled: bool) -> Result<(), String> {
         .map_err(|e| format!("Run {slot} Double Steel Soul setting could not be saved: {e}"))
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn remove_game_folders() -> Result<(), String> {
     let _guard = manage_files()?;
     manage::remove_game_folders(&runs::home()).map_err(|e| format!("The modded game folders could not be removed: {e}"))
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn export_diagnostics(slot: u8) -> Result<String, String> {
     let dir = runs::dir(slot).map_err(|e| e.to_string())?;
     let path = manage::diagnostics(&runs::home(), &dir, slot).map_err(|e| format!("The report could not be written: {e}"))?;

@@ -132,7 +132,8 @@ fn download_client(strict_https: bool) -> Result<Client, String> {
     let mut builder = Client::builder()
         .user_agent(USER_AGENT)
         .connect_timeout(Duration::from_secs(15))
-        .timeout(Duration::from_secs(300));
+        // Limits how long the download may stall, not how long a slow connection takes overall.
+        .read_timeout(Duration::from_secs(30));
     if strict_https {
         builder = builder.https_only(true).redirect(Policy::custom(|attempt| {
             if attempt.previous().len() >= 5 {

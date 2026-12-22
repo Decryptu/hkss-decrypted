@@ -1,5 +1,6 @@
 //! Launcher-wide settings, kept in `launcher.json` next to the runs and synced two-way with both games.
 
+use crate::files;
 use serde::{Deserialize, Serialize};
 use std::{
     fs, io,
@@ -94,10 +95,7 @@ pub fn load(home: &Path) -> Settings {
 }
 
 pub fn save(home: &Path, settings: &Settings) -> io::Result<()> {
-    fs::create_dir_all(home)?;
-    let temp = home.join("launcher.json.new");
-    fs::write(&temp, serde_json::to_vec_pretty(settings)?)?;
-    fs::rename(temp, file_path(home))
+    files::save_json(&file_path(home), settings)
 }
 
 #[cfg(test)]

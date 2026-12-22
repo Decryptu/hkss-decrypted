@@ -1,6 +1,6 @@
 //! Combo runs: one folder each, holding one save per game.
 
-use crate::game::Game;
+use crate::{files, game::Game};
 use serde::{Deserialize, Serialize};
 use std::{
     env, fs, io,
@@ -140,24 +140,7 @@ pub fn set_double_steel_soul(dir: &Path, enabled: bool) -> io::Result<()> {
         return Err(io::Error::other("Cannot disable Double Steel Soul on a defeated run; reset the run instead."));
     }
     map.insert("double_steel_soul".into(), serde_json::Value::Bool(enabled));
-    let temp = dir.join("state.json.new");
-    fs::write(&temp, serde_json::to_vec_pretty(&serde_json::Value::Object(map))?)?;
-    for attempt in 0..5 {
-        match fs::rename(&temp, &path) {
-            Ok(()) => return Ok(()),
-            Err(e)
-                if (e.kind() == io::ErrorKind::PermissionDenied || e.raw_os_error() == Some(32))
-                    && attempt < 4 =>
-            {
-                std::thread::sleep(std::time::Duration::from_millis(20));
-            }
-            Err(e) => {
-                let _ = fs::remove_file(&temp);
-                return Err(e);
-            }
-        }
-    }
-    Ok(())
+    files::save_json(&path, &map)
 }
 
 pub fn home() -> PathBuf {
@@ -195,9 +178,7 @@ pub fn load(dir: &Path) -> io::Result<Option<Run>> {
 
 pub fn save(dir: &Path, run: &Run) -> io::Result<()> {
     fs::create_dir_all(dir.join("logs"))?;
-    let temp = dir.join("run.json.new");
-    fs::write(&temp, serde_json::to_vec_pretty(run)?)?;
-    fs::rename(temp, dir.join("run.json"))
+    files::save_json(&dir.join("run.json"), run)
 }
 
 #[cfg(test)]
