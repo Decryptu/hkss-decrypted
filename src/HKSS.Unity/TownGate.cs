@@ -436,7 +436,11 @@ internal sealed class TownGate : MonoBehaviour
 #if HOLLOW_KNIGHT
     private sealed class HollowKnightGateInteractable : MonoBehaviour
     {
+        private const float GuardInterval = 0.2f;
+
         private bool _heroInside;
+        private bool _open;
+        private float _nextGuardCheck;
         private PromptMarker? _prompt;
         private GameObject? _promptPrefab;
         private string? _lastRefusal;
@@ -445,7 +449,7 @@ internal sealed class TownGate : MonoBehaviour
         {
             if (other == null || other.gameObject.layer != 9) return;
             _heroInside = true;
-            ShowPrompt();
+            _nextGuardCheck = 0f;
         }
 
         private void OnTriggerExit2D(Collider2D other)
@@ -465,22 +469,31 @@ internal sealed class TownGate : MonoBehaviour
         {
             if (!_heroInside) return;
 
-            if (!TravelGuard.CanLeave(out string reason))
-            {
-                if (reason != _lastRefusal)
-                {
-                    _lastRefusal = reason;
-                    HkssPlugin.Log.LogInfo($"[Gate] Closed: {reason}");
-                }
-                HidePrompt();
-                return;
-            }
-            _lastRefusal = null;
-
-            if (_prompt == null) ShowPrompt();
-
             InputHandler ih = InputHandler.Instance;
-            if (ih != null && ih.inputActions != null && ih.inputActions.up.WasPressed)
+            bool pressed = ih != null && ih.inputActions != null && ih.inputActions.up.WasPressed;
+
+            // The guard searches the scene for closed battle gates, so it runs on a press and a few times
+            // a second for the prompt, not every frame.
+            if (pressed || Time.unscaledTime >= _nextGuardCheck)
+            {
+                _nextGuardCheck = Time.unscaledTime + GuardInterval;
+                _open = TravelGuard.CanLeave(out string reason);
+                if (_open)
+                {
+                    _lastRefusal = null;
+                    ShowPrompt();
+                }
+                else
+                {
+                    if (reason != _lastRefusal)
+                    {
+                        _lastRefusal = reason;
+                        HkssPlugin.Log.LogInfo($"[Gate] Closed: {reason}");
+                    }
+                    HidePrompt();
+                }
+            }
+            if (pressed && _open)
             {
                 HidePrompt();
                 Travel.Instance?.Begin(fromGate: true);
@@ -489,7 +502,7 @@ internal sealed class TownGate : MonoBehaviour
 
         private void ShowPrompt()
         {
-            if (_prompt != null || !TravelGuard.CanLeave(out _)) return;
+            if (_prompt != null) return;
             _promptPrefab ??= FindPromptPrefab();
             if (_promptPrefab == null) return;
 

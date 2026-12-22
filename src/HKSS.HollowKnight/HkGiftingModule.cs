@@ -40,6 +40,7 @@ public sealed class HkGiftingModule : Module
 
     private readonly ConcurrentQueue<ApGift> _pendingGifts = new();
     private readonly HashSet<string> _processedIds = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _appliedIds = new(StringComparer.Ordinal);
     private readonly object _gate = new();
 
     private ArchipelagoSession? _session;
@@ -147,7 +148,9 @@ public sealed class HkGiftingModule : Module
 
         hc.TakeGeo(geoAmount);
         ApGift gift = GiftProtocol.CreateGeoGift(_team, _slot, targetSlot, geoAmount);
-        return SendGift(_session, gift, targetSlot);
+        if (SendGift(_session, gift, targetSlot)) return true;
+        hc.AddGeo(geoAmount);
+        return false;
     }
 
     internal bool TrySendRancidEggGift(int targetSlot)
@@ -166,7 +169,9 @@ public sealed class HkGiftingModule : Module
 
         pd.DecrementInt(nameof(PlayerData.rancidEggs));
         ApGift gift = GiftProtocol.CreateRancidEggGift(_team, _slot, targetSlot);
-        return SendGift(_session, gift, targetSlot);
+        if (SendGift(_session, gift, targetSlot)) return true;
+        pd.IncrementInt(nameof(PlayerData.rancidEggs));
+        return false;
     }
 
     private bool SendGift(ArchipelagoSession session, ApGift gift, int targetSlot)
@@ -254,8 +259,12 @@ public sealed class HkGiftingModule : Module
         _boxElement = null;
         _boxHandler = null;
         _session = null;
-        lock (_gate) _openRecipients.Clear();
-        while (_pendingGifts.TryDequeue(out _)) { }
+        lock (_gate)
+        {
+            _openRecipients.Clear();
+            // Gifts not handed over yet are still in the box: forget them so the next session reads them again.
+            while (_pendingGifts.TryDequeue(out ApGift gift)) _processedIds.Remove(gift.Id);
+        }
     }
 
     private static void PublishMetadata(ArchipelagoSession session, int team, int slot, bool isOpen)
@@ -287,11 +296,14 @@ public sealed class HkGiftingModule : Module
                 if (gift == null) continue;
                 if (string.IsNullOrEmpty(gift.Id)) gift.Id = prop.Name;
 
+                bool applied;
                 lock (_gate)
                 {
-                    if (!_processedIds.Add(gift.Id)) continue;
+                    applied = _appliedIds.Contains(gift.Id);
+                    if (!applied && _processedIds.Add(gift.Id)) _pendingGifts.Enqueue(gift);
                 }
-                _pendingGifts.Enqueue(gift);
+                // Handed over while the connection was down: take it out of the box now.
+                if (applied) ConsumeGiftFromStorage(gift.Id);
             }
             catch (Exception ex)
             {
@@ -312,6 +324,7 @@ public sealed class HkGiftingModule : Module
 
         while (_pendingGifts.TryDequeue(out ApGift gift))
         {
+            lock (_gate) _appliedIds.Add(gift.Id);
             ApplyGift(gift, hc, pd);
             ConsumeGiftFromStorage(gift.Id);
         }

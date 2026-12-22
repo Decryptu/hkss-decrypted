@@ -76,24 +76,7 @@ public sealed class HkBenchSyncModule : Module
             _subscribedHandler = handler;
             _attached = true;
 
-            _ = Task.Run(async () =>
-            {
-                try
-                {
-                    JToken? raw = await element.GetAsync<JToken>();
-                    List<BenchEntry> remote = ParseBenches(raw);
-                    if (remote.Count > 0)
-                    {
-                        _incomingBatches.Enqueue(remote);
-                    }
-                    PushUnion(session, remote);
-                }
-                catch (Exception ex)
-                {
-                    HkssPlugin.Log.LogDebug($"[HK BenchSync] Initial fetch skipped: {ex.Message}");
-                    PushUnion(session, null);
-                }
-            });
+            PullThenPush(session, element);
         }
         catch (Exception ex)
         {
@@ -124,8 +107,30 @@ public sealed class HkBenchSyncModule : Module
 
     private void OnLocalBenchDiscovered(BenchEntry bench)
     {
-        if (!_attached || _session == null) return;
-        PushUnion(_session, null);
+        if (!_attached || _session == null || _subscribedElement == null) return;
+        PullThenPush(_session, _subscribedElement);
+    }
+
+    /// <summary>
+    /// Reads the shared list before writing the merged one. If the read fails nothing is written, because
+    /// that would drop benches found elsewhere that this game has not seen; the next bench tries again.
+    /// </summary>
+    private void PullThenPush(ArchipelagoSession session, DataStorageElement element)
+    {
+        List<BenchEntry> local = Benchwarp.Instance?.Store.Discovered.ToList() ?? new List<BenchEntry>();
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                List<BenchEntry> remote = ParseBenches(await element.GetAsync<JToken>());
+                if (remote.Count > 0) _incomingBatches.Enqueue(remote);
+                PushUnion(session, remote, local);
+            }
+            catch (Exception ex)
+            {
+                HkssPlugin.Log.LogDebug($"[HK BenchSync] Bench list not read: {ex.Message}");
+            }
+        });
     }
 
     private void OnHeroUpdate()
@@ -149,28 +154,17 @@ public sealed class HkBenchSyncModule : Module
         }
     }
 
-    private static void PushUnion(ArchipelagoSession session, List<BenchEntry>? remote)
+    private static void PushUnion(ArchipelagoSession session, List<BenchEntry> remote, List<BenchEntry> local)
     {
         try
         {
             var merged = new Dictionary<string, BenchEntry>(StringComparer.Ordinal);
-            if (remote != null)
+            foreach (BenchEntry b in remote)
             {
-                foreach (BenchEntry b in remote)
-                {
-                    if (b != null && !string.IsNullOrWhiteSpace(b.SceneName) && !string.IsNullOrWhiteSpace(b.MarkerName))
-                        merged[b.Key] = b;
-                }
-            }
-
-            Benchwarp? bw = Benchwarp.Instance;
-            if (bw != null)
-            {
-                foreach (BenchEntry b in bw.Store.Discovered)
-                {
+                if (b != null && !string.IsNullOrWhiteSpace(b.SceneName) && !string.IsNullOrWhiteSpace(b.MarkerName))
                     merged[b.Key] = b;
-                }
             }
+            foreach (BenchEntry b in local) merged[b.Key] = b;
 
             if (merged.Count == 0) return;
 

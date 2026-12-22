@@ -71,7 +71,11 @@ internal sealed class ApManager : MonoBehaviour
     private float _nextAutoConnectTime;
     private bool _manualDisconnect;
     private float _reconnectBackoffSeconds = 3f;
+    private bool _reachedRoom;
+    private bool _reconnectFailureShown;
     private int _inMemoryProcessed = -1;
+    private int _persistedProcessed = -1;
+    private float _nextPersistTime;
     private float _nextGrantRetryTime;
 #if DEBUG
     private bool _devCheckFired;
@@ -108,6 +112,8 @@ internal sealed class ApManager : MonoBehaviour
         _autoConnectAttempted = true;
         _autoConnectRetriesRemaining = AutoConnectRetries;
         _reconnectBackoffSeconds = 3f;
+        _reachedRoom = false;
+        _reconnectFailureShown = false;
         OnDisconnected?.Invoke();
         ConnectToRoom();
     }
@@ -207,6 +213,7 @@ internal sealed class ApManager : MonoBehaviour
         {
             DrainPendingItems();
         }
+        PersistProcessedItems();
 #if DEBUG
         TryFireDevCheck();
 #endif
@@ -269,6 +276,8 @@ internal sealed class ApManager : MonoBehaviour
                 _manualDisconnect = false;
                 _autoConnectRetriesRemaining = AutoConnectRetries;
                 _reconnectBackoffSeconds = 3f;
+                _reachedRoom = true;
+                _reconnectFailureShown = false;
                 HkssPlugin.Log.LogInfo(evt.Message);
                 PushToast($"Connected as {Client.ConnectedSlot}", ToastKind.Info);
                 CheckWorldVersion();
@@ -287,14 +296,24 @@ internal sealed class ApManager : MonoBehaviour
                 OnDisconnected?.Invoke();
                 if (!_manualDisconnect && Settings.AutoConnect && Settings.IsConfigured)
                 {
-                    _autoConnectAttempted = false;
-                    _nextAutoConnectTime = Time.unscaledTime + _reconnectBackoffSeconds;
-                    _reconnectBackoffSeconds = Mathf.Min(_reconnectBackoffSeconds * 2f, 30f);
+                    ScheduleReconnect();
                 }
                 break;
 
             case ApEventKind.ConnectionFailed:
                 HkssPlugin.Log.LogWarning(evt.Message);
+                // The room was reached before, so it may only be asleep or the network down: keep trying
+                // for as long as that lasts, and say so once instead of on every attempt.
+                if (_reachedRoom && !_manualDisconnect && Settings.AutoConnect)
+                {
+                    if (!_reconnectFailureShown)
+                    {
+                        _reconnectFailureShown = true;
+                        PushToast($"Still trying to reconnect: {evt.Message}", ToastKind.Error);
+                    }
+                    ScheduleReconnect();
+                    break;
+                }
                 PushToast(evt.Message, ToastKind.Error);
                 if (!_manualDisconnect && Settings.AutoConnect && _autoConnectRetriesRemaining > 0)
                 {
@@ -336,6 +355,13 @@ internal sealed class ApManager : MonoBehaviour
                 SealGuard.RememberReceivedKey(evt.ItemId);
                 break;
         }
+    }
+
+    private void ScheduleReconnect()
+    {
+        _autoConnectAttempted = false;
+        _nextAutoConnectTime = Time.unscaledTime + _reconnectBackoffSeconds;
+        _reconnectBackoffSeconds = Mathf.Min(_reconnectBackoffSeconds * 2f, 30f);
     }
 
     // Earlier apworld versions whose seeds this release still plays unchanged.
@@ -418,8 +444,6 @@ internal sealed class ApManager : MonoBehaviour
                         grantedAny = true;
                         processed = evt.ItemIndex + 1;
                         _inMemoryProcessed = processed;
-                        if (!DeferProcessedPersistence)
-                            HkssPlugin.State.SetProcessedItems(HkssPlugin.ThisGame, processed);
                         HkssPlugin.Log.LogInfo($"[AP] Applied local item #{evt.ItemIndex}: {routed.RawName}");
                         PushToast(routed.Message, ToastKind.LocalItem);
                         OnItemNotice?.Invoke(routed.Message, ToastKind.LocalItem);
@@ -437,8 +461,6 @@ internal sealed class ApManager : MonoBehaviour
                     _pendingItems.Dequeue();
                     processed = evt.ItemIndex + 1;
                     _inMemoryProcessed = processed;
-                    if (!DeferProcessedPersistence)
-                        HkssPlugin.State.SetProcessedItems(HkssPlugin.ThisGame, processed);
                     HkssPlugin.Log.LogInfo($"[AP] Cross-game item #{evt.ItemIndex}: {routed.Message}");
                     PushToast(routed.Message, ToastKind.CrossGameItem);
                     OnItemNotice?.Invoke(routed.Message, ToastKind.CrossGameItem);
@@ -449,8 +471,6 @@ internal sealed class ApManager : MonoBehaviour
                     _pendingItems.Dequeue();
                     processed = evt.ItemIndex + 1;
                     _inMemoryProcessed = processed;
-                    if (!DeferProcessedPersistence)
-                        HkssPlugin.State.SetProcessedItems(HkssPlugin.ThisGame, processed);
                     break;
             }
         }
@@ -458,6 +478,23 @@ internal sealed class ApManager : MonoBehaviour
         if (grantedAny)
         {
             HkssPlugin.Log.LogInfo($"[AP] Processed items for {HkssPlugin.ThisGame} now at {processed}.");
+        }
+    }
+
+    /// <summary>Writes the processed index once per batch of items: a reconnect can replay hundreds.</summary>
+    private void PersistProcessedItems()
+    {
+        if (DeferProcessedPersistence || _inMemoryProcessed <= _persistedProcessed) return;
+        if (Time.unscaledTime < _nextPersistTime) return;
+        try
+        {
+            HkssPlugin.State.SetProcessedItems(HkssPlugin.ThisGame, _inMemoryProcessed);
+            _persistedProcessed = _inMemoryProcessed;
+        }
+        catch (Exception e)
+        {
+            HkssPlugin.Log.LogError($"[AP] Could not record received items, trying again: {e}");
+            _nextPersistTime = Time.unscaledTime + 1f;
         }
     }
 

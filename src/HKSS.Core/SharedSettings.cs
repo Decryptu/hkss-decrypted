@@ -81,12 +81,7 @@ public sealed class SharedSettings
             root["enemy_health_bars"] = settings.EnemyHealthBars;
             root["boss_health_bar"] = settings.BossHealthBar;
 
-            string? dir = Path.GetDirectoryName(path);
-            if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
-            string temp = path + ".new";
-            File.WriteAllText(temp, root.ToString(Formatting.Indented));
-            if (File.Exists(path)) File.Replace(temp, path, null);
-            else File.Move(temp, path);
+            AtomicFile.WriteAllText(path!, root.ToString(Formatting.Indented));
             return true;
         }
         catch

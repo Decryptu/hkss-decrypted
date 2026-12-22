@@ -38,7 +38,6 @@ public sealed class SignalChannel
 
     public void Send(string state, GameId? to = null, string? detail = null)
     {
-        Directory.CreateDirectory(_run.SignalDir);
         string json = JsonConvert.SerializeObject(new Signal
         {
             Session = _run.Session,
@@ -46,10 +45,7 @@ public sealed class SignalChannel
             To = to?.Key(),
             Detail = detail,
         });
-        string temp = GameFile + ".new";
-        File.WriteAllText(temp, json);
-        if (File.Exists(GameFile)) File.Replace(temp, GameFile, null);
-        else File.Move(temp, GameFile);
+        AtomicFile.WriteAllText(GameFile, json);
     }
 
     /// <summary>True once the launcher's travel screen hides this game, so it can close unseen.</summary>

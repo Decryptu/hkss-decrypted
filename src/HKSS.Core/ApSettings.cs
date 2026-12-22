@@ -149,12 +149,6 @@ public sealed class ApSettingsStore
     public void Save(ApSettings settings)
     {
         if (settings == null) throw new ArgumentNullException(nameof(settings));
-        string? dir = Path.GetDirectoryName(_path);
-        if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
-        string json = JsonConvert.SerializeObject(settings, Formatting.Indented);
-        string temp = _path + ".new";
-        File.WriteAllText(temp, json);
-        if (File.Exists(_path)) File.Replace(temp, _path, null);
-        else File.Move(temp, _path);
+        AtomicFile.WriteAllText(_path, JsonConvert.SerializeObject(settings, Formatting.Indented));
     }
 }

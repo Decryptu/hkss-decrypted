@@ -192,6 +192,9 @@ internal sealed class HkCheckMapOverlay : MonoBehaviour
         EnsureStyles();
         DrawFilterBar();
 
+        // The rest only draws: skip the pin search and the logic text on layout and input events.
+        if (Event.current.type != EventType.Repaint) return;
+
         Vector2 pointer = Pointer;
 
         if (!_usingMousePointer)

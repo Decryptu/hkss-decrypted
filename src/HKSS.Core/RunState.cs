@@ -194,9 +194,6 @@ public sealed class RunStateStore
         _path = Path.Combine(run.RunDir, StateFileName);
     }
 
-    private const int IoRetryAttempts = 5;
-    private const int IoRetryDelayMs = 20;
-
     public RunState Load()
     {
         for (int attempt = 1; ; attempt++)
@@ -214,9 +211,9 @@ public sealed class RunStateStore
             {
                 return new RunState();
             }
-            catch (Exception e) when ((e is IOException || e is UnauthorizedAccessException) && attempt < IoRetryAttempts)
+            catch (Exception e) when (AtomicFile.IsTransient(e) && attempt < AtomicFile.RetryAttempts)
             {
-                System.Threading.Thread.Sleep(IoRetryDelayMs);
+                System.Threading.Thread.Sleep(AtomicFile.RetryDelayMs);
             }
             catch (JsonException e)
             {
@@ -229,29 +226,7 @@ public sealed class RunStateStore
     {
         if (state == null) throw new ArgumentNullException(nameof(state));
         state.RefreshSummary();
-        string? dir = Path.GetDirectoryName(_path);
-        if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
-        string json = JsonConvert.SerializeObject(state, Formatting.Indented);
-        string temp = _path + ".new";
-        for (int attempt = 0; attempt < IoRetryAttempts; attempt++)
-        {
-            try
-            {
-                File.WriteAllText(temp, json);
-                if (File.Exists(_path)) File.Replace(temp, _path, null);
-                else File.Move(temp, _path);
-                return;
-            }
-            catch (Exception e) when ((e is IOException || e is UnauthorizedAccessException) && attempt + 1 < IoRetryAttempts)
-            {
-                System.Threading.Thread.Sleep(IoRetryDelayMs);
-            }
-            catch
-            {
-                try { if (File.Exists(temp)) File.Delete(temp); } catch { }
-                throw;
-            }
-        }
+        AtomicFile.WriteAllText(_path, JsonConvert.SerializeObject(state, Formatting.Indented));
     }
 
     /// <summary>Marks Bone Bottom's gate as open if it was not already open. Returns true if changed.</summary>

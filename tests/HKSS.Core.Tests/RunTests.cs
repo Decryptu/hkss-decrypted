@@ -49,6 +49,20 @@ public sealed class RunTests : IDisposable
     }
 
     [Fact]
+    public async Task SignalsWaitForAReaderThatHoldsTheFile()
+    {
+        RunContext run = Run();
+        var channel = new SignalChannel(run);
+        channel.Send(Signal.Ready);
+        string file = Path.Combine(run.SignalDir, "hollow_knight.json");
+        var held = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.None);
+        Task release = Task.Run(async () => { await Task.Delay(30); held.Dispose(); });
+        channel.Send(Signal.Travel, GameId.Silksong);
+        await release;
+        Assert.Contains("travel", File.ReadAllText(file));
+    }
+
+    [Fact]
     public void IgnoresACoverFromAnEarlierLaunch()
     {
         RunContext run = Run();
