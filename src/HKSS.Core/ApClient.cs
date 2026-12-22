@@ -302,6 +302,24 @@ public sealed class ApClient : IDisposable
         }
     }
 
+    /// <summary>
+    /// Notices a room that vanished without a goodbye (a crash, a network loss). The client library only
+    /// raises its closed event for a clean close, so the socket itself has to be asked now and then.
+    /// </summary>
+    public void DetectLostConnection()
+    {
+        ArchipelagoSession? session;
+        int gen;
+        lock (_gate)
+        {
+            if (State != ApConnectionState.Connected) return;
+            session = _session;
+            gen = _generation;
+        }
+        if (session == null || session.Socket.Connected) return;
+        OnSocketClosed(gen, "the connection was lost");
+    }
+
     private void OnSocketClosed(int gen, string reason)
     {
         lock (_gate)

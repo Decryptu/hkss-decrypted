@@ -76,6 +76,7 @@ internal sealed class ApManager : MonoBehaviour
     private int _inMemoryProcessed = -1;
     private int _persistedProcessed = -1;
     private float _nextPersistTime;
+    private float _nextSocketCheck;
     private float _nextGrantRetryTime;
 #if DEBUG
     private bool _devCheckFired;
@@ -203,6 +204,11 @@ internal sealed class ApManager : MonoBehaviour
     {
         PruneExpiredToasts();
         TryAutoConnect();
+        if (Time.unscaledTime >= _nextSocketCheck)
+        {
+            _nextSocketCheck = Time.unscaledTime + 1f;
+            Client.DetectLostConnection();
+        }
 
         while (Client.TryDequeueEvent(out ApEvent evt))
         {
@@ -365,7 +371,7 @@ internal sealed class ApManager : MonoBehaviour
     }
 
     // Earlier apworld versions whose seeds this release still plays unchanged.
-    private static readonly string[] CompatibleWorldVersions = { "0.1.40", "0.1.41", "0.1.42", "0.1.43" };
+    private static readonly string[] CompatibleWorldVersions = { "0.2.1", "0.2.2" };
 
     private void CheckWorldVersion()
     {
