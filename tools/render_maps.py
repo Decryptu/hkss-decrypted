@@ -110,6 +110,13 @@ def load_font(size: int, bold: bool = False):
     return ImageFont.load_default()
 
 
+def save_map(canvas: Image.Image, out_path: Path) -> None:
+    """Save as WebP for the hub (a fraction of the PNG size) or PNG for PopTracker, by file extension."""
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    options = {"quality": 88, "method": 6} if out_path.suffix == ".webp" else {"optimize": True}
+    canvas.convert("RGB").save(out_path, **options)
+
+
 def _seed_rng(key: str) -> random.Random:
     digest = hashlib.sha256(key.encode("utf-8")).digest()
     return random.Random(int.from_bytes(digest[:8], "big"))
@@ -480,8 +487,7 @@ def render_overview(
             _draw_label_with_halo(od, lx, ly, area, label_font, tint)
 
     canvas = Image.alpha_composite(canvas, overlay)
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    canvas.convert("RGB").save(out_path, optimize=True)
+    save_map(canvas, out_path)
 
     return {
         "projection": proj,
@@ -584,8 +590,7 @@ def render_white_palace(
                 fill=(pop_accent[0], pop_accent[1], pop_accent[2], 195), font=leg_font, anchor="lb")
 
     canvas = Image.alpha_composite(canvas, overlay)
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    canvas.convert("RGB").save(out_path, optimize=True)
+    save_map(canvas, out_path)
 
     return {
         "projection": proj,
@@ -611,9 +616,9 @@ def main() -> None:
     args = parser.parse_args()
 
     geom = json.loads(args.geometry.read_text(encoding="utf-8"))
-    hk_meta = render_overview("HK", geom, args.out_dir / "hk.png")
-    ss_meta = render_overview("SS", geom, args.out_dir / "ss.png")
-    wp_meta = render_white_palace(geom, args.out_dir / "hk_white_palace.png")
+    hk_meta = render_overview("HK", geom, args.out_dir / "hk.webp")
+    ss_meta = render_overview("SS", geom, args.out_dir / "ss.webp")
+    wp_meta = render_white_palace(geom, args.out_dir / "hk_white_palace.webp")
 
     meta_path = args.out_dir / "maps_meta.json"
     meta = {"HK": hk_meta, "SS": ss_meta, "HK_WP": wp_meta}

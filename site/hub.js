@@ -25,3 +25,21 @@ export function showError(error) {
   document.querySelector("[data-load-error]").textContent =
     `${error.message} Try reloading the page.`;
 }
+
+export const storage = {
+  get(key) {
+    try {
+      return JSON.parse(localStorage.getItem(key) ?? "null");
+    } catch {
+      return null;
+    }
+  },
+  set(key, value) {
+    try {
+      if (value === null) localStorage.removeItem(key);
+      else localStorage.setItem(key, JSON.stringify(value));
+    } catch {
+      // Private browsing or a full store: the page still works for this visit.
+    }
+  },
+};

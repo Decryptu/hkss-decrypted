@@ -203,7 +203,6 @@ HK_INTERIOR_TO_MAP_ROOM = {
     "Dream_02_Mage_Lord": "Ruins1_24",
     "Dream_03_Infected_Knight": "Abyss_19",
     "Dream_04_White_Defender": "Waterways_15",
-    "Dream_Mighty_Zote": "Room_Bretta",
     "Room_Colosseum_Bronze": "Deepnest_East_09",
     "Room_Colosseum_Silver": "Deepnest_East_09",
     "Room_Colosseum_Gold": "Deepnest_East_09",

@@ -1,9 +1,15 @@
-import { element, loadWorld, releaseUrl, showError } from "./hub.js";
+import { element, loadWorld, releaseUrl, showError, storage } from "./hub.js";
 
 const setup = document.querySelector("#setup");
 const steps = document.querySelector("#steps");
 const progress = document.querySelector("#progress");
-const completed = new Set();
+const SETUP_KEY = "hkss-setup";
+const saved = storage.get(SETUP_KEY);
+const completed = new Set(Array.isArray(saved?.completed) ? saved.completed : []);
+
+function save() {
+  storage.set(SETUP_KEY, { role: setup.elements.role.value, completed: [...completed] });
+}
 
 function render(world) {
   const release = releaseUrl(world);
@@ -50,6 +56,7 @@ function render(world) {
       if (checkbox.checked) completed.add(key);
       else completed.delete(key);
       updateProgress();
+      save();
     });
     label.append(checkbox, element("strong", title));
     item.append(label, element("p", body));
@@ -68,7 +75,11 @@ function render(world) {
 loadWorld().then(world => {
   setup.hidden = false;
   setup.addEventListener("change", event => {
-    if (event.target.matches("select")) render(world);
+    if (!event.target.matches("select")) return;
+    render(world);
+    save();
   });
+  const { role } = setup.elements;
+  if ([...role.options].some(option => option.value === saved?.role)) role.value = saved.role;
   render(world);
 }).catch(showError);

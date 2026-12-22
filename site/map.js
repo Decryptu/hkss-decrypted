@@ -1,4 +1,4 @@
-import { element, games, loadWorld, showError } from "./hub.js";
+import { element, games, loadWorld, showError, storage } from "./hub.js";
 import { parseSpoiler, RoomTracker } from "./tracker.js";
 
 const filters = document.querySelector("#map-filters");
@@ -8,28 +8,11 @@ const count = document.querySelector("#map-count");
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 const MAP_IMAGES = {
-  HK: "./assets/maps/hk.png",
-  SS: "./assets/maps/ss.png",
-  HK_WP: "./assets/maps/hk_white_palace.png",
+  HK: "./assets/maps/hk.webp",
+  SS: "./assets/maps/ss.webp",
+  HK_WP: "./assets/maps/hk_white_palace.webp",
 };
 
-const storage = {
-  get(key) {
-    try {
-      return JSON.parse(localStorage.getItem(key) ?? "null");
-    } catch {
-      return null;
-    }
-  },
-  set(key, value) {
-    try {
-      if (value === null) localStorage.removeItem(key);
-      else localStorage.setItem(key, JSON.stringify(value));
-    } catch {
-      // Private browsing or a full store: tracking still works for this visit.
-    }
-  },
-};
 const ROOM_KEY = "hkss-map-room";
 const SPOILER_KEY = "hkss-map-spoiler";
 const marksKey = spoiler => `hkss-map-marks:${spoiler.seed}:${spoiler.players[spoiler.player].name}`;
@@ -83,87 +66,135 @@ function checkMapRoom(check) {
   return check.mapRoom ?? check.room ?? null;
 }
 
+// Pan and zoom: drag, wheel, trackpad or touch pinch, and the toolbar buttons.
 function attachPanZoom(viewport, svg, mapKey, baseW, baseH) {
   let state = viewStates.get(mapKey);
   if (!state) {
     state = { x: 0, y: 0, w: baseW, h: baseH };
     viewStates.set(mapKey, state);
   }
+  const pins = [...svg.querySelectorAll(".atlas-pin")];
+  const clampWidth = w => Math.min(baseW, Math.max(baseW / 6, w));
+  let pinScale = "";
 
   function apply() {
-    state.w = Math.min(baseW, Math.max(baseW / 6, state.w));
+    state.w = clampWidth(state.w);
     state.h = state.w * (baseH / baseW);
     state.x = Math.max(0, Math.min(baseW - state.w, state.x));
     state.y = Math.max(0, Math.min(baseH - state.h, state.y));
     svg.setAttribute("viewBox", `${state.x.toFixed(1)} ${state.y.toFixed(1)} ${state.w.toFixed(1)} ${state.h.toFixed(1)}`);
+    // Only a zoomed map takes over one-finger drags: otherwise they scroll the page.
+    viewport.classList.toggle("zoomed", state.w < baseW);
     // Pins grow on screen at the square root of the zoom, so zooming in spreads them apart.
     const scale = Math.sqrt(state.w / baseW).toFixed(3);
-    for (const pin of svg.querySelectorAll(".atlas-pin")) {
+    if (scale === pinScale) return;
+    pinScale = scale;
+    for (const pin of pins) {
       pin.setAttribute("transform", `translate(${pin.dataset.x}, ${pin.dataset.y}) scale(${scale})`);
     }
   }
   apply();
 
-  function zoomBy(factor, clientX, clientY) {
+  // Where the map is drawn on screen: it is letterboxed when the viewport is capped in height.
+  function frame() {
     const rect = svg.getBoundingClientRect();
-    const rx = rect.width ? (clientX - rect.left) / rect.width : 0.5;
-    const ry = rect.height ? (clientY - rect.top) / rect.height : 0.5;
-    const oldW = state.w;
-    const oldH = state.h;
-    const newW = Math.min(baseW, Math.max(baseW / 6, oldW * factor));
-    const newH = newW * (baseH / baseW);
-    state.x += (oldW - newW) * rx;
-    state.y += (oldH - newH) * ry;
-    state.w = newW;
-    state.h = newH;
+    const width = Math.min(rect.width, rect.height * (baseW / baseH)) || 1;
+    const height = width * (baseH / baseW);
+    return { left: rect.left + (rect.width - width) / 2, top: rect.top + (rect.height - height) / 2, width, height };
+  }
+
+  // Shows `width` map units across, with a map point held under a screen point.
+  function place(width, mapX, mapY, clientX, clientY) {
+    const box = frame();
+    state.w = clampWidth(width);
+    state.h = state.w * (baseH / baseW);
+    state.x = mapX - state.w * ((clientX - box.left) / box.width);
+    state.y = mapY - state.h * ((clientY - box.top) / box.height);
     apply();
   }
 
+  function mapPoint(clientX, clientY) {
+    const box = frame();
+    return [
+      state.x + state.w * ((clientX - box.left) / box.width),
+      state.y + state.h * ((clientY - box.top) / box.height),
+    ];
+  }
+
+  const zoomBy = (factor, clientX, clientY) =>
+    place(state.w * factor, ...mapPoint(clientX, clientY), clientX, clientY);
+
+  function zoomCentre(factor) {
+    const box = frame();
+    zoomBy(factor, box.left + box.width / 2, box.top + box.height / 2);
+  }
+
   viewport.addEventListener("wheel", event => {
+    // Fully zoomed out, scrolling down moves on past the map.
+    if (event.deltaY >= 0 && state.w >= baseW && !event.ctrlKey) return;
     event.preventDefault();
-    zoomBy(event.deltaY > 0 ? 1.2 : 1 / 1.2, event.clientX, event.clientY);
+    const pixels = event.deltaY * (event.deltaMode === WheelEvent.DOM_DELTA_PIXEL ? 1 : 33);
+    // A trackpad pinch arrives as ctrl + wheel in much smaller steps.
+    const step = Math.max(-100, Math.min(100, pixels * (event.ctrlKey ? 5 : 1)));
+    zoomBy(1.2 ** (step / 100), event.clientX, event.clientY);
   }, { passive: false });
 
-  let drag = null;
-  viewport.addEventListener("pointerdown", event => {
-    if (event.button !== 0 || event.target.closest(".atlas-pin")) return;
-    drag = { id: event.pointerId, sx: event.clientX, sy: event.clientY, ox: state.x, oy: state.y, moved: false };
-    viewport.setPointerCapture(event.pointerId);
+  const pointers = new Map();
+  let grip = null;
+  function centre() {
+    const points = [...pointers.values()];
+    const x = points.reduce((sum, point) => sum + point.x, 0) / points.length;
+    const y = points.reduce((sum, point) => sum + point.y, 0) / points.length;
+    return { x, y, spread: points.length > 1 ? Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y) : 0 };
+  }
+  // Re-anchors whenever a finger lands or lifts, so the map never jumps.
+  function takeGrip() {
+    if (!pointers.size) {
+      grip = null;
+      viewport.classList.remove("dragging");
+      return;
+    }
+    const at = centre();
+    grip = { map: mapPoint(at.x, at.y), width: state.w, spread: at.spread };
     viewport.classList.add("dragging");
+  }
+  viewport.addEventListener("pointerdown", event => {
+    if (event.button !== 0 || pointers.size > 1) return;
+    // A press on a pin is a click, unless it is the second finger of a pinch.
+    if (!pointers.size && event.target.closest(".atlas-pin")) return;
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    viewport.setPointerCapture(event.pointerId);
+    takeGrip();
   });
   viewport.addEventListener("pointermove", event => {
-    if (!drag || event.pointerId !== drag.id) return;
-    const dx = event.clientX - drag.sx;
-    const dy = event.clientY - drag.sy;
-    if (Math.hypot(dx, dy) > 4) drag.moved = true;
-    const rect = svg.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-    state.x = drag.ox - dx * (state.w / rect.width);
-    state.y = drag.oy - dy * (state.h / rect.height);
-    apply();
+    const point = pointers.get(event.pointerId);
+    if (!point) return;
+    point.x = event.clientX;
+    point.y = event.clientY;
+    const at = centre();
+    const width = grip.spread && at.spread ? grip.width * (grip.spread / at.spread) : grip.width;
+    place(width, ...grip.map, at.x, at.y);
   });
-  const endDrag = event => {
-    if (!drag || event.pointerId !== drag.id) return;
-    drag = null;
-    viewport.classList.remove("dragging");
+  const release = event => {
+    if (pointers.delete(event.pointerId)) takeGrip();
   };
-  viewport.addEventListener("pointerup", endDrag);
-  viewport.addEventListener("pointercancel", endDrag);
+  viewport.addEventListener("pointerup", release);
+  viewport.addEventListener("pointercancel", release);
 
   return {
-    zoomIn() {
-      const rect = svg.getBoundingClientRect();
-      zoomBy(1 / 1.35, rect.left + rect.width / 2, rect.top + rect.height / 2);
-    },
-    zoomOut() {
-      const rect = svg.getBoundingClientRect();
-      zoomBy(1.35, rect.left + rect.width / 2, rect.top + rect.height / 2);
-    },
+    zoomIn: () => zoomCentre(1 / 1.35),
+    zoomOut: () => zoomCentre(1.35),
     reset() {
-      state.x = 0;
-      state.y = 0;
-      state.w = baseW;
-      state.h = baseH;
+      Object.assign(state, { x: 0, y: 0, w: baseW, h: baseH });
+      apply();
+    },
+    // Brings a pin reached by keyboard into the zoomed view.
+    reveal(x, y) {
+      const margin = state.w * 0.05;
+      if (x > state.x + margin && x < state.x + state.w - margin &&
+        y > state.y + margin && y < state.y + state.h - margin) return;
+      state.x = x - state.w / 2;
+      state.y = y - state.h / 2;
       apply();
     },
   };
@@ -230,15 +261,19 @@ function buildInteractiveMap({ mapKey, gameClass, imageUrl, width, height, pins,
       );
       tooltip.hidden = false;
       const rect = stage.getBoundingClientRect();
-      const px = (event.clientX ?? rect.left + rect.width / 2) - rect.left + 14;
-      const py = (event.clientY ?? rect.top + rect.height / 2) - rect.top + 14;
+      const box = g.getBoundingClientRect();
+      const px = (event.clientX ?? box.right) - rect.left + 14;
+      const py = (event.clientY ?? box.bottom) - rect.top + 14;
       tooltip.style.left = `${Math.min(rect.width - 260, Math.max(8, px))}px`;
       tooltip.style.top = `${Math.min(rect.height - 90, Math.max(8, py))}px`;
     };
     g.addEventListener("pointerenter", showTip);
     g.addEventListener("pointermove", showTip);
     g.addEventListener("pointerleave", () => { tooltip.hidden = true; });
-    g.addEventListener("focus", showTip);
+    g.addEventListener("focus", event => {
+      if (g.matches(":focus-visible")) controls.reveal(pin.x, pin.y);
+      showTip(event);
+    });
     g.addEventListener("blur", () => { tooltip.hidden = true; });
     g.addEventListener("keydown", event => {
       if (event.key === "Enter" || event.key === " ") {
@@ -435,7 +470,15 @@ function renderAtlas(mapsMeta, matches, available, activeArea, activeRoom, recen
     }
     return result;
   });
+  // Rebuilding drops the focused pin or area button: give focus back to its replacement.
+  const focused = atlas.contains(document.activeElement) ? document.activeElement : null;
+  const { room, area } = focused?.dataset ?? {};
   atlas.replaceChildren(...kingdoms);
+  if (room || area) {
+    const selector = `${focused.localName}${room ? `[data-room="${CSS.escape(room)}"]` : ":not([data-room])"}` +
+      `${area ? `[data-area="${CSS.escape(area)}"]` : ""}`;
+    atlas.querySelector(selector)?.focus({ preventScroll: true });
+  }
 }
 
 function renderResults(checks, limit, recent, reveal) {
@@ -488,12 +531,20 @@ Promise.all([loadWorld(), loadMapsMeta()]).then(([world, mapsMeta]) => {
   const trackingStatus = document.querySelector("#tracking-status");
   const seedNote = document.querySelector("[data-seed-note]");
   const statusMessages = { room: "", spoiler: "" };
+  let renderAfterDrag = false;
+  let queryTimer;
 
   function showStatus() {
     trackingStatus.textContent = [statusMessages.room, statusMessages.spoiler].filter(Boolean).join(" ");
   }
 
   function render() {
+    // A live update must not pull the map out from under a drag.
+    if (atlas.querySelector(".dragging")) {
+      renderAfterDrag = true;
+      return;
+    }
+    renderAfterDrag = false;
     const seedChecks = tracking.seedChecks;
     const available = world.checks.filter(check =>
       (!game.value || check.game === game.value) && (!seedChecks || seedChecks.has(check.id)));
@@ -687,7 +738,15 @@ Promise.all([loadWorld(), loadMapsMeta()]).then(([world, mapsMeta]) => {
     update();
   });
   filters.addEventListener("submit", event => event.preventDefault());
-  query.addEventListener("input", update);
+  query.addEventListener("input", () => {
+    clearTimeout(queryTimer);
+    queryTimer = setTimeout(update, 120);
+  });
+  for (const type of ["pointerup", "pointercancel"]) {
+    atlas.addEventListener(type, () => {
+      if (renderAfterDrag) render();
+    });
+  }
   atlas.addEventListener("click", event => {
     const pin = event.target.closest(".atlas-pin");
     if (pin) {
