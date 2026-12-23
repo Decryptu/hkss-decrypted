@@ -19,7 +19,7 @@ function render(world) {
   const tasks = [
     ...(player ? [
       ["steam", "Get the Steam games ready",
-        "Install the Steam games enabled for your slot. Tested builds are Hollow Knight 1.5.12620 and Silksong 1.1.33404. Keep Steam running while you play."],
+        "Install the Steam games enabled for your slot. Tested builds are Hollow Knight 1.5.12620 and Silksong 1.1.33502. Keep Steam running while you play."],
       ["launcher", "Install HKSS Launcher", "Run the Windows installer from the matching release.",
         "Get the launcher", release],
     ] : []),

@@ -3940,11 +3940,6 @@
     "node": "the-abyss/abyss-landing-zone#upper-exit"
    },
    {
-    "scene": "Bone_East_LavaChallenge",
-    "lava": true,
-    "node": "far-fields/far-fields-skull-arena#arena"
-   },
-   {
     "scene": "Dock_03d",
     "lava": true,
     "node": "deep-docks/deep-docks-chains-flea-rescue#flea-room"
@@ -4109,6 +4104,11 @@
     "scene": "Bone_East_09",
     "lava": true,
     "node": "far-fields/far-fields-pinstress-room#lava-basin"
+   },
+   {
+    "scene": "Bone_East_LavaChallenge",
+    "lava": true,
+    "node": "far-fields/far-fields-skull-arena#arena"
    }
   ],
   "Lava Marrow Left": [
@@ -4251,7 +4251,7 @@
    {
     "scene": "Abyss_05",
     "lava": false,
-    "node": "the-abyss/abyss-lower-big-room#hidden-shellshards"
+    "node": "the-abyss/abyss-lower-big-room#below-shell-shards"
    },
    {
     "scene": "Abyss_07",

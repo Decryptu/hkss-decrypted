@@ -9,7 +9,7 @@ This document records the design decisions. It describes the target; sections ma
 | | Hollow Knight | Hollow Knight: Silksong |
 |---|---|---|
 | Steam app ID | `367520` | `1030300` |
-| Version targeted | 1.5.12620 (current Steam build) | 1.1.33404 (current Steam build, Sea of Sorrow) |
+| Version targeted | 1.5.12620 (current Steam build) | 1.1.33502 (current Steam build, Sea of Sorrow) |
 | Engine | Unity `6000.0.61f1`, Mono, x64 | Unity `6000.0.61f1`, Mono, x64 |
 | Executable | `hollow_knight.exe` | `Hollow Knight Silksong.exe` |
 | Saves | `%USERPROFILE%\AppData\LocalLow\Team Cherry\Hollow Knight\userN.dat` | `...\Team Cherry\Hollow Knight Silksong\<steamid>\userN.dat` |
