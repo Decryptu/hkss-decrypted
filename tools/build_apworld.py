@@ -554,7 +554,10 @@ def package_apworld(apworld_dir: Path, output_path: Path) -> None:
             if "__pycache__" in file_path.parts or file_path.suffix in {".pyc", ".pyo"}:
                 continue
             arcname = Path("hkss") / file_path.relative_to(apworld_dir)
-            zf.write(file_path, arcname.as_posix())
+            # Fixed timestamps: the same files always give the same archive and digest.
+            info = zipfile.ZipInfo(arcname.as_posix(), (2020, 1, 1, 0, 0, 0))
+            info.external_attr = 0o644 << 16
+            zf.writestr(info, file_path.read_bytes(), zipfile.ZIP_DEFLATED, compresslevel=9)
 
 
 def main() -> None:
