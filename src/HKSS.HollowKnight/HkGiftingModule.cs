@@ -138,7 +138,7 @@ public sealed class HkGiftingModule : Module
             ApManager.Instance?.PushToast("Connect to Archipelago with Gifting enabled first.", ToastKind.Error);
             return false;
         }
-        HeroController? hc = HeroController.instance;
+        HeroController? hc = HeroController.SilentInstance;
         PlayerData? pd = PlayerData.instance;
         if (hc == null || pd == null || pd.geo < geoAmount)
         {
@@ -317,7 +317,7 @@ public sealed class HkGiftingModule : Module
         if (!IsEnabled || _pendingGifts.IsEmpty) return;
 
         GameManager? gm = GameManager._instance;
-        HeroController? hc = HeroController.instance;
+        HeroController? hc = HeroController.SilentInstance;
         PlayerData? pd = PlayerData.instance;
         if (gm == null || hc == null || pd == null || !gm.IsGameplayScene() || gm.IsInSceneTransition)
             return;

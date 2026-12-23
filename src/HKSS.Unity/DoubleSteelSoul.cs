@@ -102,7 +102,7 @@ internal sealed class DoubleSteelSoul : MonoBehaviour
         GameManager? gm = GameManager._instance;
         if (gm != null && gm.IsGameplayScene())
         {
-            HeroController.instance?.RelinquishControl();
+            HeroController.SilentInstance?.RelinquishControl();
         }
         if (_overlayVisible) return;
         _overlayVisible = true;

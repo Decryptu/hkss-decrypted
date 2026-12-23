@@ -193,7 +193,7 @@ internal static class HkQolPatches
             {
                 if (!BulkSellRelicsAndEggs) return;
                 PlayerData? pd = PlayerData.instance;
-                HeroController? hc = HeroController.instance;
+                HeroController? hc = HeroController.SilentInstance;
                 if (pd == null || hc == null) return;
 
                 int held = pd.GetInt(trinketField);
@@ -221,7 +221,7 @@ internal static class HkQolPatches
             if ((HkClientHost.CurrentSlotData?.Options?.EggShopSlots ?? 0) > 0) return;
 
             PlayerData? pd = PlayerData.instance;
-            HeroController? hc = HeroController.instance;
+            HeroController? hc = HeroController.SilentInstance;
             if (pd == null || hc == null) return;
 
             int eggs = pd.GetInt(nameof(PlayerData.rancidEggs));

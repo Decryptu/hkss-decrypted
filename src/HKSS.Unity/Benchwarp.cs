@@ -263,7 +263,7 @@ internal sealed class Benchwarp : MonoBehaviour
         if (!TryWarpToBench(bench, recoverInputLock: true))
         {
             // The map closed the way scene changes close it, which leaves the hero waiting for one.
-            HeroController? hero = HeroController.instance;
+            HeroController? hero = HeroController.SilentInstance;
             if (hero != null)
             {
                 hero.RegainControl();
@@ -292,7 +292,7 @@ internal sealed class Benchwarp : MonoBehaviour
     private IEnumerator WarpToBenchRoutine(BenchEntry bench)
     {
         GameManager? gm = GameManager._instance;
-        HeroController? hero = HeroController.instance;
+        HeroController? hero = HeroController.SilentInstance;
         PlayerData? pd = PlayerData.instance;
 
         if (gm == null || hero == null || pd == null)

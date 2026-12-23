@@ -108,9 +108,9 @@ internal sealed class RunStatsTracker : MonoBehaviour
 #if SILKSONG
         // Silksong's Die(nonLethal, frostDeath): non-lethal and memory-scene wake-ups are not deaths.
         if (__args.Length > 0 && __args[0] is bool nonLethal && nonLethal) return;
-        if (GameManager.instance != null && GameManager.instance.IsMemoryScene()) return;
+        if (GameManager.UnsafeInstance != null && GameManager.UnsafeInstance.IsMemoryScene()) return;
 #endif
-        GameManager? gm = GameManager.instance;
+        GameManager? gm = GameManager.UnsafeInstance;
         PlayerData? pd = PlayerData.instance;
         _pending.Deaths.Add((gm != null ? gm.PlayTime : 0, pd != null ? pd.mapZone.ToString() : string.Empty));
     }
@@ -158,8 +158,8 @@ internal sealed class RunStatsTracker : MonoBehaviour
     /// <summary>Per-frame bookkeeping: rooms entered, distance moved and time per area.</summary>
     private void Sample()
     {
-        GameManager? gm = GameManager.instance;
-        HeroController? hero = HeroController.instance;
+        GameManager? gm = GameManager.UnsafeInstance;
+        HeroController? hero = HeroController.SilentInstance;
         PlayerData? pd = PlayerData.instance;
         if (gm == null || hero == null || pd == null || !gm.IsGameplayScene())
         {
@@ -225,9 +225,9 @@ internal sealed class RunStatsTracker : MonoBehaviour
     {
         try
         {
-            GameManager? gm = GameManager.instance;
+            GameManager? gm = GameManager.UnsafeInstance;
             PlayerData? pd = PlayerData.instance;
-            bool inGame = gm != null && pd != null && HeroController.instance != null;
+            bool inGame = gm != null && pd != null && HeroController.SilentInstance != null;
             ApClient? client = ApManager.Instance?.Client;
             (int Found, int Total)? hkChecks = client?.GetCheckCounts(GameId.HollowKnight);
             (int Found, int Total)? ssChecks = client?.GetCheckCounts(GameId.Silksong);

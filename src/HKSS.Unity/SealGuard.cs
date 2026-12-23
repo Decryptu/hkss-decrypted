@@ -232,7 +232,7 @@ internal static class SealGuard
             if (!ShouldBlock(__instance.sceneName, __instance.playerData?.dreamGateScene))
                 return true;
 
-            HeroController.instance?.RegainControl();
+            HeroController.SilentInstance?.RegainControl();
             GameCameras.instance?.cameraFadeFSM?.SendEvent("FADE SCENE IN");
             return false;
         }

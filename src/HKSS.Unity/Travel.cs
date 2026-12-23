@@ -57,7 +57,7 @@ internal sealed class Travel : MonoBehaviour
     private IEnumerator Run(bool fromGate)
     {
         GameManager gm = GameManager._instance;
-        HeroController hero = HeroController.instance;
+        HeroController hero = HeroController.SilentInstance;
         PlayerData pd = PlayerData.instance;
         hero.RelinquishControl();
 
@@ -214,7 +214,7 @@ internal sealed class Travel : MonoBehaviour
         if (Time.unscaledTime < _autoTravelAt || Begin() || Time.unscaledTime < _nextReport) return;
         _nextReport = Time.unscaledTime + 5f;
         GameManager gm = GameManager._instance;
-        HeroController hero = HeroController.instance;
+        HeroController hero = HeroController.SilentInstance;
         HkssPlugin.Log.LogInfo($"Waiting to travel: scene {gm.sceneName}, transition {gm.IsInSceneTransition}, "
             + $"accepting {hero.acceptingInput}, relinquished {hero.controlReqlinquished}, "
             + $"state {hero.hero_state}, timeScale {Time.timeScale}");

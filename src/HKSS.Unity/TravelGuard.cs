@@ -34,7 +34,7 @@ internal static class TravelGuard
         }
 
         GameManager gm = GameManager._instance;
-        HeroController hero = HeroController.instance;
+        HeroController hero = HeroController.SilentInstance;
         PlayerData pd = PlayerData.instance;
         if (gm == null || hero == null || pd == null)
         {

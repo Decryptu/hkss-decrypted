@@ -57,8 +57,8 @@ internal sealed class HkSkins : ISkinApplier
         ("ScrOrbs2", () => Particles(Hero, "Scr Orbs 2")),
         ("SDCrystalBurst", () => Particles(Hero, "SD Crystal Burst GL", "SD Crystal Burst GR", "SD Crystal Burst W")),
         ("ShadowDashBlobs", () => Particles(Hero, "Shadow Dash Blobs")),
-        ("Deathpt", () => Particles(HeroController.instance?.heroDeathPrefab, "Particle Wave")),
-        ("DDeathpt", () => Particles(HeroController.instance?.heroDeathPrefab, "Dream Burst Pt")),
+        ("Deathpt", () => Particles(HeroController.SilentInstance?.heroDeathPrefab, "Particle Wave")),
+        ("DDeathpt", () => Particles(HeroController.SilentInstance?.heroDeathPrefab, "Dream Burst Pt")),
         ("DeathAsh", () => Particles(Child(Hero, "Hero Death"), "Ash L", "Ash R")),
         ("BrummShield", () => Particles(Child(Hero, "Brumm_shield"), "grimm_flame_particle")),
         ("FlowerBreak", () => Particles(Child(Hero, "White_Flower_Break"), "white_petal_break_particle")),
@@ -70,7 +70,7 @@ internal sealed class HkSkins : ISkinApplier
         {
             GameManager? gm = GameManager._instance;
             return gm != null && gm.IsGameplayScene() && !gm.IsInSceneTransition
-                && HeroController.instance != null && GameCameras.instance != null
+                && HeroController.SilentInstance != null && GameCameras.instance != null
                 && GameCameras.instance.hudCanvas != null && CharmIconList.Instance != null;
         }
     }
@@ -272,7 +272,7 @@ internal sealed class HkSkins : ISkinApplier
         _charmSetters.Clear();
     }
 
-    private static GameObject? Hero => HeroController.instance != null ? HeroController.instance.gameObject : null;
+    private static GameObject? Hero => HeroController.SilentInstance != null ? HeroController.SilentInstance.gameObject : null;
 
     private static IEnumerable<Material?> One(Material? material) => new[] { material };
 
@@ -322,7 +322,7 @@ internal sealed class HkSkins : ISkinApplier
 
     private static IEnumerable<Material?> GrubberflyBeams()
     {
-        HeroController? hc = HeroController.instance;
+        HeroController? hc = HeroController.SilentInstance;
         if (hc == null) yield break;
         foreach (GameObject? beam in new[]
         {

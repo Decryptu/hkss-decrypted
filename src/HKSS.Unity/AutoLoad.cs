@@ -193,7 +193,7 @@ internal sealed class AutoLoad : MonoBehaviour
     private bool PlayerIsInGame()
     {
         GameManager gm = GameManager._instance;
-        HeroController hero = HeroController.instance;
+        HeroController hero = HeroController.SilentInstance;
         if (gm == null || hero == null || gm.IsInSceneTransition || !gm.IsGameplayScene())
         {
             _inLevelSince = -1f;
@@ -254,7 +254,7 @@ internal sealed class AutoLoad : MonoBehaviour
     {
         if (!ShouldDevStartInTown()) return false;
         GameManager gm = GameManager._instance;
-        HeroController hero = HeroController.instance;
+        HeroController hero = HeroController.SilentInstance;
         if (gm == null || hero == null || gm.IsInSceneTransition || !gm.IsGameplayScene()) return false;
 
         string scene = gm.sceneName;

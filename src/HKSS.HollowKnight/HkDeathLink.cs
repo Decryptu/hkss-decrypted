@@ -313,7 +313,7 @@ public sealed class HkDeathLinkModule : ItemChanger.Modules.Module
 
     public void MurderPlayer()
     {
-        HeroController? hc = HeroController.instance;
+        HeroController? hc = HeroController.SilentInstance;
         if (hc == null) return;
         HkssPlugin.Log.LogDebug($"[HK] DeathLink-initiated kill in scene {GameManager.instance?.sceneName}.");
         _status = DeathLinkStatus.Dying;
@@ -338,7 +338,7 @@ public sealed class HkDeathLinkModule : ItemChanger.Modules.Module
             _status = DeathLinkStatus.None;
             return;
         }
-        HeroController? hc = HeroController.instance;
+        HeroController? hc = HeroController.SilentInstance;
         PlayerData? pd = PlayerData.instance;
         if (hc == null || pd == null) return;
 

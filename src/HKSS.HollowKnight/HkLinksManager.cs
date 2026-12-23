@@ -259,7 +259,7 @@ internal sealed class HkLinksManager : MonoBehaviour
         if (_session == null) return;
 
         GameManager? gm = GameManager._instance;
-        HeroController? hc = HeroController.instance;
+        HeroController? hc = HeroController.SilentInstance;
         PlayerData? pd = PlayerData.instance;
         if (gm == null || hc == null || pd == null
             || gm.gameState != GameState.PLAYING

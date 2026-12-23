@@ -186,11 +186,11 @@ internal sealed class HkClientHost : MonoBehaviour
             }
         }
 
-        if (_pendingStartingGeo > 0 && HeroController.instance != null && GameManager._instance != null && GameManager._instance.IsGameplayScene())
+        if (_pendingStartingGeo > 0 && HeroController.SilentInstance != null && GameManager._instance != null && GameManager._instance.IsGameplayScene())
         {
             int geo = _pendingStartingGeo;
             _pendingStartingGeo = 0;
-            HeroController.instance.AddGeo(geo);
+            HeroController.SilentInstance.AddGeo(geo);
             HkssPlugin.Log.LogInfo($"[HK] Granted starting geo: {geo}");
         }
     }

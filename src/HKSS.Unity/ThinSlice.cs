@@ -44,7 +44,7 @@ internal static class ThinSlice
 
     internal static void GrantItem(RoutedItem item)
     {
-        HeroController? hero = HeroController.instance;
+        HeroController? hero = HeroController.SilentInstance;
         PlayerData? pd = PlayerData.instance;
         if (hero == null || pd == null)
             throw new InvalidOperationException("Cannot grant item while hero or PlayerData is unavailable.");

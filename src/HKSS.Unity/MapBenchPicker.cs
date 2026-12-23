@@ -287,7 +287,7 @@ internal sealed class MapBenchPicker : MonoBehaviour
         System.IO.Directory.CreateDirectory(dir);
         string path = System.IO.Path.Combine(dir, name + ".png");
         ScreenCapture.CaptureScreenshot(path);
-        HkssPlugin.Log.LogInfo($"[dev] saved screenshot to {path} (scene {GameManager._instance?.GetSceneNameString()}, control {HeroController.instance?.CanInput()})");
+        HkssPlugin.Log.LogInfo($"[dev] saved screenshot to {path} (scene {GameManager._instance?.GetSceneNameString()}, control {HeroController.SilentInstance?.CanInput()})");
     }
     private System.Collections.IEnumerator DevShotAfterWarp(string scene)
     {
@@ -306,7 +306,7 @@ internal sealed class MapBenchPicker : MonoBehaviour
         for (int i = 0; i < 10; i++)
         {
             bool ok = TravelGuard.CanLeave(out string why);
-            var h = HeroController.instance;
+            var h = HeroController.SilentInstance;
             if (i == 3)
                 foreach (PlayMakerFSM f in UnityEngine.Object.FindObjectsByType<PlayMakerFSM>(FindObjectsSortMode.None))
                     if (f.FsmName == "Bench Control") { HkssPlugin.Log.LogInfo($"[dev] bench {f.gameObject.name} in {f.ActiveStateName}, sending GET UP"); f.SendEvent("GET UP"); }
@@ -478,7 +478,7 @@ internal sealed class MapBenchPicker : MonoBehaviour
         for (int i = 0; i < 6; i++)
         {
             yield return new WaitForSecondsRealtime(0.5f);
-            HkssPlugin.Log.LogInfo($"[dev] close ({tag}) after CLOSE +{(i + 1) * 0.5f:0.0}s: world {world?.ActiveStateName}, inventory {inv.ActiveStateName}, control {HeroController.instance?.CanInput()}");
+            HkssPlugin.Log.LogInfo($"[dev] close ({tag}) after CLOSE +{(i + 1) * 0.5f:0.0}s: world {world?.ActiveStateName}, inventory {inv.ActiveStateName}, control {HeroController.SilentInstance?.CanInput()}");
         }
         DevShot("closed-" + tag.Replace(' ', '-'), 0f);
     }

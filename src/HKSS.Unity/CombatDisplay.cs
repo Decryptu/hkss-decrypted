@@ -389,8 +389,8 @@ internal sealed class CombatDisplay : MonoBehaviour
     private static bool ShouldDraw()
     {
         if (!AnyEnabled || Travel.Instance?.IsTravelling == true) return false;
-        GameManager? gm = GameManager.instance;
-        if (gm == null || gm.IsGamePaused() || HeroController.instance == null) return false;
+        GameManager? gm = GameManager.UnsafeInstance;
+        if (gm == null || gm.IsGamePaused() || HeroController.SilentInstance == null) return false;
 #if HOLLOW_KNIGHT
         if (gm.gameState != GlobalEnums.GameState.PLAYING) return false;
 #elif SILKSONG
@@ -612,7 +612,7 @@ internal sealed class CombatDisplay : MonoBehaviour
     private void LateUpdate()
     {
         if (_devHits >= 12 || System.Environment.GetEnvironmentVariable("HKSS_DEV_COMBAT_TEST") != "1") return;
-        if (!AutoLoad.IsReady || HeroController.instance == null) return;
+        if (!AutoLoad.IsReady || HeroController.SilentInstance == null) return;
         float now = Time.unscaledTime;
         if (_devStartAt < 0f)
         {
@@ -625,7 +625,7 @@ internal sealed class CombatDisplay : MonoBehaviour
         if (now < _devStartAt || now < _devNextHit) return;
         _devNextHit = now + 0.3f;
 
-        Vector3 hero = HeroController.instance.transform.position;
+        Vector3 hero = HeroController.SilentInstance.transform.position;
         if (_devTargets.Count == 0)
         {
             var all = new List<HealthManager>(FindObjectsByType<HealthManager>(FindObjectsSortMode.None));
@@ -658,7 +658,7 @@ internal sealed class CombatDisplay : MonoBehaviour
                 }
                 var hit = new HitInstance
                 {
-                    Source = HeroController.instance.gameObject,
+                    Source = HeroController.SilentInstance.gameObject,
                     AttackType = _devHits % 4 == 1 ? AttackTypes.Spell : AttackTypes.Nail,
                     DamageDealt = 5 + i * 3,
                     Multiplier = 1f,
