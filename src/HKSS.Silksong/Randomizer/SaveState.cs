@@ -69,6 +69,7 @@ namespace SilksongRandomizer
         {
             public string locationName;
             public string user;
+            public int receivingPlayer;
             public string item;
             public string game;
             public ItemFlags flags;
@@ -2350,6 +2351,7 @@ namespace SilksongRandomizer
 
                 bool found = existingHint.found || hint.found;
                 bool changed = !existingHint.official ||
+                               existingHint.receivingPlayer != hint.receivingPlayer ||
                                existingHint.found != found ||
                                !string.Equals(
                                    existingHint.user,
@@ -2363,6 +2365,7 @@ namespace SilksongRandomizer
                                ) ||
                                existingHint.flags != hint.flags;
                 existingHint.user = hint.user;
+                existingHint.receivingPlayer = hint.receivingPlayer;
                 existingHint.item = hint.item;
                 existingHint.game = hint.game;
                 existingHint.flags = hint.flags;

@@ -115,7 +115,7 @@ namespace SilksongRandomizer.Patches
             {
                 if (__instance.IsActionsBlocked || !(__instance.CurrentSelected is InventoryItemCollectable selected) ||
                     selected.Item == null || selected.Item.name != "Dresses" || !TryCycle()) return true;
-                AccessTools.Method(typeof(InventoryItemUpdateable), "UpdateDisplay").Invoke(selected, null);
+                AccessTools.Method(typeof(InventoryItemCollectable), "UpdateItemDisplay").Invoke(selected, null);
                 __instance.SetDisplay(selected);
                 ___isSubmitHeld = true;
                 __result = true;
@@ -157,7 +157,11 @@ namespace SilksongRandomizer.Patches
         {
             private static void Postfix(ref bool __result)
             {
-                if (IsSelectedNaked) __result = false;
+                PlayerData data = PlayerData.instance;
+                if (SaveState.Instance?.IsRoomBound == true && data != null &&
+                    data.CurrentCrestID == "Cloakless" && !data.IsCurrentCrestTemp &&
+                    !data.HasStoredMemoryState)
+                    __result = false;
             }
         }
 

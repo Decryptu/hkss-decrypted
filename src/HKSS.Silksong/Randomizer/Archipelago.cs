@@ -3291,11 +3291,8 @@ namespace SilksongRandomizer
 
         internal static bool IsSupportedWorldVersion(string worldVersion)
         {
-            return string.Equals(
-                worldVersion,
-                RandomizerPlugin.PluginVersion,
-                StringComparison.Ordinal
-            );
+            // HKSS 0.2.1 to 0.2.3 seeds report 0.6.1 and play unchanged.
+            return worldVersion == RandomizerPlugin.PluginVersion || worldVersion == "0.6.1";
         }
 
         internal static string GetWorldVersionMismatchMessage(string worldVersion)
@@ -4050,6 +4047,7 @@ namespace SilksongRandomizer
             {
                 locationName = locationName,
                 user = userName,
+                receivingPlayer = info.Player?.Slot ?? 0,
                 item = itemName,
                 game = gameName,
                 flags = info.Flags
@@ -4241,6 +4239,7 @@ namespace SilksongRandomizer
             {
                 locationName = locationName,
                 user = userName,
+                receivingPlayer = hint.ReceivingPlayer,
                 item = itemName,
                 game = receivingGame,
                 flags = hint.ItemFlags,

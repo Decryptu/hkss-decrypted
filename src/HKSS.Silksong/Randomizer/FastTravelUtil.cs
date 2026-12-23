@@ -23,6 +23,7 @@ namespace SilksongRandomizer
         internal const string SlabHubKey = "slab";
         internal const string UnderworksReturnHubKey = "underworks_return";
         internal const string TerminusHubKey = "terminus";
+        internal const string BayHouseHubKey = "bay_house";
         private static readonly string[] MainHubKeys =
         {
             EntranceHubKey,
@@ -39,6 +40,7 @@ namespace SilksongRandomizer
             Archipelago.StartingLocationBlastedSteps,
             UnderworksReturnHubKey,
             TerminusHubKey,
+            BayHouseHubKey,
         };
 
         private const string BellwayEntryGateName =
@@ -50,6 +52,8 @@ namespace SilksongRandomizer
         private const string SongclaveBellEntryGateName = "left1";
         private const string TerminusSceneName = "Tube_Hub";
         private const string TerminusEntryGateName = "door_tubeEnter";
+        private const string BayHouseSceneName = "Bay_House";
+        private const string BayHouseEntryGateName = "right1";
         private const string ActThreeWakeSceneName = "Song_Enclave";
         private const string ActThreeWakeEntryGateName =
             "door_act3_wakeUp";
@@ -71,6 +75,7 @@ namespace SilksongRandomizer
             Greymoor,
             WidowShrine,
             UnderworksReturn,
+            BayHouse,
         }
 
         internal static bool CanTeleportToPreferredHub(out string reason)
@@ -195,6 +200,23 @@ namespace SilksongRandomizer
             return GetDestinationName(ResolveDestination());
         }
 
+        internal static Dictionary<string, string> GetAvailableDestinations()
+        {
+            var destinations = new Dictionary<string, string>();
+            if (SaveState.Instance == null || TryResolveStoryDestination(out _)) return destinations;
+            foreach (string key in GetAvailableMainHubKeys(PlayerData.instance))
+                destinations[key] = GetDestinationName(DestinationForHub(key));
+            return destinations;
+        }
+
+        internal static bool TrySelectPreferredHub(string key)
+        {
+            if (!GetAvailableDestinations().ContainsKey(key)) return false;
+            SaveState.Instance.preferredF4Hub = key;
+            GameManager.SilentInstance?.QueueSaveGame();
+            return true;
+        }
+
         internal static bool CanCyclePreferredHub()
         {
             if (SaveState.Instance == null ||
@@ -279,6 +301,8 @@ namespace SilksongRandomizer
                     return StartingLocationManager.GetStartName(SaveState.Instance?.startingLocation);
                 case WarpDestination.Terminus:
                     return "Terminus";
+                case WarpDestination.BayHouse:
+                    return "Bay House";
                 case WarpDestination.Bellhart:
                     return "Bellhart";
                 case WarpDestination.Greymoor:
@@ -337,6 +361,10 @@ namespace SilksongRandomizer
                 case WarpDestination.Terminus:
                     sceneName = TerminusSceneName;
                     entryGateName = TerminusEntryGateName;
+                    break;
+                case WarpDestination.BayHouse:
+                    sceneName = BayHouseSceneName;
+                    entryGateName = BayHouseEntryGateName;
                     break;
                 case WarpDestination.Bellhart:
                     sceneName = BellhartSceneName;
@@ -444,6 +472,11 @@ namespace SilksongRandomizer
                 state == null ? BoneBottomHubKey : state.preferredF4Hub,
                 available
             );
+            return DestinationForHub(selectedHub);
+        }
+
+        private static WarpDestination DestinationForHub(string selectedHub)
+        {
             switch (selectedHub)
             {
                 case EntranceHubKey:
@@ -452,6 +485,8 @@ namespace SilksongRandomizer
                     return WarpDestination.UnderworksReturn;
                 case TerminusHubKey:
                     return WarpDestination.Terminus;
+                case BayHouseHubKey:
+                    return WarpDestination.BayHouse;
                 case SongclaveHubKey:
                     return WarpDestination.Songclave;
                 case HalfwayHomeHubKey:
@@ -539,6 +574,8 @@ namespace SilksongRandomizer
                 case TerminusHubKey:
                     return playerData != null && playerData.blackThreadWorld &&
                         !IsActThreeOpeningInProgress(playerData);
+                case BayHouseHubKey:
+                    return playerData?.scenesVisited?.Contains(BayHouseSceneName) == true;
                 case GreymoorHubKey:
                     return IsGreymoorHubAvailable(playerData);
                 case BellhartHubKey:
@@ -560,8 +597,7 @@ namespace SilksongRandomizer
             if (state?.IsRoomBound == true && state.entranceLayoutJson != "{}" &&
                 playerData?.scenesVisited?.Contains(UnderworksReturnSceneName) != true)
                 return false;
-            return playerData != null && playerData.understoreLiftBroke &&
-                !MapLogicEvaluator.CanReachUnderworksWithoutCrash(state);
+            return playerData != null && playerData.understoreLiftBroke;
         }
 
         private static bool IsBellhartHubAvailable(PlayerData playerData)

@@ -228,6 +228,7 @@ namespace SilksongRandomizer.Patches
         {
             return playerData != null &&
                    !StartingCrestFix.IsNakedStart &&
+                   !CloakSelection.IsSelectedNaked &&
                    string.Equals(
                        playerData.CurrentCrestID,
                        CloaklessCrestName,

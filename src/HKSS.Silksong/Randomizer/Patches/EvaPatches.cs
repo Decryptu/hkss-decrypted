@@ -181,6 +181,7 @@ namespace SilksongRandomizer.Patches
             {
                 if (!IsEva(__instance)) return true;
                 string source = EvolutionSource(__instance.Crest?.Value as ToolCrest);
+                if (source == SecondEvolution && __instance.State?.Name == "Check Combo 1") source = FirstEvolution;
                 if (!TracksEvolution(source)) return true;
                 __result = EvolutionCollected(source);
                 return false;
@@ -300,6 +301,10 @@ namespace SilksongRandomizer.Patches
                     ? state.receivedItems.Contains(CrestNames.GetItemNameFromInternal(crest.name))
                     : crest.IsUnlocked;
                 if (!owned) continue;
+                // Slots unlocked after the Seafarer upgrade are saved with the upgraded crest.
+                var savedSlots = (crest.IsUpgradedVersionUnlocked
+                    ? ToolItemManager.GetCrestByName(crest.name + "_v2") ?? crest
+                    : crest).SaveData.Slots;
                 for (int index = 0; index < crest.Slots.Length; index++)
                 {
                     ToolCrest.SlotInfo slot = crest.Slots[index];
@@ -313,8 +318,7 @@ namespace SilksongRandomizer.Patches
                     }
                     else
                     {
-                        var slots = crest.SaveData.Slots;
-                        if (slots != null && index < slots.Count && slots[index].IsUnlocked) points++;
+                        if (savedSlots != null && index < savedSlots.Count && savedSlots[index].IsUnlocked) points++;
                     }
                 }
             }
