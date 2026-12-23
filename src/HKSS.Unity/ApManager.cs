@@ -371,7 +371,7 @@ internal sealed class ApManager : MonoBehaviour
     }
 
     // Earlier apworld versions whose seeds this release still plays unchanged.
-    private static readonly string[] CompatibleWorldVersions = { "0.2.1", "0.2.2" };
+    private static readonly string[] CompatibleWorldVersions = { "0.2.1", "0.2.2", "0.2.3" };
 
     private void CheckWorldVersion()
     {
@@ -524,7 +524,7 @@ internal sealed class ApManager : MonoBehaviour
 #elif SILKSONG
         if (gm.GameState != GameState.PLAYING) return false;
 #endif
-        if (HeroController.instance == null || PlayerData.instance == null) return false;
+        if (HeroController.SilentInstance == null || PlayerData.instance == null) return false;
         return true;
     }
 }
