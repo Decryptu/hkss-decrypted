@@ -49,6 +49,11 @@ jobs:
       - name: Run HKSS.Core unit tests
         run: dotnet test tests/HKSS.Core.Tests/HKSS.Core.Tests.csproj -c Release
 
+      - name: Fetch upstream Hollow Knight world reference
+        run: |
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/ArchipelagoMW/Archipelago.git local/reference/archipelago
+          git -C local/reference/archipelago sparse-checkout set worlds/hk
+
       - name: Build hkss.apworld
         run: |
           python tools/build_apworld.py
