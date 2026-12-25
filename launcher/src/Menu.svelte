@@ -105,6 +105,26 @@
     editing = slot.id;
   }
 
+  function applyArchipelagoLink(raw: string) {
+    const trimmed = raw.trim();
+    if (!/^archipelago:\/\//i.test(trimmed)) return;
+    try {
+      const parsed = new URL(trimmed.replace(/^archipelago:\/\//i, "http://"));
+      if (!parsed.hostname) return;
+      draft.host = parsed.hostname;
+      const p = parsed.port ? Number(parsed.port) : 38281;
+      if (Number.isInteger(p) && p >= 1 && p <= 65535) draft.port = p;
+      const nameParam = parsed.searchParams.get("name");
+      const pwParam = parsed.searchParams.get("password");
+      if (parsed.username) draft.slot = decodeURIComponent(parsed.username);
+      if (parsed.password) draft.password = decodeURIComponent(parsed.password);
+      if (nameParam) draft.slot = nameParam;
+      if (pwParam) draft.password = pwParam;
+    } catch {
+      // Ignore partial input while typing.
+    }
+  }
+
   async function act(command: string, args: Record<string, unknown>, done: string, close = true) {
     error = message = "";
     working = slowCommands.has(command);
@@ -439,7 +459,7 @@
           <li class="panel">
             <form oninput={() => { if (!testing) connection = null; }} onsubmit={(e) => { e.preventDefault(); if (!testing) saveRoom(slot.id); }}>
               <fieldset disabled={testing}>
-              <label>Host <input bind:value={draft.host} placeholder="archipelago.gg" required></label>
+              <label>Host <input bind:value={draft.host} oninput={(e) => applyArchipelagoLink(e.currentTarget.value)} placeholder="archipelago.gg or archipelago://..." required></label>
               <label>Port <input type="number" min="1" max="65535" bind:value={draft.port} required></label>
               <label>Slot <input bind:value={draft.slot} placeholder="Your slot name" required></label>
               <label>Password <input type="password" bind:value={draft.password} autocomplete="off"></label>

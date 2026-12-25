@@ -65,6 +65,7 @@ from .options import (
     ShuffleShops,
     hkss_option_groups,
 )
+from .hk_traps import HK_TRAPS, HK_TRAPS_BY_NAME, create_hk_trap_item, inject_hk_traps
 from .silksong import SilksongWorld
 from .silksong.items import PROGRESSIVE_SWIFT_STEP_ITEM
 from .silksong.options import (
@@ -107,6 +108,8 @@ def _build_item_name_to_id() -> dict[str, int]:
     table: dict[str, int] = {}
     for spec in CROSS_GAME_ITEMS:
         table[spec.name] = spec.code
+    for trap in HK_TRAPS:
+        table[trap.name] = trap.code
     for name, code in HKWorld.item_name_to_id.items():
         if code is not None:
             table[hk_name(name)] = hk_id(code)
@@ -383,14 +386,63 @@ class HKSSWorld(SilksongWorld, CachedRuleBuilderWorld):
             opts.entrance_randomization_scope.value = ss_scope
             self._hk_entrance_scope = hk_scope
 
+    @staticmethod
+    def interpret_slot_data(slot_data: dict[str, Any]) -> dict[str, Any]:
+        """Validate combo slot_data envelope for YAML-less Universal Tracker."""
+        if not isinstance(slot_data, dict):
+            return {}
+        ss_data = slot_data.get("silksong")
+        if isinstance(ss_data, dict):
+            SilksongWorld.interpret_slot_data(ss_data)
+        return slot_data
+
+    def _apply_ut_passthrough(self) -> dict[str, Any] | None:
+        passthrough = getattr(self.multiworld, "re_gen_passthrough", None)
+        if not isinstance(passthrough, dict) or self.game not in passthrough:
+            return None
+        slot_data = passthrough[self.game]
+        if not isinstance(slot_data, dict):
+            return None
+        games_key = slot_data.get("games")
+        if isinstance(games_key, str) and games_key in self.options.games.options:
+            self.options.games.value = self.options.games.options[games_key]
+        goal_key = slot_data.get("combo_goal")
+        if isinstance(goal_key, str) and goal_key in self.options.combo_goal.options:
+            self.options.combo_goal.value = self.options.combo_goal.options[goal_key]
+        for key in ("death_link", "double_steel_soul", "start_with_full_maps"):
+            if key in slot_data:
+                getattr(self.options, key).value = int(bool(slot_data[key]))
+        hk_data = slot_data.get("hollow_knight")
+        if isinstance(hk_data, dict) and isinstance(hk_data.get("options"), dict):
+            for opt_key, opt_val in hk_data["options"].items():
+                opt = getattr(self.options, opt_key, None)
+                if opt is None:
+                    continue
+                if isinstance(opt_val, bool):
+                    opt.value = int(opt_val)
+                elif isinstance(opt_val, int):
+                    opt.value = opt_val
+        return slot_data
+
     def generate_early(self) -> None:
-        self._apply_unified_shuffles()
+        ut_slot_data = self._apply_ut_passthrough()
+        if ut_slot_data is None:
+            self._apply_unified_shuffles()
         self.hk.options = self.options
         self.hk.random = self.random
         if self.has_hk:
             self.hk.generate_early()
         if self.has_silksong:
-            SilksongWorld.generate_early(self)
+            if ut_slot_data is not None and isinstance(ut_slot_data.get("silksong"), dict):
+                passthrough = self.multiworld.re_gen_passthrough
+                saved = passthrough[self.game]
+                passthrough[self.game] = ut_slot_data["silksong"]
+                try:
+                    SilksongWorld.generate_early(self)
+                finally:
+                    passthrough[self.game] = saved
+            else:
+                SilksongWorld.generate_early(self)
         if self.has_hk:
             self._add_hk_early_dash()
 
@@ -481,12 +533,16 @@ class HKSSWorld(SilksongWorld, CachedRuleBuilderWorld):
             SilksongWorld.create_items(self)
         create_extra_filler_items(self, len(self._extra_hk_entries), len(self._extra_ss_entries))
         sea_of_sorrow.create_items(self, self._sea_of_sorrow)
+        if self.has_hk and self.options.HKTrapCount.value > 0:
+            inject_hk_traps(self, self.options.HKTrapCount.value)
         self._cross_game_items = merge_cross_game_items(self)
         self._remap_early_items()
 
     def create_item(self, name: str, *args, **kwargs) -> Item:
         if name in CROSS_GAME_ITEMS_BY_NAME:
             return create_cross_game_item(CROSS_GAME_ITEMS_BY_NAME[name], self.player)
+        if name in HK_TRAPS_BY_NAME:
+            return create_hk_trap_item(HK_TRAPS_BY_NAME[name], self.player)
         if name.startswith(HK_PREFIX):
             return self.hk.create_item(strip_hk_prefix(name))
         if name.startswith(SS_PREFIX):

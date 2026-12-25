@@ -65,6 +65,65 @@ public sealed class ApSettings
         return !string.IsNullOrWhiteSpace(host);
     }
 
+    /// <summary>
+    /// Parses either a standard host[:port] or an <c>archipelago://[slot[:password]@]host[:port][?name=...]</c> link.
+    /// </summary>
+    public static bool TryParseConnectionInput(
+        string? input,
+        out string host,
+        out int port,
+        out string? slot,
+        out string? password)
+    {
+        host = string.Empty;
+        port = DefaultPort;
+        slot = null;
+        password = null;
+        if (string.IsNullOrWhiteSpace(input)) return false;
+
+        string trimmed = input!.Trim();
+        if (trimmed.StartsWith("archipelago://", StringComparison.OrdinalIgnoreCase))
+        {
+            if (!Uri.TryCreate(trimmed, UriKind.Absolute, out Uri? uri) || string.IsNullOrWhiteSpace(uri.Host))
+                return false;
+            host = uri.Host;
+            port = !uri.IsDefaultPort && uri.Port > 0 && uri.Port <= 65535 ? uri.Port : DefaultPort;
+            if (!string.IsNullOrEmpty(uri.UserInfo))
+            {
+                int sep = uri.UserInfo.IndexOf(':');
+                if (sep >= 0)
+                {
+                    string s = Uri.UnescapeDataString(uri.UserInfo.Substring(0, sep));
+                    string p = Uri.UnescapeDataString(uri.UserInfo.Substring(sep + 1));
+                    if (!string.IsNullOrEmpty(s)) slot = s;
+                    if (!string.IsNullOrEmpty(p)) password = p;
+                }
+                else
+                {
+                    string s = Uri.UnescapeDataString(uri.UserInfo);
+                    if (!string.IsNullOrEmpty(s)) slot = s;
+                }
+            }
+            if (!string.IsNullOrEmpty(uri.Query))
+            {
+                foreach (string pair in uri.Query.TrimStart('?').Split('&'))
+                {
+                    int eq = pair.IndexOf('=');
+                    if (eq <= 0) continue;
+                    string k = Uri.UnescapeDataString(pair.Substring(0, eq));
+                    string v = Uri.UnescapeDataString(pair.Substring(eq + 1));
+                    if (string.Equals(k, "name", StringComparison.OrdinalIgnoreCase) && !string.IsNullOrEmpty(v))
+                        slot = v;
+                    else if (string.Equals(k, "password", StringComparison.OrdinalIgnoreCase) && !string.IsNullOrEmpty(v))
+                        password = v;
+                }
+            }
+            return true;
+        }
+
+        return TryParseAddress(trimmed, out host, out port);
+    }
+
     public ApSettings Clone() => new()
     {
         Host = Host,

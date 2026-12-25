@@ -486,6 +486,15 @@ internal sealed class HkClientHost : MonoBehaviour
             }
         }
 
+        if (HkTrapManager.IsHkTrapName(routed.DisplayName))
+        {
+            if (evt.IsLiveReceipt)
+            {
+                HkTrapManager.EnqueueTrap(routed.DisplayName, evt.SenderName);
+            }
+            return true;
+        }
+
         bool isShared = CrossGameItems.TryGet(routed.CombinedItemId, out CrossGameItem? sharedItem);
         string icItemName = isShared ? sharedItem!.HollowKnightItem : IdSpace.StripPrefix(routed.DisplayName);
         AbstractItem? item = Finder.GetItem(icItemName);

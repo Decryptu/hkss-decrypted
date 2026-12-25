@@ -408,8 +408,19 @@ internal sealed partial class ApOverlay : MonoBehaviour
 
     private void DrawConnectionTab(ApManager ap)
     {
-        GUILayout.Label("Server (host:port)", _labelStyle);
-        _addressInput = GUILayout.TextField(_addressInput ?? string.Empty);
+        GUILayout.Label("Server (host:port or archipelago:// link)", _labelStyle);
+        string nextAddr = GUILayout.TextField(_addressInput ?? string.Empty);
+        if (nextAddr != _addressInput)
+        {
+            _addressInput = nextAddr;
+            if (nextAddr.TrimStart().StartsWith("archipelago://", StringComparison.OrdinalIgnoreCase) &&
+                ApSettings.TryParseConnectionInput(nextAddr, out string parsedHost, out int parsedPort, out string? parsedSlot, out string? parsedPassword))
+            {
+                _addressInput = $"{parsedHost}:{parsedPort}";
+                if (!string.IsNullOrEmpty(parsedSlot)) _slotInput = parsedSlot;
+                if (!string.IsNullOrEmpty(parsedPassword)) _passwordInput = parsedPassword;
+            }
+        }
 
         GUILayout.Label("Slot name", _labelStyle);
         _slotInput = GUILayout.TextField(_slotInput ?? string.Empty);
@@ -425,8 +436,11 @@ internal sealed partial class ApOverlay : MonoBehaviour
         GUI.enabled = !busy;
         if (GUILayout.Button(ap.Client.IsConnected ? "Reconnect" : "Connect", GUILayout.Height(28f)))
         {
-            if (ApSettings.TryParseAddress(_addressInput, out string host, out int port))
+            if (ApSettings.TryParseConnectionInput(_addressInput, out string host, out int port, out string? uriSlot, out string? uriPassword))
             {
+                if (!string.IsNullOrEmpty(uriSlot)) _slotInput = uriSlot;
+                if (!string.IsNullOrEmpty(uriPassword)) _passwordInput = uriPassword;
+                _addressInput = $"{host}:{port}";
                 ap.SaveAndConnect(new ApSettings
                 {
                     Host = host,
@@ -438,7 +452,7 @@ internal sealed partial class ApOverlay : MonoBehaviour
             }
             else
             {
-                ap.PushToast("Invalid server address (use host:port).", ToastKind.Error);
+                ap.PushToast("Invalid server address (use host:port or archipelago://).", ToastKind.Error);
             }
         }
         GUI.enabled = ap.Client.IsConnected || busy;

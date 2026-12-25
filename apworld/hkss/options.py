@@ -633,6 +633,16 @@ _shared_fields = [
     ("combo_knockback_link", ComboKnockbackLink),
 ]
 
+class HkTrapCount(Range):
+    """Number of Hollow Knight filler items to replace with standalone traps
+    (Geo Spill, Soul Drain, Darkness, Knockback)."""
+
+    display_name = "Hollow Knight Trap Count"
+    range_start = 0
+    range_end = 50
+    default = 0
+
+
 _hk_extra_fields = [
     ("RandomizeLevers", RandomizeLevers),
     ("RandomizeBreakableWalls", RandomizeBreakableWalls),
@@ -644,6 +654,7 @@ _hk_extra_fields = [
     ("SoulLink", HkSoulLink),
     ("GeoLink", HkGeoLink),
     ("KnockbackLink", HkKnockbackLink),
+    ("HKTrapCount", HkTrapCount),
 ]
 
 _hk_fields = [

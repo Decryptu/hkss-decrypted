@@ -1,0 +1,73 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag name to dry-run validate (e.g. v0.2.6)'
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-draft-release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Validate version consistency
+        shell: bash
+        run: |
+          TAG="${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}"
+          VER="${TAG#v}"
+          python - "$VER" <<'PY'
+          import json, pathlib, re, sys
+          ver = sys.argv[1]
+          ap = json.loads(pathlib.Path("apworld/hkss/archipelago.json").read_text(encoding="utf-8"))["world_version"]
+          pkg = json.loads(pathlib.Path("launcher/package.json").read_text(encoding="utf-8"))["version"]
+          tauri = json.loads(pathlib.Path("launcher/src-tauri/tauri.conf.json").read_text(encoding="utf-8"))["version"]
+          cargo = re.search(r'^version\s*=\s*"([^"]+)"', pathlib.Path("launcher/src-tauri/Cargo.toml").read_text(encoding="utf-8"), re.M).group(1)
+          props = re.search(r'<Version>([^<]+)</Version>', pathlib.Path("src/Games.props").read_text(encoding="utf-8")).group(1)
+          mismatches = {k: v for k, v in [("archipelago.json", ap), ("launcher/package.json", pkg), ("tauri.conf.json", tauri), ("Cargo.toml", cargo), ("Games.props", props)] if v != ver}
+          if mismatches:
+              sys.exit(f"Version mismatch against {ver}: {mismatches}")
+          print(f"All versions match {ver}")
+          PY
+
+      - name: Run HKSS.Core unit tests
+        run: dotnet test tests/HKSS.Core.Tests/HKSS.Core.Tests.csproj -c Release
+
+      - name: Build hkss.apworld
+        run: |
+          python tools/build_apworld.py
+          (cd dist && sha256sum hkss.apworld > hkss.apworld.sha256)
+
+      - name: Create or update draft GitHub Release
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/hkss.apworld dist/hkss.apworld.sha256 --clobber
+          else
+            gh release create "$TAG" \
+              dist/hkss.apworld \
+              dist/hkss.apworld.sha256 \
+              --draft \
+              --title "Hollow Knight x Silksong ${TAG}" \
+              --generate-notes \
+              --verify-tag
+          fi
