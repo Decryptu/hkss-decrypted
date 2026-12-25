@@ -111,7 +111,7 @@ public sealed class ApClientIntegrationTests : IDisposable
                 itemEvt.IsLiveReceipt);
 
             Assert.Equal(RouteAction.CrossGameNotice, routed.Action);
-            Assert.Equal("Swift Step sent to Pharloom", routed.Message);
+            Assert.Equal("Received Swift Step from ComboPlayer (Pharloom)", routed.Message);
             stateStore.SetProcessedItems(GameId.HollowKnight, itemEvt.ItemIndex + 1);
             hk.Disconnect();
         }
@@ -153,7 +153,7 @@ public sealed class ApClientIntegrationTests : IDisposable
                 hkItemEvt.IsLiveReceipt);
 
             Assert.Equal(RouteAction.CrossGameNotice, routedCross.Action);
-            Assert.Equal("Mothwing_Cloak sent to Hallownest", routedCross.Message);
+            Assert.Equal("Received Mothwing_Cloak from ComboPlayer (Hallownest)", routedCross.Message);
             stateStore.SetProcessedItems(GameId.Silksong, hkItemEvt.ItemIndex + 1);
             ss.Disconnect();
         }

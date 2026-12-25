@@ -137,7 +137,7 @@ public static class ItemRouter
                     string.Empty);
             }
 
-            string msg = $"{display} sent to {WorldName(owner.Value)}";
+            string msg = $"Received {display} from {sender} ({WorldName(owner.Value)})";
             return new RoutedItem(
                 RouteAction.CrossGameNotice,
                 itemIndex,

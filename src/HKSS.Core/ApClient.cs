@@ -26,6 +26,9 @@ public enum ApEventKind
     Disconnected,
     ConnectionFailed,
     ItemReceived,
+    ItemSentToOther,
+    HintReceived,
+    ChatReceived,
     LogMessage,
     LocationSent,
     GoalSent,
@@ -44,6 +47,7 @@ public sealed class ApEvent
     public string ItemName { get; }
     public string SenderName { get; }
     public bool IsLiveReceipt { get; }
+    public ItemFlags ItemFlags { get; }
 
     public ApEvent(
         ApEventKind kind,
@@ -54,7 +58,8 @@ public sealed class ApEvent
         int senderSlot = -1,
         string itemName = "",
         string senderName = "",
-        bool isLiveReceipt = false)
+        bool isLiveReceipt = false,
+        ItemFlags itemFlags = ItemFlags.None)
     {
         Kind = kind;
         Message = message;
@@ -65,6 +70,7 @@ public sealed class ApEvent
         ItemName = itemName;
         SenderName = senderName;
         IsLiveReceipt = isLiveReceipt;
+        ItemFlags = itemFlags;
     }
 }
 
@@ -267,19 +273,85 @@ public sealed class ApClient : IDisposable
                 senderSlot: info.Player?.Slot ?? -1,
                 itemName: itemName,
                 senderName: senderName,
-                isLiveReceipt: isLive));
+                isLiveReceipt: isLive,
+                itemFlags: info.Flags));
+        }
+    }
+
+    public bool SendSay(string text)
+    {
+        string trimmed = (text ?? string.Empty).Trim();
+        if (trimmed.Length == 0) return false;
+        if (trimmed.Length > 400) trimmed = trimmed.Substring(0, 400);
+
+        ArchipelagoSession? session;
+        lock (_gate) session = _session;
+        if (session == null || State != ApConnectionState.Connected) return false;
+
+        try
+        {
+            session.Say(trimmed);
+            return true;
+        }
+        catch (Exception e)
+        {
+            _events.Enqueue(new ApEvent(ApEventKind.Error, $"Failed to send message: {e.Message}"));
+            return false;
         }
     }
 
     private void OnLogMessage(int gen, LogMessage message)
     {
+        bool live;
+        int mySlot;
         lock (_gate)
         {
             if (gen != _generation) return;
+            live = _initialSyncDone;
+            mySlot = Slot;
         }
         string text = message?.ToString() ?? string.Empty;
         if (!string.IsNullOrWhiteSpace(text))
             _events.Enqueue(new ApEvent(ApEventKind.LogMessage, text));
+
+        if (!live || message == null) return;
+
+        if (message is HintItemSendLogMessage hintMsg)
+        {
+            if (!hintMsg.IsFound && (hintMsg.Sender.Slot == mySlot || hintMsg.Receiver.Slot == mySlot))
+            {
+                string item = IdSpace.StripPrefix(hintMsg.Item.ItemDisplayName ?? hintMsg.Item.ItemName ?? $"Item #{hintMsg.Item.ItemId}");
+                string loc = IdSpace.StripPrefix(hintMsg.Item.LocationDisplayName ?? hintMsg.Item.LocationName ?? $"Location #{hintMsg.Item.LocationId}");
+                string summary = hintMsg.Receiver.Slot == mySlot
+                    ? $"Hint: {item} is at {loc} ({hintMsg.Sender.Alias})"
+                    : $"Hint: {hintMsg.Receiver.Alias}'s {item} is at {loc}";
+                _events.Enqueue(new ApEvent(ApEventKind.HintReceived, summary, itemFlags: hintMsg.Item.Flags));
+            }
+            return;
+        }
+
+        if (message is ItemSendLogMessage itemSendMsg)
+        {
+            if (itemSendMsg.Sender.Slot == mySlot && itemSendMsg.Receiver.Slot != mySlot)
+            {
+                string item = IdSpace.StripPrefix(itemSendMsg.Item.ItemDisplayName ?? itemSendMsg.Item.ItemName ?? $"Item #{itemSendMsg.Item.ItemId}");
+                string receiver = itemSendMsg.Receiver.Alias;
+                _events.Enqueue(new ApEvent(
+                    ApEventKind.ItemSentToOther,
+                    $"Sent {item} to {receiver}",
+                    itemFlags: itemSendMsg.Item.Flags));
+            }
+            return;
+        }
+
+        if (message is ChatLogMessage chatMsg)
+        {
+            string body = (chatMsg.Message ?? string.Empty).Trim();
+            if (chatMsg.Player.Slot != mySlot && body.Length > 0 && !body.StartsWith("!", StringComparison.Ordinal))
+            {
+                _events.Enqueue(new ApEvent(ApEventKind.ChatReceived, $"{chatMsg.Player.Alias}: {body}"));
+            }
+        }
     }
 
     private void StartHintTracking(ArchipelagoSession session, int gen)

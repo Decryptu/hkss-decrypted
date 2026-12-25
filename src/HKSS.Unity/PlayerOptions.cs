@@ -10,6 +10,7 @@ namespace HKSS.Unity;
 internal enum Shortcut
 {
     TownWarp,
+    ApChat,
     ApPanel,
     Benchwarp,
     LastBench,
@@ -73,6 +74,7 @@ internal static class PlayerOptions
         Skin = config.Bind("Skins", HkssPlugin.ThisGame == HKSS.Core.GameId.HollowKnight ? "Hollow Knight skin" : "Silksong skin", string.Empty);
         RandomSkinAtBench = config.Bind("Skins", "Random skin at each bench", false);
         Bindings.Add(Shortcut.TownWarp, config.Bind("Hotkeys", "Town Warp", Key.F4));
+        Bindings.Add(Shortcut.ApChat, config.Bind("Hotkeys", "Archipelago Chat", Key.F5));
         Bindings.Add(Shortcut.ApPanel, config.Bind("Hotkeys", "Archipelago Panel", Key.F6));
         Bindings.Add(Shortcut.Benchwarp, config.Bind("Hotkeys", "Benchwarp Panel", Key.F7));
         Bindings.Add(Shortcut.LastBench, config.Bind("Hotkeys", "Last Bench", Key.F8));

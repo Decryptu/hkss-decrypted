@@ -1,11 +1,12 @@
 using System;
+using Archipelago.MultiClient.Net.Enums;
 using HKSS.Core;
 using UnityEngine;
 
 namespace HKSS.Unity;
 
 /// <summary>
-/// Shared Archipelago panel (<c>F6</c>) and toast feed compiled into both games.
+/// Shared Archipelago panel (<c>F6</c>), chat (<c>F5</c>), and toast feed compiled into both games.
 /// </summary>
 internal sealed partial class ApOverlay : MonoBehaviour
 {
@@ -18,9 +19,11 @@ internal sealed partial class ApOverlay : MonoBehaviour
         RunStats,
         Inventory,
         Hints,
+        Chat,
     }
 
     internal static bool IsPanelOpen { get; private set; }
+    internal static bool IsChatTabOpen => _instance is { _panelOpen: true, _activeTab: OverlayTab.Chat };
     private static ApOverlay? _instance;
     private static bool _showRunStatsRequested;
 
@@ -81,6 +84,19 @@ internal sealed partial class ApOverlay : MonoBehaviour
         if (PlayerOptions.Pressed(Shortcut.ApPanel))
         {
             SetPanelOpen(!_panelOpen);
+        }
+        else if (PlayerOptions.Pressed(Shortcut.ApChat))
+        {
+            if (_panelOpen && _activeTab == OverlayTab.Chat)
+            {
+                SetPanelOpen(false);
+            }
+            else
+            {
+                _requestedTab = OverlayTab.Chat;
+                _focusChatInput = true;
+                SetPanelOpen(true);
+            }
         }
         else if (_panelOpen && PlayerOptions.Capturing == null && !PlayerOptions.CapturedThisFrame
             && UnityEngine.InputSystem.Keyboard.current is { } kb && kb.escapeKey.wasPressedThisFrame)
@@ -298,7 +314,7 @@ internal sealed partial class ApOverlay : MonoBehaviour
             Color prevColor = GUI.color;
             Color prevContent = GUI.contentColor;
             GUI.color = new Color(1f, 1f, 1f, alpha);
-            GUI.contentColor = ToastColor(toast.Kind);
+            GUI.contentColor = ToastColor(toast);
             GUI.Box(new Rect(18f, y, width, height), content, _toastStyle);
             GUI.contentColor = prevContent;
             GUI.color = prevColor;
@@ -322,7 +338,14 @@ internal sealed partial class ApOverlay : MonoBehaviour
             GUILayout.BeginHorizontal();
             for (int j = i; j < Math.Min(i + TabsPerRow, Tabs.Length); j++)
             {
-                if (DrawTabButton(Tabs[j].Label, _activeTab == Tabs[j].Tab)) _requestedTab = Tabs[j].Tab;
+                string label = Tabs[j].Tab == OverlayTab.Chat && ap.UnreadChatCount > 0
+                    ? $"Chat ({ap.UnreadChatCount})"
+                    : Tabs[j].Label;
+                if (DrawTabButton(label, _activeTab == Tabs[j].Tab))
+                {
+                    _requestedTab = Tabs[j].Tab;
+                    if (Tabs[j].Tab == OverlayTab.Chat) _focusChatInput = true;
+                }
             }
             GUILayout.EndHorizontal();
         }
@@ -352,6 +375,9 @@ internal sealed partial class ApOverlay : MonoBehaviour
             case OverlayTab.Hints:
                 DrawHintsTab(ap.Client);
                 break;
+            case OverlayTab.Chat:
+                DrawChatTab(ap);
+                break;
         }
 
         GUILayout.EndArea();
@@ -368,6 +394,7 @@ internal sealed partial class ApOverlay : MonoBehaviour
         ("Stats", OverlayTab.RunStats),
         ("Inventory", OverlayTab.Inventory),
         ("Hints", OverlayTab.Hints),
+        ("Chat", OverlayTab.Chat),
     };
 
     private static bool DrawTabButton(string label, bool active)
@@ -659,12 +686,27 @@ internal sealed partial class ApOverlay : MonoBehaviour
 
     private static Color AccentColor() => UiTheme.AccentColor();
 
-    private static Color ToastColor(ToastKind kind) => kind switch
+    private static Color ToastColor(ToastEntry toast)
     {
-        ToastKind.LocalItem => UiTheme.AccentColor(),
-        ToastKind.CrossGameItem => UiTheme.CrossGameAccentColor(),
-        ToastKind.CheckSent => new Color(0.65f, 0.95f, 0.72f, 1f),
-        ToastKind.Error => new Color(1.0f, 0.42f, 0.42f, 1f),
-        _ => new Color(0.92f, 0.94f, 0.98f, 1f),
-    };
+        if (toast.Kind is ToastKind.LocalItem or ToastKind.CrossGameItem or ToastKind.CheckSent or ToastKind.Hint)
+        {
+            if (toast.ItemFlags.HasFlag(ItemFlags.Advancement))
+                return new Color(0.96f, 0.80f, 0.36f, 1f);
+            if (toast.ItemFlags.HasFlag(ItemFlags.NeverExclude))
+                return new Color(0.45f, 0.84f, 0.98f, 1f);
+            if (toast.ItemFlags.HasFlag(ItemFlags.Trap))
+                return new Color(1.0f, 0.42f, 0.42f, 1f);
+        }
+
+        return toast.Kind switch
+        {
+            ToastKind.LocalItem => UiTheme.AccentColor(),
+            ToastKind.CrossGameItem => UiTheme.CrossGameAccentColor(),
+            ToastKind.CheckSent => new Color(0.65f, 0.95f, 0.72f, 1f),
+            ToastKind.Hint => new Color(0.96f, 0.84f, 0.46f, 1f),
+            ToastKind.Chat => new Color(0.94f, 0.95f, 0.98f, 1f),
+            ToastKind.Error => new Color(1.0f, 0.42f, 0.42f, 1f),
+            _ => new Color(0.92f, 0.94f, 0.98f, 1f),
+        };
+    }
 }

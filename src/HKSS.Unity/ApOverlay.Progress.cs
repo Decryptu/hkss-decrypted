@@ -14,6 +14,7 @@ internal sealed partial class ApOverlay
     private Vector2 _hintsScroll;
     private string _itemSearch = string.Empty;
     private string _appliedItemSearch = string.Empty;
+    private string _hintRequestInput = string.Empty;
     private bool _showFoundHints;
     private bool _appliedShowFoundHints;
     private string[] _checkProgress = Array.Empty<string>();
@@ -147,6 +148,19 @@ internal sealed partial class ApOverlay
             GUILayout.Label("Loading room hints...", _labelStyle);
             return;
         }
+
+        GUILayout.BeginHorizontal();
+        _hintRequestInput = GUILayout.TextField(_hintRequestInput ?? string.Empty, 120);
+        if (GUILayout.Button("Ask !hint", GUILayout.Width(76f), GUILayout.Height(22f)))
+        {
+            string target = (_hintRequestInput ?? string.Empty).Trim();
+            if (target.Length > 0 && client.SendSay($"!hint {target}"))
+            {
+                _hintRequestInput = string.Empty;
+            }
+        }
+        GUILayout.EndHorizontal();
+        GUILayout.Space(4f);
 
         bool showFound = GUILayout.Toggle(_showFoundHints, "Show found hints");
         if (showFound != _showFoundHints)

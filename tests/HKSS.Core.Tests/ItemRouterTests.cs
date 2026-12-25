@@ -41,7 +41,7 @@ public sealed class ItemRouterTests
 
         Assert.Equal(RouteAction.CrossGameNotice, routed.Action);
         Assert.Equal(GameId.Silksong, routed.TargetGame);
-        Assert.Equal("Swift Step sent to Pharloom", routed.Message);
+        Assert.Equal("Received Swift Step from Bob (Pharloom)", routed.Message);
     }
 
     [Fact]

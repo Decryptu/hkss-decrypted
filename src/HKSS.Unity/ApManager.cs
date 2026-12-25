@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Archipelago.MultiClient.Net.Enums;
 using GlobalEnums;
 using HKSS.Core;
 using UnityEngine;
@@ -12,6 +13,8 @@ internal enum ToastKind
     LocalItem,
     CrossGameItem,
     CheckSent,
+    Hint,
+    Chat,
     Error,
 }
 
@@ -19,13 +22,27 @@ internal sealed class ToastEntry
 {
     public string Text { get; }
     public ToastKind Kind { get; }
+    public ItemFlags ItemFlags { get; }
     public float CreatedAt { get; }
 
-    public ToastEntry(string text, ToastKind kind, float createdAt)
+    public ToastEntry(string text, ToastKind kind, float createdAt, ItemFlags itemFlags = ItemFlags.None)
     {
         Text = text;
         Kind = kind;
+        ItemFlags = itemFlags;
         CreatedAt = createdAt;
+    }
+}
+
+internal readonly struct ChatLogLine
+{
+    public string Text { get; }
+    public bool IsChatOrHint { get; }
+
+    public ChatLogLine(string text, bool isChatOrHint)
+    {
+        Text = text;
+        IsChatOrHint = isChatOrHint;
     }
 }
 
@@ -39,6 +56,7 @@ internal sealed class ApManager : MonoBehaviour
     public const float ToastDurationSeconds = 6.5f;
     private const int MaxToasts = 6;
     private const int MaxLogLines = 12;
+    private const int MaxChatLines = 150;
     private const int AutoConnectRetries = 2;
 
     internal static ApManager? Instance { get; private set; }
@@ -56,6 +74,9 @@ internal sealed class ApManager : MonoBehaviour
 
     internal IReadOnlyList<ToastEntry> Toasts => _toasts;
     internal IReadOnlyList<string> RecentLogs => _recentLogs;
+    internal IReadOnlyList<ChatLogLine> ChatLogs => _chatLogs;
+    internal int UnreadChatCount { get; private set; }
+    internal void MarkChatRead() => UnreadChatCount = 0;
     internal bool IsAutoConnectPending =>
         Settings != null
         && !_manualDisconnect
@@ -66,6 +87,7 @@ internal sealed class ApManager : MonoBehaviour
     private readonly Queue<ApEvent> _pendingItems = new();
     private readonly List<ToastEntry> _toasts = new();
     private readonly List<string> _recentLogs = new();
+    private readonly List<ChatLogLine> _chatLogs = new();
     private bool _autoConnectAttempted;
     private int _autoConnectRetriesRemaining = AutoConnectRetries;
     private float _nextAutoConnectTime;
@@ -186,10 +208,10 @@ internal sealed class ApManager : MonoBehaviour
         }
     }
 
-    internal void PushToast(string text, ToastKind kind = ToastKind.Info)
+    internal void PushToast(string text, ToastKind kind = ToastKind.Info, ItemFlags itemFlags = ItemFlags.None)
     {
         if (string.IsNullOrWhiteSpace(text)) return;
-        _toasts.Add(new ToastEntry(text, kind, Time.unscaledTime));
+        _toasts.Add(new ToastEntry(text, kind, Time.unscaledTime, itemFlags));
         while (_toasts.Count > MaxToasts) _toasts.RemoveAt(0);
         AppendLog(text);
     }
@@ -198,6 +220,13 @@ internal sealed class ApManager : MonoBehaviour
     {
         _recentLogs.Add(text);
         while (_recentLogs.Count > MaxLogLines) _recentLogs.RemoveAt(0);
+    }
+
+    private void AppendChatLog(string text, bool isChatOrHint)
+    {
+        if (string.IsNullOrWhiteSpace(text)) return;
+        _chatLogs.Add(new ChatLogLine(text, isChatOrHint));
+        while (_chatLogs.Count > MaxChatLines) _chatLogs.RemoveAt(0);
     }
 
     private void Update()
@@ -336,7 +365,27 @@ internal sealed class ApManager : MonoBehaviour
 
             case ApEventKind.LocationSent:
                 HkssPlugin.Log.LogInfo(evt.Message);
-                PushToast(evt.Message, ToastKind.CheckSent);
+                break;
+
+            case ApEventKind.ItemSentToOther:
+                HkssPlugin.Log.LogInfo(evt.Message);
+                PushToast(evt.Message, ToastKind.CheckSent, evt.ItemFlags);
+                OnItemNotice?.Invoke(evt.Message, ToastKind.CheckSent);
+                break;
+
+            case ApEventKind.HintReceived:
+                HkssPlugin.Log.LogInfo(evt.Message);
+                AppendChatLog(evt.Message, isChatOrHint: true);
+                PushToast(evt.Message, ToastKind.Hint, evt.ItemFlags);
+                break;
+
+            case ApEventKind.ChatReceived:
+                HkssPlugin.Log.LogInfo(evt.Message);
+                if (!ApOverlay.IsChatTabOpen)
+                {
+                    UnreadChatCount++;
+                    PushToast(evt.Message, ToastKind.Chat);
+                }
                 break;
 
             case ApEventKind.GoalSent:
@@ -354,6 +403,8 @@ internal sealed class ApManager : MonoBehaviour
 
             case ApEventKind.LogMessage:
                 AppendLog(evt.Message);
+                AppendChatLog(evt.Message, isChatOrHint: evt.Message.Contains("[Hint]:", StringComparison.OrdinalIgnoreCase)
+                    || evt.Message.Contains(": ", StringComparison.Ordinal));
                 break;
 
             case ApEventKind.ItemReceived:
@@ -371,7 +422,7 @@ internal sealed class ApManager : MonoBehaviour
     }
 
     // Earlier apworld versions whose seeds this release still plays unchanged.
-    private static readonly string[] CompatibleWorldVersions = { "0.2.1", "0.2.2", "0.2.3" };
+    private static readonly string[] CompatibleWorldVersions = { "0.2.1", "0.2.2", "0.2.3", "0.2.4" };
 
     private void CheckWorldVersion()
     {
@@ -451,7 +502,7 @@ internal sealed class ApManager : MonoBehaviour
                         processed = evt.ItemIndex + 1;
                         _inMemoryProcessed = processed;
                         HkssPlugin.Log.LogInfo($"[AP] Applied local item #{evt.ItemIndex}: {routed.RawName}");
-                        PushToast(routed.Message, ToastKind.LocalItem);
+                        PushToast(routed.Message, ToastKind.LocalItem, evt.ItemFlags);
                         OnItemNotice?.Invoke(routed.Message, ToastKind.LocalItem);
                     }
                     catch (Exception e)
@@ -468,7 +519,7 @@ internal sealed class ApManager : MonoBehaviour
                     processed = evt.ItemIndex + 1;
                     _inMemoryProcessed = processed;
                     HkssPlugin.Log.LogInfo($"[AP] Cross-game item #{evt.ItemIndex}: {routed.Message}");
-                    PushToast(routed.Message, ToastKind.CrossGameItem);
+                    PushToast(routed.Message, ToastKind.CrossGameItem, evt.ItemFlags);
                     OnItemNotice?.Invoke(routed.Message, ToastKind.CrossGameItem);
                     break;
 

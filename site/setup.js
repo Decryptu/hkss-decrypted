@@ -32,12 +32,11 @@ function render(world) {
         `Install Archipelago ${world.minimumArchipelago} or newer first. Download hkss.apworld below, then double-click it in your Downloads folder. Archipelago Launcher opens. Confirm the installation when prompted, then reopen the launcher if it was already running.`,
         "Download hkss.apworld", release.replace("/tag/", "/download/") + "/hkss.apworld"],
       ["generate", "Generate and host the multiworld",
-        "Put the collected YAMLs in Archipelago’s Players folder and run Generate. Host the resulting multiworld ZIP in an Archipelago room or with your local server. Share the address, port and room password if you set one.",
-        "Run the host smoke test", "https://github.com/Decryptu/hkss-decrypted/blob/main/docs/PLAYTEST.md"],
+        "Put the collected YAMLs in Archipelago’s Players folder and run Generate. Host the resulting multiworld ZIP in an Archipelago room or with your local server. Share the address, port and room password if you set one."],
     ] : []),
     ...(player ? [
       ["connect", "Connect your run",
-        "In HKSS Launcher, open Settings on an unused run. Enter the host address, port, your exact YAML slot name and the room password if required. Choose Test connection, then Save room and start the run."],
+        "In HKSS Launcher, open Settings on an unused run. Enter the host address, port, your exact YAML slot name and the room password if required. Choose Test connection, then Save room and start the run. In-game, press F6 for the Archipelago panel or F5 for live chat and !hint commands."],
       ["travel", "Find the town gates",
         "Combo runs start in Hallownest. Enter the Dirtmouth gate to reach Pharloom. After you reach Bone Bottom, its gate leads back to Dirtmouth. With an alternate Silksong start or shuffled entrances, the town warp takes you to the Bone Bottom gate from the start."],
     ] : []),
@@ -60,7 +59,10 @@ function render(world) {
     });
     label.append(checkbox, element("strong", title));
     item.append(label, element("p", body));
-    if (href) item.append(element("a", link, { href, target: "_blank", rel: "noopener" }));
+    if (href) {
+      const attrs = /^https?:\/\//i.test(href) ? { href, target: "_blank", rel: "noopener" } : { href };
+      item.append(element("a", link, attrs));
+    }
     if (key === "world") {
       const help = element("details", undefined, { class: "check-step-help" });
       help.append(element("summary", "The file won’t open"),
