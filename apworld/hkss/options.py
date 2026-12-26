@@ -12,7 +12,7 @@ from dataclasses import fields, make_dataclass
 from typing import get_type_hints
 
 import Options as _Options
-from Options import Choice, DeathLink, DefaultOnToggle, NamedRange, OptionGroup, PerGameCommonOptions, Range, Toggle
+from Options import Choice, DeathLink, DefaultOnToggle, FreeText, NamedRange, OptionGroup, PerGameCommonOptions, Range, Toggle
 
 from .hk.Options import hollow_knight_options
 from .silksong import options as _ss_options_mod
@@ -599,7 +599,57 @@ class StartingRosaries(Range):
 
 _COMMON_FIELD_NAMES = {f.name for f in fields(PerGameCommonOptions)}
 
+class BenchWarpPasses(Toggle):
+    """Add checks for resting at catalogued benches. Their pass items unlock warping to those benches.
+    Resting and normal respawns remain available before you receive a pass.
+    """
+
+    display_name = "Bench Warp Passes"
+
+
+class PracticeTools(Toggle):
+    """Allow the in-game practice panel with room checkpoints, no-clip, and damage immunity.
+    Using it is recorded in the run summary.
+    """
+
+    display_name = "Allow Practice Tools"
+
+
+class RouteObjectChecks(Toggle):
+    """Add checks for cutting mapped ropes and chains, dropping the Watcher Knights chandelier, and opening mapped locks in both games."""
+
+    display_name = "Rope and Key Door Checks"
+
+
+class ChallengeTrapCount(Range):
+    """Replace this many of your filler items with challenges triggered in either game.
+    Challenges can dim the room, stagger the player, spill currency, weaken the weapon,
+    temporarily limit regular attacks to forward slashes, or duplicate nearby contact enemies.
+    """
+
+    display_name = "Challenge Trap Count"
+    range_start = 0
+    range_end = 50
+    default = 0
+
+
+class ChallengeTrapMinutes(Range):
+    """Trigger a random challenge trap at this interval in active play.
+    The timer is shared across both games. Set to 0 to turn it off.
+    """
+
+    display_name = "Timed Challenge Trap Interval (Minutes)"
+    range_start = 0
+    range_end = 60
+    default = 0
+
+
 _shared_fields = [
+    ("challenge_trap_minutes", ChallengeTrapMinutes),
+    ("challenge_trap_count", ChallengeTrapCount),
+    ("practice_tools", PracticeTools),
+    ("bench_warp_passes", BenchWarpPasses),
+    ("route_object_checks", RouteObjectChecks),
     ("games", Games),
     ("combo_goal", ComboGoal),
     ("death_link", DeathLink),
@@ -643,7 +693,64 @@ class HkTrapCount(Range):
     default = 0
 
 
+class HkAlphabetMode(Toggle):
+    """Shuffle 26 letters and hide each letter in Hollow Knight's English game text until you find it."""
+
+    display_name = "Hollow Knight Alphabet Mode"
+
+
+class HkSpellingBeePhrase(FreeText):
+    """Find every unique letter in this phrase to complete Hollow Knight's Spelling Bee goal."""
+
+    display_name = "Hollow Knight Spelling Bee Phrase"
+    default = "Hollow Knight"
+
+
+class RandomizeBossVictories(Toggle):
+    """Add checks for Hollow Knight's tracked overworld and dream boss victories. Boss drops stay independent."""
+
+    display_name = "Randomize Boss Victories"
+
+
+class RandomizeGodhomeStatues(Toggle):
+    """Add checks for Hall of Gods statue victories at Attuned difficulty or above, and for completing the Eternal Ordeal."""
+
+    display_name = "Randomize Hall of Gods Victories"
+
+
+class HKBossSouls(Toggle):
+    """Shuffle nine Hollow Knight boss souls. Eight open arenas, and Gruz Mother's soul unlocks the fight in Crossroads."""
+
+    display_name = "Hollow Knight Boss Souls"
+
+
+class HKNpcSouls(Toggle):
+    """Shuffle souls that open the interiors of the three Nailmasters, Iselda, and Sly, plus Elderbug's conversation in Dirtmouth."""
+
+    display_name = "Hollow Knight NPC Souls"
+
+
+class HKEnemySouls(Toggle):
+    """Shuffle souls for mapped roaming enemies across Hallownest. Defeating a matching enemy is a check."""
+
+    display_name = "Hollow Knight Enemy Souls"
+
+
+class RandomizePantheons(Toggle):
+    """Add a check for completing each of the five Godhome Pantheons. Their unlock requirements stay vanilla."""
+
+    display_name = "Randomize Pantheon Rewards"
+
+
 _hk_extra_fields = [
+    ("RandomizePantheons", RandomizePantheons),
+    ("HKAlphabetMode", HkAlphabetMode),
+    ("HKSpellingBeePhrase", HkSpellingBeePhrase),
+    ("RandomizeGodhomeStatues", RandomizeGodhomeStatues),
+    ("HKBossSouls", HKBossSouls),
+    ("HKNpcSouls", HKNpcSouls),
+    ("HKEnemySouls", HKEnemySouls),
+    ("RandomizeBossVictories", RandomizeBossVictories),
     ("RandomizeLevers", RandomizeLevers),
     ("RandomizeBreakableWalls", RandomizeBreakableWalls),
     ("RandomizeGrass", RandomizeGrass),
@@ -712,6 +819,10 @@ def _build_option_groups() -> list[OptionGroup]:
                 CrossGameSeals,
                 CrossGameItems,
                 DoubleSteelSoul,
+                ChallengeTrapMinutes,
+                ChallengeTrapCount,
+                PracticeTools,
+                BenchWarpPasses,
                 StartWithFullMaps,
                 ComboAutomaticCompass,
                 EnemyCurrencyMultiplier,

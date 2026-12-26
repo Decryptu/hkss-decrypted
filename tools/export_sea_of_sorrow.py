@@ -51,8 +51,7 @@ SHOP = [
 ]
 
 # Physical pickups that become checks: (location, scene, hierarchy path, native item, vanilla item, extra rule).
-# Story items (keys, quest items, the Seafarer Crest and its quest rewards) stay vanilla so the
-# expansion's own progression cannot be broken by a placement.
+# Quest items stay with their native sources until their gates are mapped. The lab key is optional.
 PICKUPS = [
     ("Scourer's Fort - Memory Locket", "Bay_Fort_Sub", "Collectable Item Pickup", "Crest Socket Unlocker", "Memory Locket", []),
     ("Scourer's Fort (Armada Departed) - Memory Locket", "Bay_Fort_07", "Armada Vehicles/Departed/Collectable Item Pickup",
@@ -75,6 +74,40 @@ PICKUPS = [
     ("Dauntilus - Map", "Bay_Ship_01", "Base/map_collectable/Map Inspect", "BayGalleonMap", "Map: Dauntilus", []),
     ("Dauntilus - Map", "Bay_Ship_06", "map_collectable/Map Inspect", "BayGalleonMap", "Map: Dauntilus", []),
     ("Dauntilus - Map", "Bay_Ship_08", "Scene Control/Initial/map_collectable/Map Inspect", "BayGalleonMap", "Map: Dauntilus", []),
+    ("Gamorga - Researcher's Key", "Bay_Island_Lab", "Collectable Item Pickup", "Bay Island Lab Key", "Researcher's Key", ["researcher_key_pickup"]),
+    ("Pharloom Bay Mansion - Lifeblood Lure", "Bay_Mansion_Interior_Top", "Lure Collectables/Collectable Item Pickup (1)",
+     "Mansion Locket", "Lifeblood Lure", ["lifeblood_lure_pickup"]),
+    ("Pharloom Bay Mansion - Lifeblood Lure", "Bay_Mansion_Interior_Top", "Lure Collectables/Collectable Item Pickup (2) No Plasmium",
+     "Mansion Locket", "Lifeblood Lure", ["lifeblood_lure_pickup"]),
+]
+
+# Mansion Attendant/Dialogue state names. Keep these after the existing pick-up IDs.
+MANSION_REWARDS = [
+    ("Pharloom Bay Mansion - Linecaster", "Linecaster", "Get Linecaster", "SetToolUnlocked", 0),
+    ("Pharloom Bay Mansion - Lava Lure", "Lava Lure", "Lure Reward", "SavedItemGetV2", 22),
+    ("Pharloom Bay Mansion - Bedchamber Key", "Bedchamber Key", "Key Reward", "SavedItemGetV2", 36),
+]
+LATE_MANSION_REWARDS = [
+    ("Pharloom Bay Mansion - Fishing Quest", "Memory Locket", "Quest Reward", "SavedItemGetV2", 12),
+    ("Pharloom Bay Mansion - Reeler's Memento", "Reeler's Memento", "Complete Reward", "SavedItemGetV2", 0),
+]
+MANSION_SCENE = "Bay_Mansion_Interior"
+MANSION_ATTENDANT = "Bay Mansion Attendant"
+MANSION_DIALOGUE = "Dialogue"
+BRIG_KEY_PICKUP = ("Undersea Airship - Brig Key", "Bay_Island_Test", "airship states/present/End Scene/Collectable Item Pickup Brig Key",
+                   "Fort Cell Key", "Brig Key", ["brig_key_shuffle"])
+BRIG_LOCK = {"name": "Scourer's Fort - Open Brig", "kind": "lock", "scene": "Bay_Fort_11",
+             "object": "Bay Fort Lock", "fsm": "Control", "state": "Unlock Flash", "rule": ["brig_key_shuffle", "brig_key"]}
+NATIVE_LOCKS = (
+    ("Scourer's Fort - Simple Key Gate", "Bay_Fort_08", ("bay_simple_key_gate/lock",), ()),
+    ("Gamorga - Basement Lock", "Bay_Island",
+     ("bay_island_lock_mechanism/Interactable Parent", "bay_island_lock_machine (1)"), ("researcher_lock",)),
+    ("Pharloom Bay Mansion - Bedchamber Lock", "Bay_Mansion_Interior_Top",
+     ("bay_mansion_key_gate/lock",), ("bedchamber_lock",)),
+)
+SEAFARER_SHRINES = [
+    ("Crest Unlock: Seafarer", "Seafarer", "completedMemory_seafarer", ["seafarer_shrine_shuffle"]),
+    ("Crest Upgrade: Seafarer", "Seafarer_v2", "upgradedSeafarerCrest", ["seafarer_shrine_shuffle", "base_seafarer"]),
 ]
 
 # Ways into the expansion from Pharloom: (room graph node the transition leaves from, scene, gate).
@@ -122,7 +155,7 @@ def _scan_pickups(aa: Path) -> dict[tuple[str, str], tuple[float, float]]:
     pickup_scripts = {o.path_id for o in ms.objects
                       if o.type.name == "MonoScript" and o.read().m_ClassName == "CollectableItemPickup"}
     found: dict[tuple[str, str], tuple[float, float]] = {}
-    for scene in sorted({row[1] for row in PICKUPS}):
+    for scene in sorted({row[1] for row in (*PICKUPS, BRIG_KEY_PICKUP)}):
         env = UnityPy.load(str(aa / "scenes_scenes_scenes" / f"{scene.lower()}.bundle"))
         for obj in env.objects:
             if obj.type.name != "MonoBehaviour":
@@ -137,6 +170,48 @@ def _scan_pickups(aa: Path) -> dict[tuple[str, str], tuple[float, float]]:
             transform = next(c.component.read() for c in go.m_Component if c.component.type.name == "Transform")
             found[(scene, _hierarchy(transform))] = _world_position(transform)
     return found
+
+
+def _validate_fsm_sources(aa: Path, scene: str, expected: dict[tuple[str, str, str], str]) -> None:
+    env = UnityPy.load(str(aa / "scenes_scenes_scenes" / f"{scene.lower()}.bundle"))
+    expected = expected.copy()
+    object_names = {obj for obj, _, _ in expected}
+    for obj in env.objects:
+        if obj.type.name != "MonoBehaviour":
+            continue
+        data = obj.read()
+        if not data.m_GameObject.path_id or (name := data.m_GameObject.read().m_Name) not in object_names:
+            continue
+        fsm = obj.read_typetree().get("fsm")
+        if not isinstance(fsm, dict):
+            continue
+        for state in fsm.get("states", ()):
+            key = (name, fsm["name"], state["name"])
+            action = expected.get(key)
+            if action and any(actual.rsplit(".", 1)[-1] == action for actual in state["actionData"]["actionNames"]):
+                del expected[key]
+    if expected:
+        raise SystemExit(f"{scene}: missing native check actions {expected}")
+
+
+def _validate_receptacle_sources(aa: Path) -> None:
+    scripts = UnityPy.load(str(next(aa.glob("*_monoscripts.bundle"))))
+    receptacle_scripts = {o.path_id for o in scripts.objects
+                          if o.type.name == "MonoScript" and o.read().m_ClassName == "ItemReceptacle"}
+    for _, scene, paths, _ in NATIVE_LOCKS:
+        missing = set(paths)
+        env = UnityPy.load(str(aa / "scenes_scenes_scenes" / f"{scene.lower()}.bundle"))
+        for obj in env.objects:
+            if obj.type.name != "MonoBehaviour":
+                continue
+            data = obj.read(check_read=False)
+            if data.m_Script.path_id not in receptacle_scripts or not data.m_GameObject.path_id:
+                continue
+            go = data.m_GameObject.read()
+            transform = next(c.component.read() for c in go.m_Component if c.component.type.name == "Transform")
+            missing.discard(_hierarchy(transform))
+        if missing:
+            raise SystemExit(f"{scene}: missing native key receptacles {sorted(missing)}")
 
 
 def _scan_fishing_spots(aa: Path) -> dict[str, list[dict]]:
@@ -201,12 +276,22 @@ def _scan_fishing_spots(aa: Path) -> dict[str, list[dict]]:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--steam-common", type=Path, default=DEFAULT_STEAM_COMMON)
+    parser.add_argument("--item-catalogue", type=Path, default=UPSTREAM_CATALOGUE)
     args = parser.parse_args()
     UnityPy.config.FALLBACK_UNITY_VERSION = "6000.0.61f1"
 
-    catalogue = json.loads(UPSTREAM_CATALOGUE.read_text(encoding="utf-8"))
+    catalogue = json.loads(args.item_catalogue.read_text(encoding="utf-8"))
     items = {row["name"]: row for row in catalogue["items"]}
-    positions = _scan_pickups(_aa_dir(args.steam_common))
+    aa = _aa_dir(args.steam_common)
+    positions = _scan_pickups(aa)
+    _validate_fsm_sources(aa, MANSION_SCENE, {(MANSION_ATTENDANT, MANSION_DIALOGUE, state): action
+                                             for _, _, state, action, _ in (*MANSION_REWARDS, *LATE_MANSION_REWARDS)})
+    _validate_fsm_sources(aa, BRIG_LOCK["scene"], {(BRIG_LOCK["object"], BRIG_LOCK["fsm"], BRIG_LOCK["state"]): "CollectableItemTakeV2"})
+    _validate_receptacle_sources(aa)
+    _validate_fsm_sources(aa, "Bay_Treasure_Island", {(obj, "Control", state): action
+                                                    for obj in ("Crest Get Shrine", "Crest Get Shrine Return")
+                                                    for state, action in (("Check Unlocked", "GetIsCrestUnlocked"),
+                                                                          ("Crest Change", "UnlockCrest"))})
 
     locations: list[dict] = []
     ids: dict[str, int] = {}
@@ -219,17 +304,42 @@ def main() -> None:
     for name, asset, flag, item in SHOP:
         locations.append({"name": name, "id": location_id(name), "kind": "shop", "scene": "Bay_Shop",
                           "shop_item": asset, "flag": flag, "vanilla_item": item, "rule": []})
-    for name, scene, path, native, item, rule in PICKUPS:
+    def pickup_row(pickup):
+        name, scene, path, native, item, rule = pickup
         key = (scene, path)
         if key not in positions:
             raise SystemExit(f"{scene}: no CollectableItemPickup at {path!r}. The game data changed; update PICKUPS.")
         x, y = positions[key]
-        locations.append({"name": name, "id": location_id(name), "kind": "pickup", "scene": scene, "path": path,
-                          "native_item": native, "x": x, "y": y, "vanilla_item": item, "rule": rule})
+        return {"name": name, "id": location_id(name), "kind": "pickup", "scene": scene, "path": path,
+                "native_item": native, "x": x, "y": y, "vanilla_item": item, "rule": rule}
+
+    locations.extend(pickup_row(pickup) for pickup in PICKUPS)
+    def mansion_reward_row(reward):
+        name, item, state, _, deposits = reward
+        rule = ["mansion_fishing_rewards"]
+        if deposits:
+            rule.append("linecaster")
+        if state == "Complete Reward":
+            rule.append("mansion_complete_board")
+        return {"name": name, "id": location_id(name), "kind": "reward", "scene": MANSION_SCENE,
+                "object": MANSION_ATTENDANT, "fsm": MANSION_DIALOGUE, "state": state,
+                "vanilla_item": item, "rule": rule, "fish_deposits": deposits}
+
+    locations.extend(mansion_reward_row(reward) for reward in MANSION_REWARDS)
+    locations.append(pickup_row(BRIG_KEY_PICKUP))
+    locations.append({**BRIG_LOCK, "id": location_id(BRIG_LOCK["name"])})
+    for name, crest, flag, rule in SEAFARER_SHRINES:
+        locations.append({"name": name, "id": location_id(name), "kind": "shrine", "scene": "Bay_Treasure_Island",
+                          "object": "Crest Get Shrine", "fsm": "Control", "state": "Crest Change", "crest": crest,
+                          "progress_flag": flag, "vanilla_item": "Progressive Seafarer Crest", "rule": rule})
+    locations.extend(mansion_reward_row(reward) for reward in LATE_MANSION_REWARDS)
+    for name, scene, paths, rules in NATIVE_LOCKS:
+        locations.append({"name": name, "id": location_id(name), "kind": "lock", "scene": scene,
+                          "paths": paths, "rule": ["route_object_checks", *rules]})
 
     for row in locations:
-        if row["vanilla_item"] not in items and row["vanilla_item"] != "Memory Locket":
-            raise SystemExit(f"Unknown vanilla item {row['vanilla_item']!r} for {row['name']}")
+        if (item := row.get("vanilla_item")) and item not in items and item != "Memory Locket":
+            raise SystemExit(f"Unknown vanilla item {item!r} for {row['name']}")
 
     data = {
         "source": "Item catalogue from BatAtVideoGames' Silksong Archipelago Randomizer (MIT); "
@@ -237,7 +347,7 @@ def main() -> None:
         "items": catalogue["items"],
         "fish": catalogue["fish"],
         "fishing_groups": catalogue["fishing_groups"],
-        "fishing_spots": _scan_fishing_spots(_aa_dir(args.steam_common)),
+        "fishing_spots": _scan_fishing_spots(aa),
         "entrances": [{"node": node, "scene": scene, "gate": gate} for node, scene, gate in ENTRANCES],
         "locations": locations,
     }

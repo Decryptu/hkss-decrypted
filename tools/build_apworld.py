@@ -62,6 +62,28 @@ def vendor_hk(hk_src: Path, hk_dst: Path) -> None:
         skip_names={"test", "docs", "templates", "archipelago.json", ".gitignore"},
     )
 
+    # Optional checks can require Godhome access even when the slot has another goal.
+    init = hk_dst / "__init__.py"
+    init.write_text(must_replace(
+        init.read_text(encoding="utf-8"),
+        "if self.options.Goal in [Goal.option_godhome, Goal.option_godhome_flower, Goal.option_any]:",
+        "if (self.options.Goal in [Goal.option_godhome, Goal.option_godhome_flower, Goal.option_any]\n"
+        "                or bool(self.options.RandomizePantheons.value)\n"
+        "                or bool(self.options.RandomizeGodhomeStatues.value)\n"
+        "                or bool(self.options.RandomizeBossVictories.value)\n"
+        "                or bool(self.options.bench_warp_passes.value)\n"
+        "                or bool(self.options.route_object_checks.value)):",
+        "hk/__init__.py Godhome events",
+    ), encoding="utf-8")
+
+    options_path = hk_dst / "Options.py"
+    options_path.write_text(must_replace(
+        options_path.read_text(encoding="utf-8"),
+        "    option_grub_hunt = 6",
+        "    option_grub_hunt = 6\n    option_spelling_bee = 7",
+        "hk/Options.py Spelling Bee goal",
+    ), encoding="utf-8")
+
     # 1. Rewrite LogicMixin method names in Rules.py, GeneratedRules.py, GodhomeData.py
     for rel in ("Rules.py", "GeneratedRules.py", "GodhomeData.py"):
         p = hk_dst / rel
@@ -548,7 +570,7 @@ start_display_names = {
 def package_apworld(apworld_dir: Path, output_path: Path) -> None:
     output_path.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(output_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
-        for file_path in sorted(apworld_dir.rglob("*")):
+        for file_path in sorted(apworld_dir.rglob("*"), key=lambda path: path.relative_to(apworld_dir).as_posix()):
             if file_path.is_dir():
                 continue
             if "__pycache__" in file_path.parts or file_path.suffix in {".pyc", ".pyo"}:
@@ -556,8 +578,12 @@ def package_apworld(apworld_dir: Path, output_path: Path) -> None:
             arcname = Path("hkss") / file_path.relative_to(apworld_dir)
             # Fixed timestamps: the same files always give the same archive and digest.
             info = zipfile.ZipInfo(arcname.as_posix(), (2020, 1, 1, 0, 0, 0))
+            info.create_system = 3
             info.external_attr = 0o644 << 16
-            zf.writestr(info, file_path.read_bytes(), zipfile.ZIP_DEFLATED, compresslevel=9)
+            data = file_path.read_bytes()
+            if file_path.suffix.lower() in {".py", ".json", ".yaml", ".yml", ".md", ".txt", ".csv", ".lua"}:
+                data = data.replace(b"\r\n", b"\n")
+            zf.writestr(info, data, zipfile.ZIP_DEFLATED, compresslevel=9)
 
 
 def main() -> None:
@@ -575,7 +601,7 @@ def main() -> None:
     manifest = {
         "hk": {
             "upstream": "ArchipelagoMW/Archipelago (worlds/hk)",
-            "commit": git_rev(REPO_ROOT / "local" / "reference" / "archipelago"),
+            "commit": git_rev(args.hk_src),
             "license": "MIT",
         },
     }

@@ -5078,6 +5078,219 @@
    "y": 116.47,
    "vanilla_item": "Map: Dauntilus",
    "rule": []
+  },
+  {
+   "name": "Gamorga - Researcher's Key",
+   "id": 845016,
+   "kind": "pickup",
+   "scene": "Bay_Island_Lab",
+   "path": "Collectable Item Pickup",
+   "native_item": "Bay Island Lab Key",
+   "x": 30.73,
+   "y": 6.6,
+   "vanilla_item": "Researcher's Key",
+   "rule": [
+    "researcher_key_pickup"
+   ]
+  },
+  {
+   "name": "Pharloom Bay Mansion - Lifeblood Lure",
+   "id": 845017,
+   "kind": "pickup",
+   "scene": "Bay_Mansion_Interior_Top",
+   "path": "Lure Collectables/Collectable Item Pickup (1)",
+   "native_item": "Mansion Locket",
+   "x": 410.44,
+   "y": 84.73,
+   "vanilla_item": "Lifeblood Lure",
+   "rule": [
+    "lifeblood_lure_pickup"
+   ]
+  },
+  {
+   "name": "Pharloom Bay Mansion - Lifeblood Lure",
+   "id": 845017,
+   "kind": "pickup",
+   "scene": "Bay_Mansion_Interior_Top",
+   "path": "Lure Collectables/Collectable Item Pickup (2) No Plasmium",
+   "native_item": "Mansion Locket",
+   "x": 410.44,
+   "y": 84.73,
+   "vanilla_item": "Lifeblood Lure",
+   "rule": [
+    "lifeblood_lure_pickup"
+   ]
+  },
+  {
+   "name": "Pharloom Bay Mansion - Linecaster",
+   "id": 845018,
+   "kind": "reward",
+   "scene": "Bay_Mansion_Interior",
+   "object": "Bay Mansion Attendant",
+   "fsm": "Dialogue",
+   "state": "Get Linecaster",
+   "vanilla_item": "Linecaster",
+   "rule": [
+    "mansion_fishing_rewards"
+   ],
+   "fish_deposits": 0
+  },
+  {
+   "name": "Pharloom Bay Mansion - Lava Lure",
+   "id": 845019,
+   "kind": "reward",
+   "scene": "Bay_Mansion_Interior",
+   "object": "Bay Mansion Attendant",
+   "fsm": "Dialogue",
+   "state": "Lure Reward",
+   "vanilla_item": "Lava Lure",
+   "rule": [
+    "mansion_fishing_rewards",
+    "linecaster"
+   ],
+   "fish_deposits": 22
+  },
+  {
+   "name": "Pharloom Bay Mansion - Bedchamber Key",
+   "id": 845020,
+   "kind": "reward",
+   "scene": "Bay_Mansion_Interior",
+   "object": "Bay Mansion Attendant",
+   "fsm": "Dialogue",
+   "state": "Key Reward",
+   "vanilla_item": "Bedchamber Key",
+   "rule": [
+    "mansion_fishing_rewards",
+    "linecaster"
+   ],
+   "fish_deposits": 36
+  },
+  {
+   "name": "Undersea Airship - Brig Key",
+   "id": 845021,
+   "kind": "pickup",
+   "scene": "Bay_Island_Test",
+   "path": "airship states/present/End Scene/Collectable Item Pickup Brig Key",
+   "native_item": "Fort Cell Key",
+   "x": 704.643,
+   "y": 8.43,
+   "vanilla_item": "Brig Key",
+   "rule": [
+    "brig_key_shuffle"
+   ]
+  },
+  {
+   "name": "Scourer's Fort - Open Brig",
+   "kind": "lock",
+   "scene": "Bay_Fort_11",
+   "object": "Bay Fort Lock",
+   "fsm": "Control",
+   "state": "Unlock Flash",
+   "rule": [
+    "brig_key_shuffle",
+    "brig_key"
+   ],
+   "id": 845022
+  },
+  {
+   "name": "Crest Unlock: Seafarer",
+   "id": 845023,
+   "kind": "shrine",
+   "scene": "Bay_Treasure_Island",
+   "object": "Crest Get Shrine",
+   "fsm": "Control",
+   "state": "Crest Change",
+   "crest": "Seafarer",
+   "progress_flag": "completedMemory_seafarer",
+   "vanilla_item": "Progressive Seafarer Crest",
+   "rule": [
+    "seafarer_shrine_shuffle"
+   ]
+  },
+  {
+   "name": "Crest Upgrade: Seafarer",
+   "id": 845024,
+   "kind": "shrine",
+   "scene": "Bay_Treasure_Island",
+   "object": "Crest Get Shrine",
+   "fsm": "Control",
+   "state": "Crest Change",
+   "crest": "Seafarer_v2",
+   "progress_flag": "upgradedSeafarerCrest",
+   "vanilla_item": "Progressive Seafarer Crest",
+   "rule": [
+    "seafarer_shrine_shuffle",
+    "base_seafarer"
+   ]
+  },
+  {
+   "name": "Pharloom Bay Mansion - Fishing Quest",
+   "id": 845025,
+   "kind": "reward",
+   "scene": "Bay_Mansion_Interior",
+   "object": "Bay Mansion Attendant",
+   "fsm": "Dialogue",
+   "state": "Quest Reward",
+   "vanilla_item": "Memory Locket",
+   "rule": [
+    "mansion_fishing_rewards",
+    "linecaster"
+   ],
+   "fish_deposits": 12
+  },
+  {
+   "name": "Pharloom Bay Mansion - Reeler's Memento",
+   "id": 845026,
+   "kind": "reward",
+   "scene": "Bay_Mansion_Interior",
+   "object": "Bay Mansion Attendant",
+   "fsm": "Dialogue",
+   "state": "Complete Reward",
+   "vanilla_item": "Reeler's Memento",
+   "rule": [
+    "mansion_fishing_rewards",
+    "mansion_complete_board"
+   ],
+   "fish_deposits": 0
+  },
+  {
+   "name": "Scourer's Fort - Simple Key Gate",
+   "id": 845027,
+   "kind": "lock",
+   "scene": "Bay_Fort_08",
+   "paths": [
+    "bay_simple_key_gate/lock"
+   ],
+   "rule": [
+    "route_object_checks"
+   ]
+  },
+  {
+   "name": "Gamorga - Basement Lock",
+   "id": 845028,
+   "kind": "lock",
+   "scene": "Bay_Island",
+   "paths": [
+    "bay_island_lock_mechanism/Interactable Parent",
+    "bay_island_lock_machine (1)"
+   ],
+   "rule": [
+    "route_object_checks",
+    "researcher_lock"
+   ]
+  },
+  {
+   "name": "Pharloom Bay Mansion - Bedchamber Lock",
+   "id": 845029,
+   "kind": "lock",
+   "scene": "Bay_Mansion_Interior_Top",
+   "paths": [
+    "bay_mansion_key_gate/lock"
+   ],
+   "rule": [
+    "route_object_checks",
+    "bedchamber_lock"
+   ]
   }
  ]
 }

@@ -95,6 +95,7 @@ internal sealed class HkClientHost : MonoBehaviour
             prefix: new HarmonyMethod(typeof(HkClientHost), nameof(CommitItemsAfterSave)));
         HkQolPatches.Install(harmony, log);
         HkExtraChecks.Install(harmony, log);
+        HkAlphabet.Install(harmony);
         _icMod = new ItemChangerMod();
     }
 
@@ -286,6 +287,7 @@ internal sealed class HkClientHost : MonoBehaviour
             if (connectedSlot != null)
             {
                 CurrentSlotData = connectedSlot;
+                HkAlphabet.Configure(connectedSlot.Options);
                 TryWriteSlotDataCache(connectedSlot);
                 HkCheckMap.MarkDirty();
                 // The links read their seed options from this slot data, so reconfigure once it is set.
@@ -465,6 +467,22 @@ internal sealed class HkClientHost : MonoBehaviour
             && evt.SenderSlot == client.Slot
             && IdSpace.IsHollowKnight(evt.LocationId);
 
+        if (ExtraChecksCatalog.IsEncounterSoul(routed.CombinedItemId) || HkAlphabet.TryGrant(routed.CombinedItemId))
+        {
+            if (fromOwnHkLocation)
+                MarkLocationAsChecked(evt.LocationId, silent: !evt.IsLiveReceipt);
+            return true;
+        }
+
+        if (IdSpace.HollowKnightTrapName(routed.CombinedItemId) is string trap)
+        {
+            if (fromOwnHkLocation)
+                MarkLocationAsChecked(evt.LocationId, silent: !evt.IsLiveReceipt);
+            if (evt.IsLiveReceipt)
+                HkTrapManager.EnqueueTrap(trap);
+            return true;
+        }
+
         if (fromOwnHkLocation)
         {
             // If we already picked this item up locally in HK, avoid double-granting.
@@ -484,15 +502,6 @@ internal sealed class HkClientHost : MonoBehaviour
                     }
                 }
             }
-        }
-
-        if (HkTrapManager.IsHkTrapName(routed.DisplayName))
-        {
-            if (evt.IsLiveReceipt)
-            {
-                HkTrapManager.EnqueueTrap(routed.DisplayName, evt.SenderName);
-            }
-            return true;
         }
 
         bool isShared = CrossGameItems.TryGet(routed.CombinedItemId, out CrossGameItem? sharedItem);
@@ -619,6 +628,7 @@ internal sealed class HkClientHost : MonoBehaviour
             try
             {
                 CurrentSlotData = JsonConvert.DeserializeObject<HkSlotData>(File.ReadAllText(_slotDataPath));
+                if (CurrentSlotData?.Options is HkSlotOptions options) HkAlphabet.Configure(options);
             }
             catch (Exception ex)
             {

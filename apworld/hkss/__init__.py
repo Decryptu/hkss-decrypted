@@ -23,9 +23,15 @@ from .cross_game_items import (
 )
 from . import sea_of_sorrow
 from .extra_checks import (
+    all_encounter_soul_ids,
+    encounter_soul_ids,
+    encounter_soul_seals,
     build_extra_location_groups,
     build_extra_location_name_to_id,
-    create_extra_filler_items,
+    create_extra_items,
+    create_bench_pass,
+    create_encounter_soul,
+    bench_pass_ids,
     create_extra_regions_and_locations,
     export_ss_extra_requirements,
     set_extra_rules,
@@ -65,6 +71,8 @@ from .options import (
     ShuffleShops,
     hkss_option_groups,
 )
+from . import hk_alphabet
+from .challenge_traps import CHALLENGE_TRAPS, create_challenge_trap, inject_challenge_traps
 from .hk_traps import HK_TRAPS, HK_TRAPS_BY_NAME, create_hk_trap_item, inject_hk_traps
 from .silksong import SilksongWorld
 from .silksong.items import PROGRESSIVE_SWIFT_STEP_ITEM
@@ -110,6 +118,10 @@ def _build_item_name_to_id() -> dict[str, int]:
         table[spec.name] = spec.code
     for trap in HK_TRAPS:
         table[trap.name] = trap.code
+    table.update(CHALLENGE_TRAPS)
+    table.update(bench_pass_ids())
+    table.update(all_encounter_soul_ids())
+    table.update(hk_alphabet.LETTERS)
     for name, code in HKWorld.item_name_to_id.items():
         if code is not None:
             table[hk_name(name)] = hk_id(code)
@@ -135,6 +147,11 @@ def _build_location_name_to_id() -> dict[str, int]:
 def _build_item_name_groups(all_items: dict[str, int]) -> dict[str, set[str]]:
     groups: dict[str, set[str]] = {
         "Shared": {spec.name for spec in CROSS_GAME_ITEMS if spec.name in all_items},
+        "Challenge Traps": set(CHALLENGE_TRAPS),
+        "HK Alphabet Letters": set(hk_alphabet.LETTERS),
+        "HK Boss Souls": set(encounter_soul_ids("bosses")),
+        "HK NPC Souls": set(encounter_soul_ids("npcs")),
+        "HK Enemy Souls": set(encounter_soul_ids("enemies")),
         "Hollow Knight": {name for name in all_items if name.startswith(HK_PREFIX)},
         "Silksong": {name for name in all_items if name.startswith(SS_PREFIX)},
     }
@@ -219,6 +236,8 @@ class HKSSWorld(SilksongWorld, CachedRuleBuilderWorld):
         self._extra_hk_entries: list[dict[str, Any]] = []
         self._extra_ss_entries: list[tuple[dict[str, Any], list[str]]] = []
         self._sea_of_sorrow: dict[str, Any] = {}
+        self._hk_spelling_phrase = ""
+        self._hk_spelling_letters: tuple[str, ...] = ()
         self._early_rule_active = False
         self._early_items_released = False
 
@@ -409,9 +428,15 @@ class HKSSWorld(SilksongWorld, CachedRuleBuilderWorld):
         goal_key = slot_data.get("combo_goal")
         if isinstance(goal_key, str) and goal_key in self.options.combo_goal.options:
             self.options.combo_goal.value = self.options.combo_goal.options[goal_key]
-        for key in ("death_link", "double_steel_soul", "start_with_full_maps"):
+        for key in ("death_link", "double_steel_soul", "start_with_full_maps", "practice_tools", "bench_warp_passes"):
             if key in slot_data:
                 getattr(self.options, key).value = int(bool(slot_data[key]))
+        minutes = slot_data.get("challenge_trap_minutes")
+        if type(minutes) is int and 0 <= minutes <= 60:
+            self.options.challenge_trap_minutes.value = minutes
+        trap_count = slot_data.get("challenge_trap_count")
+        if type(trap_count) is int and 0 <= trap_count <= 50:
+            self.options.challenge_trap_count.value = trap_count
         hk_data = slot_data.get("hollow_knight")
         if isinstance(hk_data, dict) and isinstance(hk_data.get("options"), dict):
             for opt_key, opt_val in hk_data["options"].items():
@@ -422,6 +447,8 @@ class HKSSWorld(SilksongWorld, CachedRuleBuilderWorld):
                     opt.value = int(opt_val)
                 elif isinstance(opt_val, int):
                     opt.value = opt_val
+                elif opt_key == "HKSpellingBeePhrase" and isinstance(opt_val, str):
+                    opt.value = opt_val
         return slot_data
 
     def generate_early(self) -> None:
@@ -431,6 +458,10 @@ class HKSSWorld(SilksongWorld, CachedRuleBuilderWorld):
         self.hk.options = self.options
         self.hk.random = self.random
         if self.has_hk:
+            if self.options.Goal.current_key == "spelling_bee":
+                self._hk_spelling_phrase, self._hk_spelling_letters = hk_alphabet.spelling_bee(
+                    self.options.HKSpellingBeePhrase.value)
+                self.options.HKAlphabetMode.value = 1
             self.hk.generate_early()
         if self.has_silksong:
             if ut_slot_data is not None and isinstance(ut_slot_data.get("silksong"), dict):
@@ -531,16 +562,27 @@ class HKSSWorld(SilksongWorld, CachedRuleBuilderWorld):
             self.hk.create_items()
         if self.has_silksong:
             SilksongWorld.create_items(self)
-        create_extra_filler_items(self, len(self._extra_hk_entries), len(self._extra_ss_entries))
+        create_extra_items(self, self._extra_hk_entries, self._extra_ss_entries)
         sea_of_sorrow.create_items(self, self._sea_of_sorrow)
+        if self.has_hk and self.options.HKAlphabetMode.value:
+            hk_alphabet.add_letters(self, self._hk_spelling_letters)
         if self.has_hk and self.options.HKTrapCount.value > 0:
             inject_hk_traps(self, self.options.HKTrapCount.value)
         self._cross_game_items = merge_cross_game_items(self)
+        inject_challenge_traps(self, self.options.challenge_trap_count.value)
         self._remap_early_items()
 
     def create_item(self, name: str, *args, **kwargs) -> Item:
         if name in CROSS_GAME_ITEMS_BY_NAME:
             return create_cross_game_item(CROSS_GAME_ITEMS_BY_NAME[name], self.player)
+        if name in hk_alphabet.LETTERS:
+            return hk_alphabet.create_letter(name, self.player, self._hk_spelling_letters)
+        if name in bench_pass_ids():
+            return create_bench_pass(name, self.player)
+        if name in all_encounter_soul_ids():
+            return create_encounter_soul(name, self.player)
+        if name in CHALLENGE_TRAPS:
+            return create_challenge_trap(name, self.player)
         if name in HK_TRAPS_BY_NAME:
             return create_hk_trap_item(HK_TRAPS_BY_NAME[name], self.player)
         if name.startswith(HK_PREFIX):
@@ -596,13 +638,17 @@ class HKSSWorld(SilksongWorld, CachedRuleBuilderWorld):
     def set_rules(self) -> None:
         if self.has_hk:
             self.hk.set_rules()
-            self._hk_completion_condition = self.hk.get_completion_condition()
+            if self._hk_spelling_letters:
+                self._hk_completion_condition = lambda state: state.has_all(self._hk_spelling_letters, self.player)
+            else:
+                self._hk_completion_condition = self.hk.get_completion_condition()
         if self.has_silksong:
             SilksongWorld.set_rules(self)
         set_extra_rules(self, self._extra_hk_entries, self._extra_ss_entries)
         sea_of_sorrow.set_rules(self, self._sea_of_sorrow)
         self._refresh_completion_rule()
         self._seals = choose_seals(self, self.options.cross_game_seals.value)
+        self._seals.extend(encounter_soul_seals(self, self._extra_hk_entries))
         apply_hk_seals(self, self._seals)
         self._keep_early_items_in_hallownest()
 
@@ -938,6 +984,12 @@ class HKSSWorld(SilksongWorld, CachedRuleBuilderWorld):
             hk_data["options"]["RandomizeLevers"] = int(bool(self.options.RandomizeLevers.value))
             hk_data["options"]["RandomizeBreakableWalls"] = int(bool(self.options.RandomizeBreakableWalls.value))
             hk_data["options"]["RandomizeGrass"] = int(bool(self.options.RandomizeGrass.value))
+            hk_data["options"]["HKAlphabetMode"] = bool(self.options.HKAlphabetMode.value)
+            hk_data["options"]["HKSpellingBeePhrase"] = self._hk_spelling_phrase
+            hk_data["options"]["RandomizePantheons"] = int(bool(self.options.RandomizePantheons.value))
+            hk_data["options"]["RandomizeGodhomeStatues"] = int(bool(self.options.RandomizeGodhomeStatues.value))
+            hk_data["options"]["RandomizeBossVictories"] = int(bool(self.options.RandomizeBossVictories.value))
+            hk_data["options"]["HKBossSouls"] = int(bool(self.options.HKBossSouls.value))
             hk_data["options"]["StartWithFullMaps"] = int(bool(self.options.start_with_full_maps.value))
             hk_data["options"]["AutomaticCompass"] = int(bool(self.options.AutomaticCompass.value))
             hk_data["options"]["EnemyGeoMultiplier"] = HK_GEO_MULTIPLIERS[self.options.EnemyGeoMultiplier.value]
@@ -958,13 +1010,18 @@ class HKSSWorld(SilksongWorld, CachedRuleBuilderWorld):
             ss_data["starting_rosaries"] = int(self.options.starting_rosaries.value)
             if self._extra_ss_entries:
                 ss_data["requirements"].update(export_ss_extra_requirements(self._extra_ss_entries))
-            ss_data["requirements"].update(sea_of_sorrow.slot_data(self, self._sea_of_sorrow))
+            ss_data["requirements"].update(sea_of_sorrow.slot_data(self._sea_of_sorrow))
         return {
             "world_version": WORLD_VERSION,
             "games": self.options.games.current_key,
             "combo_goal": self.options.combo_goal.current_key,
             "death_link": bool(self.options.death_link.value),
             "double_steel_soul": bool(self.options.double_steel_soul.value),
+            "challenge_trap_minutes": self.options.challenge_trap_minutes.value,
+            "practice_tools": bool(self.options.practice_tools.value),
+            "hk_boss_souls": bool(self.has_hk and self.options.HKBossSouls.value),
+            "bench_warp_passes": bool(self.options.bench_warp_passes.value),
+            "challenge_trap_count": self.options.challenge_trap_count.value,
             "start_with_full_maps": bool(self.options.start_with_full_maps.value),
             "cross_game_seals": [
                 seal.slot_data(self.item_name_to_id[seal.key]) for seal in self._seals

@@ -13,7 +13,7 @@ require "data_seals"
 local slot = arg.slot or {}
 local result = { reachable = {} }
 
--- Cross-game seals whose key (an item from the other game) has not been received:
+-- Seals whose keys have not been received:
 -- Hollow Knight scenes and Silksong area ids that stay out of logic.
 local function closed_seals()
     local hk_scenes, ss_areas = {}, {}

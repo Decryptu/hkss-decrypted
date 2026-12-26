@@ -27,6 +27,39 @@ public sealed class ItemRouterTests
         Assert.Contains("Alice", routed.Message);
     }
 
+    [Theory]
+    [InlineData(GameId.HollowKnight, true, RouteAction.ApplyLocally)]
+    [InlineData(GameId.HollowKnight, false, RouteAction.SkipOtherGameBacklog)]
+    [InlineData(GameId.Silksong, true, RouteAction.CrossGameNotice)]
+    [InlineData(GameId.Silksong, false, RouteAction.SkipOtherGameBacklog)]
+    public void RoutesExistingHollowKnightTrapIds(GameId game, bool live, RouteAction expected)
+    {
+        var routed = ItemRouter.Route(game, 0, 0, IdSpace.ComboBlockStart + 50_003,
+            "HK Darkness Trap", "Alice", live);
+
+        Assert.Equal(expected, routed.Action);
+        Assert.Equal(GameId.HollowKnight, routed.TargetGame);
+        Assert.Null(routed.UpstreamItemId);
+        Assert.Equal("HK Darkness Trap", routed.DisplayName);
+    }
+
+    [Theory]
+    [InlineData(GameId.HollowKnight, 84_050_105, ChallengeEffect.ForwardAttacksOnly, "Challenge: Forward Attacks Only")]
+    [InlineData(GameId.Silksong, 84_050_105, ChallengeEffect.ForwardAttacksOnly, "Challenge: Forward Attacks Only")]
+    [InlineData(GameId.HollowKnight, 84_050_106, ChallengeEffect.DoubleEnemy, "Challenge: Double Enemy")]
+    [InlineData(GameId.Silksong, 84_050_106, ChallengeEffect.DoubleEnemy, "Challenge: Double Enemy")]
+    public void ChallengesApplyInEitherGameAndDoNotReplay(GameId game, int id, ChallengeEffect expected, string name)
+    {
+        Assert.True(ChallengeItems.TryGet(id, out ChallengeEffect effect));
+        Assert.Equal(expected, effect);
+        var live = ItemRouter.Route(game, 1, 0, id, null, "Alice", true);
+        Assert.Equal(RouteAction.ApplyLocally, live.Action);
+        Assert.Equal(game, live.TargetGame);
+        Assert.Equal(name, live.DisplayName);
+        Assert.Equal(RouteAction.SkipOtherGameBacklog, ItemRouter.Route(game, 1, 0, id, null, "Alice", false).Action);
+        Assert.Equal(RouteAction.SkipAlreadyProcessed, ItemRouter.Route(game, 1, 2, id, null, "Alice", true).Action);
+    }
+
     [Fact]
     public void LiveOtherGameItemProducesCrossGameNotice()
     {

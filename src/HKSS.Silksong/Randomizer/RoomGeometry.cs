@@ -31,7 +31,7 @@ namespace SilksongRandomizer
             internal string Heading, Detail, Tracker;
         }
 
-        internal readonly Dictionary<string, Room> Rooms = new Dictionary<string, Room>(StringComparer.Ordinal);
+        internal readonly Dictionary<string, Room> Rooms = new Dictionary<string, Room>(StringComparer.OrdinalIgnoreCase);
 
         internal static RoomGeometry Load(JObject data)
         {

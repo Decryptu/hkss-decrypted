@@ -138,6 +138,8 @@ internal sealed class Benchwarp : MonoBehaviour
         // Only record genuine bench respawns (atBench == true or respawnType == 1).
         if (!pd.atBench && respawnType != 1) return;
 
+        if (pd.atBench && string.Equals(scene, gm.GetSceneNameString(), StringComparison.OrdinalIgnoreCase))
+            BenchWarpPasses.ReportRest(scene, marker);
         string key = BenchEntry.BuildKey(scene, marker);
         if (string.Equals(key, _lastObservedKey, StringComparison.Ordinal)) return;
         _lastObservedKey = key;
@@ -206,7 +208,7 @@ internal sealed class Benchwarp : MonoBehaviour
     {
         if (bench == null || string.IsNullOrWhiteSpace(bench.SceneName) || string.IsNullOrWhiteSpace(bench.MarkerName))
             return false;
-        if (_warping) return false;
+        if (_warping || BenchWarpPasses.ShouldBlock(bench.SceneName)) return false;
 
         string? currentScene = GameManager._instance?.GetSceneNameString();
         if (SealGuard.ShouldBlock(currentScene, bench.SceneName))
@@ -234,7 +236,7 @@ internal sealed class Benchwarp : MonoBehaviour
     /// </summary>
     internal bool TryWarpFromMap(BenchEntry bench)
     {
-        if (bench == null || _warping || _mapWarpPending) return false;
+        if (bench == null || _warping || _mapWarpPending || BenchWarpPasses.ShouldBlock(bench.SceneName)) return false;
         string? currentScene = GameManager._instance?.GetSceneNameString();
         if (SealGuard.ShouldBlock(currentScene, bench.SceneName)) return false;
         // Refuse before closing the map: once it is closed this way, only a warp gives control back.

@@ -176,6 +176,7 @@ namespace SilksongRandomizer
         public bool directionalSwiftStep;
         public bool swiftStepFirstRight;
         public bool directionalLedgeGrab;
+        public bool directionalNeedle;
 
         public bool ledgegrabAbilityRando;
         public bool swimAbilityRando;
@@ -936,6 +937,7 @@ namespace SilksongRandomizer
             directionalSwiftStep = archipelago.DirectionalSwiftStep;
             swiftStepFirstRight = archipelago.SwiftStepFirstRight;
             directionalLedgeGrab = archipelago.DirectionalLedgeGrab;
+            directionalNeedle = archipelago.DirectionalNeedle;
 
             ledgegrabAbilityRando = archipelago.LedgegrabAbilityRando;
             swimAbilityRando = archipelago.SwimAbilityRando;
@@ -1091,6 +1093,7 @@ namespace SilksongRandomizer
                    directionalSwiftStep == archipelago.DirectionalSwiftStep &&
                    swiftStepFirstRight == archipelago.SwiftStepFirstRight &&
                    directionalLedgeGrab == archipelago.DirectionalLedgeGrab &&
+                   directionalNeedle == archipelago.DirectionalNeedle &&
 
                    ledgegrabAbilityRando ==
                        archipelago.LedgegrabAbilityRando &&
@@ -1824,7 +1827,7 @@ namespace SilksongRandomizer
                 case ItemType.PaleOil:
                     return paleOilRandomization;
                 case ItemType.InnateAbility:
-                    return ledgegrabAbilityRando || swimAbilityRando || bindRandomization != "vanilla"
+                    return directionalNeedle || ledgegrabAbilityRando || swimAbilityRando || bindRandomization != "vanilla"
                         ? RandomizationMode.Anywhere
                         : RandomizationMode.Vanilla;
                 default:

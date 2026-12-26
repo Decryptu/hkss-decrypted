@@ -25,7 +25,7 @@ jobs:
 
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '8.0.x'
+          dotnet-version: '10.0.x'
 
       - name: Validate version consistency
         shell: bash
@@ -40,7 +40,8 @@ jobs:
           tauri = json.loads(pathlib.Path("launcher/src-tauri/tauri.conf.json").read_text(encoding="utf-8"))["version"]
           cargo = re.search(r'^version\s*=\s*"([^"]+)"', pathlib.Path("launcher/src-tauri/Cargo.toml").read_text(encoding="utf-8"), re.M).group(1)
           props = re.search(r'<Version>([^<]+)</Version>', pathlib.Path("src/Games.props").read_text(encoding="utf-8")).group(1)
-          mismatches = {k: v for k, v in [("archipelago.json", ap), ("launcher/package.json", pkg), ("tauri.conf.json", tauri), ("Cargo.toml", cargo), ("Games.props", props)] if v != ver}
+          plugin = re.search(r'PluginVersion = "([^"]+)"', pathlib.Path("src/HKSS.Unity/HkssPlugin.cs").read_text(encoding="utf-8")).group(1)
+          mismatches = {k: v for k, v in [("archipelago.json", ap), ("launcher/package.json", pkg), ("tauri.conf.json", tauri), ("Cargo.toml", cargo), ("Games.props", props), ("HkssPlugin.cs", plugin)] if v != ver}
           if mismatches:
               sys.exit(f"Version mismatch against {ver}: {mismatches}")
           print(f"All versions match {ver}")
@@ -50,9 +51,15 @@ jobs:
         run: dotnet test tests/HKSS.Core.Tests/HKSS.Core.Tests.csproj -c Release
 
       - name: Fetch upstream Hollow Knight world reference
+        env:
+          HK_WORLD_REVISION: 54803be064fc7e80c4628777ed0b46a9390f255f
         run: |
-          git clone --depth 1 --filter=blob:none --sparse https://github.com/ArchipelagoMW/Archipelago.git local/reference/archipelago
-          git -C local/reference/archipelago sparse-checkout set worlds/hk
+          reference=local/reference/archipelago
+          git init "$reference"
+          git -C "$reference" remote add origin https://github.com/ArchipelagoMW/Archipelago.git
+          git -C "$reference" fetch --depth 1 origin "$HK_WORLD_REVISION"
+          git -C "$reference" sparse-checkout set worlds/hk
+          git -C "$reference" checkout --detach FETCH_HEAD
 
       - name: Build hkss.apworld
         run: |
@@ -72,7 +79,7 @@ jobs:
               dist/hkss.apworld \
               dist/hkss.apworld.sha256 \
               --draft \
-              --title "Hollow Knight x Silksong ${TAG}" \
+              --title "HKSS Decrypted ${TAG#v}" \
               --generate-notes \
               --verify-tag
           fi

@@ -88,7 +88,7 @@ GAME_CATEGORIES = {
 }
 
 HK_CATEGORY_OPTIONS = {
-    "General & goals": ("Goal", "GrubHuntGoal", "WhitePalace"),
+    "General & goals": ("Goal", "GrubHuntGoal", "WhitePalace", "HKAlphabetMode", "HKSpellingBeePhrase"),
     "Starting options": ("StartLocation", "StartingGeo"),
     "Logic & skips": (
         "PreciseMovement", "ProficientCombat", "BackgroundObjectPogos", "EnemyPogos",
@@ -316,22 +316,31 @@ def export(archive: Path, ap_dir: Path, rooms_path: Path) -> dict:
         "lever": "Levers",
         "breakable_wall": "Breakable Walls",
         "grass": "Grass",
+        "pantheon": "Pantheon",
+        "statue": "Hall of Gods",
+        "bench": "Bench",
+        "boss": "Boss",
+        "rope": "Rope",
+        "door": "Lock",
+        "npc": "NPC",
+        "enemy": "Enemy",
     }
     hk_extra_by_name = {
         entry["name"]: entry
-        for kind in ("levers", "breakable_walls", "grass")
-        for entry in extra_data.get("hollow_knight", {}).get(kind, ())
+        for entries in extra_data["hollow_knight"].values()
+        for entry in entries
     }
     ss_extra_by_name = {
         entry["name"]: entry
-        for kind in ("levers", "breakable_walls", "grass")
-        for entry in extra_data.get("silksong", {}).get(kind, ())
+        for entries in extra_data["silksong"].values()
+        for entry in entries
     }
 
     # Sea of Sorrow checks: their scene, or a fish's first fishing spot on the map.
     from hkss.silksong import sea_of_sorrow
     sea_rooms = {name: row["scene"] for name, row in sea_of_sorrow.LOCATIONS.items()}
-    sea_types = {name: "Shop" if row["kind"] == "shop" else "Pickup" for name, row in sea_of_sorrow.LOCATIONS.items()}
+    sea_types = {name: {"shop": "Shop", "pickup": "Pickup", "reward": "Quest", "lock": "Lock", "shrine": "Crest"}[row["kind"]]
+                 for name, row in sea_of_sorrow.LOCATIONS.items()}
     sea_types.update(dict.fromkeys(sea_of_sorrow.FISH, "Fish"))
     for name, fish in sea_of_sorrow.FISH.items():
         for group in fish["groups"]:
@@ -403,8 +412,9 @@ def export(archive: Path, ap_dir: Path, rooms_path: Path) -> dict:
                 if not room and raw in sea_rooms:
                     room = sea_rooms[raw]
                     check_types = {sea_types[raw]}
-                    if areas == {"Unmapped"} and room in ss_map_areas:
-                        areas = {ss_map_areas[room]}
+                    anchor = ss_mapped_ci.get(room.lower(), room)
+                    if areas == {"Unmapped"} and anchor in ss_map_areas:
+                        areas = {ss_map_areas[anchor]}
                 if not room and (fallback_room := SS_FALLBACK_ROOMS.get(raw)):
                     room = fallback_room
                     if areas == {"Unmapped"} and room in ss_map_areas:

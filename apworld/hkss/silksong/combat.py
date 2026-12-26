@@ -1,5 +1,6 @@
 from __future__ import annotations
 from .combat_logic_data import BOSSES, GAUNTLETS, ENEMIES
+from .directional_abilities import NEEDLE_READY
 
 MASK_SHARD_ITEMS = ('Mask Shard',)
 
@@ -83,7 +84,9 @@ def build_requirements(req, item_count, crests, bind_threshold=1):
     for key, profile in profiles().items():
         name = requirement_name(key)
         needle = profile['needle']
-        damage = [req(crest=needle > 0, item_counts=(item_count(needle, 'Progressive Needle Upgrade'),)
+        # Early fights stay beatable with the starting downward slash.
+        slashes = (NEEDLE_READY,) if needle >= 2 else ()
+        damage = [req(*slashes, crest=needle > 0, item_counts=(item_count(needle, 'Progressive Needle Upgrade'),)
                       if needle else ())]
         if profile['dps']:
             def add_damage(reduction, tier, kind, boosted=False):
@@ -97,7 +100,8 @@ def build_requirements(req, item_count, crests, bind_threshold=1):
                     counts.append(item_count(needle - reduction, 'Progressive Needle Upgrade'))
                 if boosted and kind == 'tools':
                     counts.append(item_count(3, 'Progressive Crafting Kit'))
-                damage.append(req(group, crest=False, item_counts=tuple(counts)))
+                damage.append(req(group, *((NEEDLE_READY,) if needle - reduction >= 2 else ()),
+                                  crest=False, item_counts=tuple(counts)))
 
             add_damage(1, 'mid', 'either')
             add_damage(2, 'mid', 'skills', boosted=True)

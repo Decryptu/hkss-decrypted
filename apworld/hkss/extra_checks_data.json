@@ -5904,6 +5904,2978 @@
           "White_Palace_19[top1]"
         ]
       }
+    ],
+    "pantheons": [
+      {
+        "id": 84156000,
+        "name": "Pantheon: Master",
+        "kind": "pantheon",
+        "scene": "GG_Atrium",
+        "mapRoom": "GG_Waterways",
+        "area": "Godhome",
+        "event": "Defeated_Pantheon_1",
+        "tier": 1
+      },
+      {
+        "id": 84156001,
+        "name": "Pantheon: Artist",
+        "kind": "pantheon",
+        "scene": "GG_Atrium",
+        "mapRoom": "GG_Waterways",
+        "area": "Godhome",
+        "event": "Defeated_Pantheon_2",
+        "tier": 2
+      },
+      {
+        "id": 84156002,
+        "name": "Pantheon: Sage",
+        "kind": "pantheon",
+        "scene": "GG_Atrium",
+        "mapRoom": "GG_Waterways",
+        "area": "Godhome",
+        "event": "Defeated_Pantheon_3",
+        "tier": 3
+      },
+      {
+        "id": 84156003,
+        "name": "Pantheon: Knight",
+        "kind": "pantheon",
+        "scene": "GG_Atrium",
+        "mapRoom": "GG_Waterways",
+        "area": "Godhome",
+        "event": "Defeated_Pantheon_4",
+        "tier": 4
+      },
+      {
+        "id": 84156004,
+        "name": "Pantheon: Hallownest",
+        "kind": "pantheon",
+        "scene": "GG_Atrium_Roof",
+        "mapRoom": "GG_Waterways",
+        "area": "Godhome",
+        "event": "Defeated_Pantheon_5",
+        "tier": 5
+      }
+    ],
+    "bosses": [
+      {
+        "id": 84156100,
+        "name": "Boss: Gruz Mother",
+        "kind": "boss",
+        "scene": "Crossroads_04",
+        "area": "Forgotten Crossroads",
+        "event": "Defeated_Gruz_Mother",
+        "completionField": "giantFlyDefeated",
+        "completionIsCounter": false,
+        "objects": [
+          "Giant Fly"
+        ],
+        "soulId": 84156608,
+        "soulItem": "Soul of Gruz Mother"
+      },
+      {
+        "id": 84156101,
+        "name": "Boss: False Knight",
+        "kind": "boss",
+        "scene": "Crossroads_10",
+        "area": "Forgotten Crossroads",
+        "event": "Defeated_False_Knight",
+        "completionField": "falseKnightDefeated",
+        "completionIsCounter": false
+      },
+      {
+        "id": 84156102,
+        "name": "Boss: Brooding Mawlek",
+        "kind": "boss",
+        "scene": "Crossroads_09",
+        "area": "Forgotten Crossroads",
+        "event": "Defeated_Brooding_Mawlek",
+        "completionField": "mawlekDefeated",
+        "completionIsCounter": false
+      },
+      {
+        "id": 84156103,
+        "name": "Boss: Hornet Protector",
+        "kind": "boss",
+        "scene": "Fungus1_04",
+        "area": "Greenpath",
+        "event": "Defeated_Hornet_1",
+        "completionField": "hornet1Defeated",
+        "completionIsCounter": false
+      },
+      {
+        "id": 84156104,
+        "name": "Boss: Mantis Lords",
+        "kind": "boss",
+        "scene": "Fungus2_15",
+        "area": "Fungal Wastes",
+        "event": "Defeated_Mantis_Lords",
+        "completionField": "defeatedMantisLords",
+        "completionIsCounter": false
+      },
+      {
+        "id": 84156105,
+        "name": "Boss: Soul Master",
+        "kind": "boss",
+        "scene": "Ruins1_24",
+        "area": "City of Tears",
+        "event": "Defeated_Soul_Master",
+        "completionField": "mageLordDefeated",
+        "completionIsCounter": false
+      },
+      {
+        "id": 84156106,
+        "name": "Boss: Flukemarm",
+        "kind": "boss",
+        "scene": "Waterways_12",
+        "area": "Royal Waterways",
+        "event": "Defeated_Flukemarm",
+        "completionField": "flukeMotherDefeated",
+        "completionIsCounter": false,
+        "soulId": 84156600,
+        "soulItem": "Soul of Flukemarm"
+      },
+      {
+        "id": 84156107,
+        "name": "Boss: Dung Defender",
+        "kind": "boss",
+        "scene": "Waterways_05",
+        "area": "Royal Waterways",
+        "event": "Defeated_Dung_Defender",
+        "completionField": "defeatedDungDefender",
+        "completionIsCounter": false
+      },
+      {
+        "id": 84156108,
+        "name": "Boss: Hornet Sentinel",
+        "kind": "boss",
+        "scene": "Deepnest_East_Hornet",
+        "area": "Kingdom's Edge",
+        "event": "Defeated_Hornet_2",
+        "completionField": "hornetOutskirtsDefeated",
+        "completionIsCounter": false
+      },
+      {
+        "id": 84156109,
+        "name": "Boss: Uumuu",
+        "kind": "boss",
+        "scene": "Fungus3_archive_02",
+        "area": "Fog Canyon",
+        "event": "Defeated_Uumuu",
+        "completionField": "defeatedMegaJelly",
+        "completionIsCounter": false,
+        "soulId": 84156601,
+        "soulItem": "Soul of Uumuu"
+      },
+      {
+        "id": 84156110,
+        "name": "Boss: The Collector",
+        "kind": "boss",
+        "scene": "Ruins2_11",
+        "area": "City of Tears",
+        "event": "Defeated_Collector",
+        "completionField": "collectorDefeated",
+        "completionIsCounter": false,
+        "soulId": 84156602,
+        "soulItem": "Soul of the Collector"
+      },
+      {
+        "id": 84156111,
+        "name": "Boss: Elder Hu",
+        "kind": "boss",
+        "scene": "Fungus2_32",
+        "area": "Fungal Wastes",
+        "event": "Defeated_Elder_Hu",
+        "completionField": "elderHuDefeated",
+        "completionIsCounter": true,
+        "soulId": 84156603,
+        "soulItem": "Soul of Elder Hu"
+      },
+      {
+        "id": 84156112,
+        "name": "Boss: Xero",
+        "kind": "boss",
+        "scene": "RestingGrounds_02",
+        "area": "Resting Grounds",
+        "event": "Defeated_Xero",
+        "completionField": "xeroDefeated",
+        "completionIsCounter": true
+      },
+      {
+        "id": 84156113,
+        "name": "Boss: Gorb",
+        "kind": "boss",
+        "scene": "Cliffs_02",
+        "area": "Howling Cliffs",
+        "event": "Defeated_Gorb",
+        "completionField": "aladarSlugDefeated",
+        "completionIsCounter": true
+      },
+      {
+        "id": 84156114,
+        "name": "Boss: Marmu",
+        "kind": "boss",
+        "scene": "Fungus3_40",
+        "area": "Queen's Gardens",
+        "event": "Defeated_Marmu",
+        "completionField": "mumCaterpillarDefeated",
+        "completionIsCounter": true
+      },
+      {
+        "id": 84156115,
+        "name": "Boss: No Eyes",
+        "kind": "boss",
+        "scene": "Fungus1_35",
+        "area": "Greenpath",
+        "event": "Defeated_No_Eyes",
+        "completionField": "noEyesDefeated",
+        "completionIsCounter": true
+      },
+      {
+        "id": 84156116,
+        "name": "Boss: Galien",
+        "kind": "boss",
+        "scene": "Deepnest_40",
+        "area": "Deepnest",
+        "event": "Defeated_Galien",
+        "completionField": "galienDefeated",
+        "completionIsCounter": true,
+        "soulId": 84156604,
+        "soulItem": "Soul of Galien"
+      },
+      {
+        "id": 84156117,
+        "name": "Boss: Markoth",
+        "kind": "boss",
+        "scene": "Deepnest_East_10",
+        "area": "Kingdom's Edge",
+        "event": "Defeated_Markoth",
+        "completionField": "markothDefeated",
+        "completionIsCounter": true,
+        "soulId": 84156605,
+        "soulItem": "Soul of Markoth"
+      },
+      {
+        "id": 84156118,
+        "name": "Boss: Failed Champion",
+        "kind": "boss",
+        "scene": "Crossroads_10",
+        "area": "Forgotten Crossroads",
+        "event": "Defeated_Failed_Champion",
+        "completionField": "falseKnightDreamDefeated",
+        "completionIsCounter": false
+      },
+      {
+        "id": 84156119,
+        "name": "Boss: Soul Tyrant",
+        "kind": "boss",
+        "scene": "Ruins1_24",
+        "area": "City of Tears",
+        "event": "Defeated_Soul_Tyrant",
+        "completionField": "mageLordDreamDefeated",
+        "completionIsCounter": false
+      },
+      {
+        "id": 84156120,
+        "name": "Boss: Lost Kin",
+        "kind": "boss",
+        "scene": "Abyss_19",
+        "area": "Ancient Basin",
+        "event": "Defeated_Lost_Kin",
+        "completionField": "infectedKnightDreamDefeated",
+        "completionIsCounter": false
+      },
+      {
+        "id": 84156121,
+        "name": "Boss: White Defender",
+        "kind": "boss",
+        "scene": "Waterways_15",
+        "area": "Royal Waterways",
+        "event": "Defeated_White_Defender",
+        "completionField": "whiteDefenderDefeated",
+        "completionIsCounter": false,
+        "soulId": 84156606,
+        "soulItem": "Soul of White Defender"
+      },
+      {
+        "id": 84156122,
+        "name": "Boss: Grey Prince Zote",
+        "kind": "boss",
+        "scene": "Room_Bretta",
+        "area": "Dirtmouth",
+        "event": "Defeated_Grey_Prince_Zote",
+        "completionField": "greyPrinceDefeated",
+        "completionIsCounter": false,
+        "soulId": 84156607,
+        "soulItem": "Soul of Grey Prince Zote"
+      },
+      {
+        "id": 84156123,
+        "name": "Boss: Crystal Guardian",
+        "kind": "boss",
+        "scene": "Mines_18",
+        "area": "Crystal Peak",
+        "event": "Defeated_Crystal_Guardian",
+        "completionField": "defeatedMegaBeamMiner",
+        "completionIsCounter": false
+      },
+      {
+        "id": 84156124,
+        "name": "Boss: Enraged Guardian",
+        "kind": "boss",
+        "scene": "Mines_32",
+        "area": "Crystal Peak",
+        "event": "Defeated_Enraged_Guardian",
+        "completionField": "defeatedMegaBeamMiner2",
+        "completionIsCounter": false
+      },
+      {
+        "id": 84156125,
+        "name": "Boss: Pale Lurker",
+        "kind": "boss",
+        "scene": "GG_Lurker",
+        "area": "Kingdom's Edge",
+        "event": "Defeated_Pale_Lurker",
+        "completionField": "killedPaleLurker",
+        "completionIsCounter": false
+      },
+      {
+        "id": 84156126,
+        "name": "Boss: Broken Vessel",
+        "kind": "boss",
+        "scene": "Abyss_19",
+        "area": "Ancient Basin",
+        "event": "Defeated_Broken_Vessel",
+        "completionField": "killedInfectedKnight",
+        "completionIsCounter": false
+      },
+      {
+        "id": 84156127,
+        "name": "Boss: Traitor Lord",
+        "kind": "boss",
+        "scene": "Fungus3_23",
+        "area": "Queen's Gardens",
+        "event": "Defeated_Traitor_Lord",
+        "completionField": "killedTraitorLord",
+        "completionIsCounter": false
+      },
+      {
+        "id": 84156128,
+        "name": "Boss: Hive Knight",
+        "kind": "boss",
+        "scene": "Hive_05",
+        "area": "The Hive",
+        "event": "Defeated_Hive_Knight",
+        "completionField": "killedHiveKnight",
+        "completionIsCounter": false
+      },
+      {
+        "id": 84156129,
+        "name": "Boss: Watcher Knights",
+        "kind": "boss",
+        "scene": "Ruins2_03",
+        "area": "City of Tears",
+        "event": "Defeated_Watcher_Knights",
+        "completionScene": "Ruins2_03",
+        "completionObject": "Battle Control"
+      },
+      {
+        "id": 84156130,
+        "name": "Boss: Nosk",
+        "kind": "boss",
+        "scene": "Deepnest_32",
+        "area": "Deepnest",
+        "event": "Defeated_Nosk",
+        "completionScene": "Deepnest_32",
+        "completionObject": "Battle Scene"
+      },
+      {
+        "id": 84156131,
+        "name": "Boss: Soul Warrior (Sanctum)",
+        "kind": "boss",
+        "scene": "Ruins1_23",
+        "area": "City of Tears",
+        "event": "Defeated_Sanctum_Warrior",
+        "completionScene": "Ruins1_23",
+        "completionObject": "Battle Scene v2"
+      },
+      {
+        "id": 84156132,
+        "name": "Boss: Soul Warrior (Elegant Key)",
+        "kind": "boss",
+        "scene": "Ruins1_31b",
+        "area": "City of Tears",
+        "event": "Defeated_Elegant_Warrior",
+        "completionScene": "Ruins1_31",
+        "completionObject": "Battle Scene v2"
+      },
+      {
+        "id": 84156133,
+        "name": "Boss: Trial of the Warrior",
+        "kind": "boss",
+        "scene": "Room_Colosseum_01",
+        "area": "Kingdom's Edge",
+        "event": "Defeated_Colosseum_1",
+        "completionField": "colosseumBronzeCompleted"
+      },
+      {
+        "id": 84156134,
+        "name": "Boss: Trial of the Conqueror",
+        "kind": "boss",
+        "scene": "Room_Colosseum_01",
+        "area": "Kingdom's Edge",
+        "event": "Defeated_Colosseum_2",
+        "completionField": "colosseumSilverCompleted"
+      },
+      {
+        "id": 84156135,
+        "name": "Boss: Trial of the Fool",
+        "kind": "boss",
+        "scene": "Room_Colosseum_01",
+        "area": "Kingdom's Edge",
+        "event": "Defeated_Colosseum_3",
+        "completionField": "colosseumGoldCompleted"
+      },
+      {
+        "id": 84156136,
+        "name": "Boss: Troupe Master Grimm",
+        "kind": "boss",
+        "scene": "Grimm_Main_Tent",
+        "area": "Dirtmouth",
+        "event": "Defeated_Grimm",
+        "completionField": "killedGrimm"
+      },
+      {
+        "id": 84156137,
+        "name": "Boss: Nightmare King Grimm",
+        "kind": "boss",
+        "scene": "Grimm_Main_Tent",
+        "area": "Dirtmouth",
+        "event": "Defeated_Grimm",
+        "requiredCounts": {
+          "FLAMES": 9,
+          "DREAMNAIL": 1
+        },
+        "completionField": "defeatedNightmareGrimm"
+      }
+    ],
+    "statues": [
+      {
+        "id": 84156200,
+        "name": "Hall of Gods: Gruz Mother",
+        "kind": "statue",
+        "scene": "GG_Workshop",
+        "mapRoom": "GG_Waterways",
+        "area": "Godhome",
+        "event": "Defeated_Gruz_Mother",
+        "completionField": "statueStateGruzMother"
+      },
+      {
+        "id": 84156201,
+        "name": "Hall of Gods: Brooding Mawlek",
+        "kind": "statue",
+        "scene": "GG_Workshop",
+        "mapRoom": "GG_Waterways",
+        "area": "Godhome",
+        "event": "Defeated_Brooding_Mawlek",
+        "completionField": "statueStateBroodingMawlek"
+      },
+      {
+        "id": 84156202,
+        "name": "Hall of Gods: False Knight",
+        "kind": "statue",
+        "scene": "GG_Workshop",
+        "mapRoom": "GG_Waterways",
+        "area": "Godhome",
+        "event": "Defeated_False_Knight",
+        "completionField": "statueStateFalseKnight"
+      },
+      {
+        "id": 84156203,
+        "name": "Hall of Gods: Failed Champion",
+        "kind": "statue",
+        "scene": "GG_Workshop",
+        "mapRoom": "GG_Waterways",
+        "area": "Godhome",
+        "event": "Defeated_Failed_Champion",
+        "completionField": "statueStateFailedChampion"
+      },
+      {
+        "id": 84156204,
+        "name": "Hall of Gods: Hornet Protector",
+        "kind": "statue",
+        "scene": "GG_Workshop",
+        "mapRoom": "GG_Waterways",
+        "area": "Godhome",
+        "event": "Defeated_Hornet_1",
+        "completionField": "statueStateHornet1"
+      },
+      {
+        "id": 84156205,
+        "name": "Hall of Gods: Hornet Sentinel",
+        "kind": "statue",
+        "scene": "GG_Workshop",
+        "mapRoom": "GG_Waterways",
+        "area": "Godhome",
+        "event": "Defeated_Hornet_2",
+        "completionField": "statueStateHornet2"
+      },
+      {
+        "id": 84156206,
+        "name": "Hall of Gods: Mantis Lords",
+        "kind": "statue",
+        "scene": "GG_Workshop",
+        "mapRoom": "GG_Waterways",
+        "area": "Godhome",
+        "event": "Defeated_Mantis_Lords",
+        "completionField": "statueStateMantisLords"
+      },
+      {
+        "id": 84156207,
+        "name": "Hall of Gods: Oblobbles",
+        "kind": "statue",
+        "scene": "GG_Workshop",
+        "mapRoom": "GG_Waterways",
+        "area": "Godhome",
+        "event": "Defeated_Colosseum_2",
+        "completionField": "statueStateOblobbles"
+      },
+      {
+        "id": 84156208,
+        "name": "Hall of Gods: Grey Prince Zote",
+        "kind": "statue",
+        "scene": "GG_Workshop",
+        "mapRoom": "GG_Waterways",
+        "area": "Godhome",
+        "event": "Defeated_Grey_Prince_Zote",
+        "completionField": "statueStateGreyPrince"
+      },
+      {
+        "id": 84156209,
+        "name": "Hall of Gods: Broken Vessel",
+        "kind": "statue",
+        "scene": "GG_Workshop",
+        "mapRoom": "GG_Waterways",
+        "area": "Godhome",
+        "event": "Defeated_Broken_Vessel",
+        "completionField": "statueStateBrokenVessel"
+      },
+      {
+        "id": 84156210,
+        "name": "Hall of Gods: Lost Kin",
+        "kind": "statue",
+        "scene": "GG_Workshop",
+        "mapRoom": "GG_Waterways",
+        "area": "Godhome",
+        "event": "Defeated_Lost_Kin",
+        "completionField": "statueStateLostKin"
+      },
+      {
+        "id": 84156211,
+        "name": "Hall of Gods: Nosk",
+        "kind": "statue",
+        "scene": "GG_Workshop",
+        "mapRoom": "GG_Waterways",
+        "area": "Godhome",
+        "event": "Defeated_Nosk",
+        "completionField": "statueStateNosk"
+      },
+      {
+        "id": 84156212,
+        "name": "Hall of Gods: Flukemarm",
+        "kind": "statue",
+        "scene": "GG_Workshop",
+        "mapRoom": "GG_Waterways",
+        "area": "Godhome",
+        "event": "Defeated_Flukemarm",
+        "completionField": "statueStateFlukemarm"
+      },
+      {
+        "id": 84156213,
+        "name": "Hall of Gods: The Collector",
+        "kind": "statue",
+        "scene": "GG_Workshop",
+        "mapRoom": "GG_Waterways",
+        "area": "Godhome",
+        "event": "Defeated_Collector",
+        "completionField": "statueStateCollector"
+      },
+      {
+        "id": 84156214,
+        "name": "Hall of Gods: Watcher Knights",
+        "kind": "statue",
+        "scene": "GG_Workshop",
+        "mapRoom": "GG_Waterways",
+        "area": "Godhome",
+        "event": "Defeated_Watcher_Knights",
+        "completionField": "statueStateWatcherKnights"
+      },
+      {
+        "id": 84156215,
+        "name": "Hall of Gods: Soul Master",
+        "kind": "statue",
+        "scene": "GG_Workshop",
+        "mapRoom": "GG_Waterways",
+        "area": "Godhome",
+        "event": "Defeated_Soul_Master",
+        "completionField": "statueStateSoulMaster"
+      },
+      {
+        "id": 84156216,
+        "name": "Hall of Gods: Soul Tyrant",
+        "kind": "statue",
+        "scene": "GG_Workshop",
+        "mapRoom": "GG_Waterways",
+        "area": "Godhome",
+        "event": "Defeated_Soul_Tyrant",
+        "completionField": "statueStateSoulTyrant"
+      },
+      {
+        "id": 84156217,
+        "name": "Hall of Gods: God Tamer",
+        "kind": "statue",
+        "scene": "GG_Workshop",
+        "mapRoom": "GG_Waterways",
+        "area": "Godhome",
+        "event": "Defeated_Colosseum_3",
+        "completionField": "statueStateGodTamer"
+      },
+      {
+        "id": 84156218,
+        "name": "Hall of Gods: Crystal Guardian",
+        "kind": "statue",
+        "scene": "GG_Workshop",
+        "mapRoom": "GG_Waterways",
+        "area": "Godhome",
+        "event": "Defeated_Crystal_Guardian",
+        "completionField": "statueStateCrystalGuardian1"
+      },
+      {
+        "id": 84156219,
+        "name": "Hall of Gods: Enraged Guardian",
+        "kind": "statue",
+        "scene": "GG_Workshop",
+        "mapRoom": "GG_Waterways",
+        "area": "Godhome",
+        "event": "Defeated_Enraged_Guardian",
+        "completionField": "statueStateCrystalGuardian2"
+      },
+      {
+        "id": 84156220,
+        "name": "Hall of Gods: Uumuu",
+        "kind": "statue",
+        "scene": "GG_Workshop",
+        "mapRoom": "GG_Waterways",
+        "area": "Godhome",
+        "event": "Defeated_Uumuu",
+        "completionField": "statueStateUumuu"
+      },
+      {
+        "id": 84156221,
+        "name": "Hall of Gods: Dung Defender",
+        "kind": "statue",
+        "scene": "GG_Workshop",
+        "mapRoom": "GG_Waterways",
+        "area": "Godhome",
+        "event": "Defeated_Dung_Defender",
+        "completionField": "statueStateDungDefender"
+      },
+      {
+        "id": 84156222,
+        "name": "Hall of Gods: White Defender",
+        "kind": "statue",
+        "scene": "GG_Workshop",
+        "mapRoom": "GG_Waterways",
+        "area": "Godhome",
+        "event": "Defeated_White_Defender",
+        "completionField": "statueStateWhiteDefender"
+      },
+      {
+        "id": 84156223,
+        "name": "Hall of Gods: Hive Knight",
+        "kind": "statue",
+        "scene": "GG_Workshop",
+        "mapRoom": "GG_Waterways",
+        "area": "Godhome",
+        "event": "Defeated_Hive_Knight",
+        "completionField": "statueStateHiveKnight"
+      },
+      {
+        "id": 84156224,
+        "name": "Hall of Gods: Traitor Lord",
+        "kind": "statue",
+        "scene": "GG_Workshop",
+        "mapRoom": "GG_Waterways",
+        "area": "Godhome",
+        "event": "Defeated_Traitor_Lord",
+        "completionField": "statueStateTraitorLord"
+      },
+      {
+        "id": 84156225,
+        "name": "Hall of Gods: Troupe Master Grimm",
+        "kind": "statue",
+        "scene": "GG_Workshop",
+        "mapRoom": "GG_Waterways",
+        "area": "Godhome",
+        "event": "Defeated_Grimm",
+        "completionField": "statueStateGrimm"
+      },
+      {
+        "id": 84156226,
+        "name": "Hall of Gods: Pure Vessel",
+        "kind": "statue",
+        "scene": "GG_Workshop",
+        "mapRoom": "GG_Waterways",
+        "area": "Godhome",
+        "event": "Defeated_Pantheon_4",
+        "completionField": "statueStateHollowKnight"
+      },
+      {
+        "id": 84156227,
+        "name": "Hall of Gods: Elder Hu",
+        "kind": "statue",
+        "scene": "GG_Workshop",
+        "mapRoom": "GG_Waterways",
+        "area": "Godhome",
+        "event": "Defeated_Elder_Hu",
+        "completionField": "statueStateElderHu"
+      },
+      {
+        "id": 84156228,
+        "name": "Hall of Gods: Galien",
+        "kind": "statue",
+        "scene": "GG_Workshop",
+        "mapRoom": "GG_Waterways",
+        "area": "Godhome",
+        "event": "Defeated_Galien",
+        "completionField": "statueStateGalien"
+      },
+      {
+        "id": 84156229,
+        "name": "Hall of Gods: Markoth",
+        "kind": "statue",
+        "scene": "GG_Workshop",
+        "mapRoom": "GG_Waterways",
+        "area": "Godhome",
+        "event": "Defeated_Markoth",
+        "completionField": "statueStateMarkoth"
+      },
+      {
+        "id": 84156230,
+        "name": "Hall of Gods: Marmu",
+        "kind": "statue",
+        "scene": "GG_Workshop",
+        "mapRoom": "GG_Waterways",
+        "area": "Godhome",
+        "event": "Defeated_Marmu",
+        "completionField": "statueStateMarmu"
+      },
+      {
+        "id": 84156231,
+        "name": "Hall of Gods: No Eyes",
+        "kind": "statue",
+        "scene": "GG_Workshop",
+        "mapRoom": "GG_Waterways",
+        "area": "Godhome",
+        "event": "Defeated_No_Eyes",
+        "completionField": "statueStateNoEyes"
+      },
+      {
+        "id": 84156232,
+        "name": "Hall of Gods: Xero",
+        "kind": "statue",
+        "scene": "GG_Workshop",
+        "mapRoom": "GG_Waterways",
+        "area": "Godhome",
+        "event": "Defeated_Xero",
+        "completionField": "statueStateXero"
+      },
+      {
+        "id": 84156233,
+        "name": "Hall of Gods: Gorb",
+        "kind": "statue",
+        "scene": "GG_Workshop",
+        "mapRoom": "GG_Waterways",
+        "area": "Godhome",
+        "event": "Defeated_Gorb",
+        "completionField": "statueStateGorb"
+      },
+      {
+        "id": 84156234,
+        "name": "Hall of Gods: Absolute Radiance",
+        "kind": "statue",
+        "scene": "GG_Workshop",
+        "mapRoom": "GG_Waterways",
+        "area": "Godhome",
+        "event": "Defeated_Pantheon_5",
+        "completionField": "statueStateRadiance"
+      },
+      {
+        "id": 84156235,
+        "name": "Hall of Gods: Great Nailsage Sly",
+        "kind": "statue",
+        "scene": "GG_Workshop",
+        "mapRoom": "GG_Waterways",
+        "area": "Godhome",
+        "event": "Defeated_Pantheon_3",
+        "completionField": "statueStateSly"
+      },
+      {
+        "id": 84156236,
+        "name": "Hall of Gods: Brothers Oro and Mato",
+        "kind": "statue",
+        "scene": "GG_Workshop",
+        "mapRoom": "GG_Waterways",
+        "area": "Godhome",
+        "event": "Defeated_Pantheon_1",
+        "completionField": "statueStateNailmasters"
+      },
+      {
+        "id": 84156237,
+        "name": "Hall of Gods: Soul Warrior",
+        "kind": "statue",
+        "scene": "GG_Workshop",
+        "mapRoom": "GG_Waterways",
+        "area": "Godhome",
+        "event": "Defeated_Any_Soul_Warrior",
+        "completionField": "statueStateMageKnight"
+      },
+      {
+        "id": 84156238,
+        "name": "Hall of Gods: Paintmaster Sheo",
+        "kind": "statue",
+        "scene": "GG_Workshop",
+        "mapRoom": "GG_Waterways",
+        "area": "Godhome",
+        "event": "Defeated_Pantheon_2",
+        "completionField": "statueStatePaintmaster"
+      },
+      {
+        "id": 84156239,
+        "name": "Hall of Gods: Winged Nosk",
+        "kind": "statue",
+        "scene": "GG_Workshop",
+        "mapRoom": "GG_Waterways",
+        "area": "Godhome",
+        "event": "Defeated_Pantheon_5",
+        "completionField": "statueStateNoskHornet"
+      },
+      {
+        "id": 84156240,
+        "name": "Hall of Gods: Sisters of Battle",
+        "kind": "statue",
+        "scene": "GG_Workshop",
+        "mapRoom": "GG_Waterways",
+        "area": "Godhome",
+        "event": "Defeated_Pantheon_5",
+        "completionField": "statueStateMantisLordsExtra"
+      },
+      {
+        "id": 84156241,
+        "name": "Hall of Gods: Vengefly King",
+        "kind": "statue",
+        "scene": "GG_Workshop",
+        "mapRoom": "GG_Waterways",
+        "area": "Godhome",
+        "event": "Defeated_Pantheon_1",
+        "completionField": "statueStateVengefly"
+      },
+      {
+        "id": 84156242,
+        "name": "Hall of Gods: Massive Moss Charger",
+        "kind": "statue",
+        "scene": "GG_Workshop",
+        "mapRoom": "GG_Waterways",
+        "area": "Godhome",
+        "event": "Defeated_Pantheon_1",
+        "completionField": "statueStateMegaMossCharger"
+      },
+      {
+        "id": 84156243,
+        "name": "Hall of Gods: Nightmare King Grimm",
+        "kind": "statue",
+        "scene": "GG_Workshop",
+        "mapRoom": "GG_Waterways",
+        "area": "Godhome",
+        "event": "Defeated_Pantheon_5",
+        "completionField": "statueStateNightmareGrimm"
+      },
+      {
+        "id": 84156244,
+        "name": "Hall of Gods: Eternal Ordeal",
+        "kind": "statue",
+        "scene": "GG_Workshop",
+        "mapRoom": "GG_Waterways",
+        "area": "Godhome",
+        "completionField": "ordealAchieved",
+        "completionIsBool": true,
+        "alternatives": [
+          [
+            "GG_Workshop",
+            "WINGS",
+            "LEFTCLAW",
+            "RIGHTCLAW",
+            "DOWNSLASH",
+            "FIREBALL",
+            "QUAKE"
+          ]
+        ]
+      }
+    ],
+    "benches": [
+      {
+        "id": 84156300,
+        "passId": 84156400,
+        "name": "Bench: Dirtmouth",
+        "item": "Bench Warp Pass: Dirtmouth",
+        "kind": "bench",
+        "scene": "Town",
+        "area": "Dirtmouth",
+        "transitions": [
+          "Town[bot1]",
+          "Town[door_bretta]",
+          "Town[door_jiji]",
+          "Town[door_mapper]",
+          "Town[door_sly]",
+          "Town[door_station]",
+          "Town[left1]",
+          "Town[right1]",
+          "Town[room_divine]",
+          "Town[room_grimm]"
+        ]
+      },
+      {
+        "id": 84156301,
+        "passId": 84156401,
+        "name": "Bench: Crossroads Hot Spring",
+        "item": "Bench Warp Pass: Crossroads Hot Spring",
+        "kind": "bench",
+        "scene": "Crossroads_30",
+        "area": "Forgotten Crossroads",
+        "transitions": [
+          "Crossroads_30[left1]"
+        ]
+      },
+      {
+        "id": 84156302,
+        "passId": 84156402,
+        "name": "Bench: Crossroads Stag",
+        "item": "Bench Warp Pass: Crossroads Stag",
+        "kind": "bench",
+        "scene": "Crossroads_47",
+        "area": "Forgotten Crossroads",
+        "transitions": [
+          "Crossroads_47[right1]"
+        ]
+      },
+      {
+        "id": 84156303,
+        "passId": 84156403,
+        "name": "Bench: Queen's Station",
+        "item": "Bench Warp Pass: Queen's Station",
+        "kind": "bench",
+        "scene": "Fungus2_02",
+        "area": "Fungal Wastes",
+        "transitions": [
+          "Fungus2_02[right1]"
+        ]
+      },
+      {
+        "id": 84156304,
+        "passId": 84156404,
+        "name": "Bench: King's Station",
+        "item": "Bench Warp Pass: King's Station",
+        "kind": "bench",
+        "scene": "Ruins2_08",
+        "area": "City of Tears",
+        "transitions": [
+          "Ruins2_08[left1]"
+        ]
+      },
+      {
+        "id": 84156305,
+        "passId": 84156405,
+        "name": "Bench: Deepnest Hot Spring",
+        "item": "Bench Warp Pass: Deepnest Hot Spring",
+        "kind": "bench",
+        "scene": "Deepnest_30",
+        "area": "Deepnest",
+        "transitions": [
+          "Deepnest_30[left1]",
+          "Deepnest_30[right1]",
+          "Deepnest_30[top1]"
+        ]
+      },
+      {
+        "id": 84156306,
+        "passId": 84156406,
+        "name": "Bench: Resting Grounds Stag",
+        "item": "Bench Warp Pass: Resting Grounds Stag",
+        "kind": "bench",
+        "scene": "RestingGrounds_09",
+        "area": "Resting Grounds",
+        "transitions": [
+          "RestingGrounds_09[left1]"
+        ]
+      },
+      {
+        "id": 84156307,
+        "passId": 84156407,
+        "name": "Bench: Hidden Station",
+        "item": "Bench Warp Pass: Hidden Station",
+        "kind": "bench",
+        "scene": "Abyss_22",
+        "area": "Ancient Basin",
+        "transitions": [
+          "Abyss_22[left1]"
+        ]
+      },
+      {
+        "id": 84156308,
+        "passId": 84156408,
+        "name": "Bench: Mato",
+        "item": "Bench Warp Pass: Mato",
+        "kind": "bench",
+        "scene": "Room_nailmaster",
+        "area": "Howling Cliffs",
+        "transitions": [
+          "Room_nailmaster[left1]"
+        ]
+      },
+      {
+        "id": 84156309,
+        "passId": 84156409,
+        "name": "Bench: Salubra",
+        "item": "Bench Warp Pass: Salubra",
+        "kind": "bench",
+        "scene": "Crossroads_04",
+        "area": "Forgotten Crossroads",
+        "transitions": [
+          "Crossroads_04[door1]",
+          "Crossroads_04[door_Mender_House]",
+          "Crossroads_04[door_charmshop]",
+          "Crossroads_04[left1]",
+          "Crossroads_04[right1]",
+          "Crossroads_04[top1]"
+        ],
+        "alternatives": [
+          [
+            "Crossroads_04[door_charmshop]"
+          ]
+        ]
+      },
+      {
+        "id": 84156310,
+        "passId": 84156410,
+        "name": "Bench: Ancestral Mound",
+        "item": "Bench Warp Pass: Ancestral Mound",
+        "kind": "bench",
+        "scene": "Crossroads_ShamanTemple",
+        "area": "Forgotten Crossroads",
+        "transitions": [
+          "Crossroads_ShamanTemple[left1]"
+        ]
+      },
+      {
+        "id": 84156311,
+        "passId": 84156411,
+        "name": "Bench: Stone Sanctuary",
+        "item": "Bench Warp Pass: Stone Sanctuary",
+        "kind": "bench",
+        "scene": "Fungus1_37",
+        "area": "Greenpath",
+        "transitions": [
+          "Fungus1_37[left1]"
+        ]
+      },
+      {
+        "id": 84156312,
+        "passId": 84156412,
+        "name": "Bench: Lake of Unn",
+        "item": "Bench Warp Pass: Lake of Unn",
+        "kind": "bench",
+        "scene": "Room_Slug_Shrine",
+        "area": "Greenpath",
+        "transitions": [
+          "Room_Slug_Shrine[left1]"
+        ]
+      },
+      {
+        "id": 84156313,
+        "passId": 84156413,
+        "name": "Bench: Leg Eater",
+        "item": "Bench Warp Pass: Leg Eater",
+        "kind": "bench",
+        "scene": "Fungus2_26",
+        "area": "Fungal Wastes",
+        "transitions": [
+          "Fungus2_26[left1]"
+        ]
+      },
+      {
+        "id": 84156314,
+        "passId": 84156414,
+        "name": "Bench: City Entrance",
+        "item": "Bench Warp Pass: City Entrance",
+        "kind": "bench",
+        "scene": "Ruins1_02",
+        "area": "City of Tears",
+        "transitions": [
+          "Ruins1_02[bot1]",
+          "Ruins1_02[top1]"
+        ],
+        "alternatives": [
+          [
+            "Ruins1_02[top1]"
+          ],
+          [
+            "Ruins1_02[bot1]",
+            "LEFTCLAW"
+          ],
+          [
+            "Ruins1_02[bot1]",
+            "RIGHTCLAW"
+          ],
+          [
+            "Ruins1_02[bot1]",
+            "WINGS"
+          ]
+        ]
+      },
+      {
+        "id": 84156315,
+        "passId": 84156415,
+        "name": "Bench: City Storerooms",
+        "item": "Bench Warp Pass: City Storerooms",
+        "kind": "bench",
+        "scene": "Ruins1_29",
+        "area": "City of Tears",
+        "transitions": [
+          "Ruins1_29[left1]"
+        ]
+      },
+      {
+        "id": 84156316,
+        "passId": 84156416,
+        "name": "Bench: Royal Waterways",
+        "item": "Bench Warp Pass: Royal Waterways",
+        "kind": "bench",
+        "scene": "Waterways_02",
+        "area": "Royal Waterways",
+        "transitions": [
+          "Waterways_02[bot1]",
+          "Waterways_02[bot2]",
+          "Waterways_02[top1]",
+          "Waterways_02[top2]",
+          "Waterways_02[top3]"
+        ],
+        "alternatives": [
+          [
+            "Waterways_02[top3]",
+            "QUAKE"
+          ],
+          [
+            "Waterways_02",
+            "LEFTCLAW"
+          ],
+          [
+            "Waterways_02",
+            "WINGS",
+            "RIGHTCLAW"
+          ]
+        ]
+      },
+      {
+        "id": 84156317,
+        "passId": 84156417,
+        "name": "Bench: Failed Tramway",
+        "item": "Bench Warp Pass: Failed Tramway",
+        "kind": "bench",
+        "scene": "Deepnest_14",
+        "area": "Deepnest",
+        "transitions": [
+          "Deepnest_14[bot1]",
+          "Deepnest_14[bot2]",
+          "Deepnest_14[left1]",
+          "Deepnest_14[right1]"
+        ]
+      },
+      {
+        "id": 84156318,
+        "passId": 84156418,
+        "name": "Bench: Kingdom's Edge Camp",
+        "item": "Bench Warp Pass: Kingdom's Edge Camp",
+        "kind": "bench",
+        "scene": "Deepnest_East_13",
+        "area": "Kingdom's Edge",
+        "transitions": [
+          "Deepnest_East_13[bot1]"
+        ]
+      },
+      {
+        "id": 84156319,
+        "passId": 84156419,
+        "name": "Bench: Grey Mourner",
+        "item": "Bench Warp Pass: Grey Mourner",
+        "kind": "bench",
+        "scene": "RestingGrounds_12",
+        "area": "Resting Grounds",
+        "transitions": [
+          "RestingGrounds_12[bot1]",
+          "RestingGrounds_12[door_Mansion]"
+        ],
+        "alternatives": [
+          [
+            "RestingGrounds_12[door_Mansion]"
+          ]
+        ]
+      },
+      {
+        "id": 84156320,
+        "passId": 84156420,
+        "name": "Bench: Black Egg Temple",
+        "item": "Bench Warp Pass: Black Egg Temple",
+        "kind": "bench",
+        "scene": "Room_Final_Boss_Atrium",
+        "area": "Forgotten Crossroads",
+        "transitions": [],
+        "alternatives": [
+          [
+            "Opened_Black_Egg_Temple"
+          ]
+        ]
+      },
+      {
+        "id": 84156321,
+        "passId": 84156421,
+        "name": "Bench: Waterfall",
+        "item": "Bench Warp Pass: Waterfall",
+        "kind": "bench",
+        "scene": "Fungus1_01b",
+        "area": "Greenpath",
+        "transitions": [
+          "Fungus1_01b[left1]",
+          "Fungus1_01b[right1]"
+        ],
+        "alternatives": [
+          [
+            "Fungus1_01b[left1]"
+          ]
+        ]
+      },
+      {
+        "id": 84156322,
+        "passId": 84156422,
+        "name": "Bench: Greenpath Stag",
+        "item": "Bench Warp Pass: Greenpath Stag",
+        "kind": "bench",
+        "scene": "Fungus1_16_alt",
+        "area": "Greenpath",
+        "transitions": [
+          "Fungus1_16_alt[right1]"
+        ]
+      },
+      {
+        "id": 84156323,
+        "passId": 84156423,
+        "name": "Bench: Greenpath Toll",
+        "item": "Bench Warp Pass: Greenpath Toll",
+        "kind": "bench",
+        "scene": "Fungus1_31",
+        "area": "Greenpath",
+        "transitions": [
+          "Fungus1_31[bot1]",
+          "Fungus1_31[right1]",
+          "Fungus1_31[top1]"
+        ],
+        "alternatives": [
+          [
+            "Fungus1_31[bot1]",
+            "Can_Replenish_Geo"
+          ]
+        ]
+      },
+      {
+        "id": 84156324,
+        "passId": 84156424,
+        "name": "Bench: Sheo",
+        "item": "Bench Warp Pass: Sheo",
+        "kind": "bench",
+        "scene": "Fungus1_15",
+        "area": "Greenpath",
+        "transitions": [
+          "Fungus1_15[door1]",
+          "Fungus1_15[right1]"
+        ],
+        "alternatives": [
+          [
+            "Fungus1_15[door1]"
+          ]
+        ]
+      },
+      {
+        "id": 84156325,
+        "passId": 84156425,
+        "name": "Bench: Teacher's Archives",
+        "item": "Bench Warp Pass: Teacher's Archives",
+        "kind": "bench",
+        "scene": "Fungus3_archive",
+        "area": "Fog Canyon",
+        "transitions": [
+          "Fungus3_archive[bot1]",
+          "Fungus3_archive[left1]"
+        ],
+        "alternatives": [
+          [
+            "Fungus3_archive[bot1]",
+            "LEFTCLAW"
+          ],
+          [
+            "Fungus3_archive[bot1]",
+            "RIGHTCLAW"
+          ],
+          [
+            "Fungus3_archive[bot1]",
+            "WINGS"
+          ]
+        ]
+      },
+      {
+        "id": 84156326,
+        "passId": 84156426,
+        "name": "Bench: Bretta",
+        "item": "Bench Warp Pass: Bretta",
+        "kind": "bench",
+        "scene": "Fungus2_13",
+        "area": "Fungal Wastes",
+        "transitions": [
+          "Fungus2_13[left2]",
+          "Fungus2_13[left3]",
+          "Fungus2_13[top1]"
+        ],
+        "alternatives": [
+          [
+            "Fungus2_13"
+          ]
+        ]
+      },
+      {
+        "id": 84156327,
+        "passId": 84156427,
+        "name": "Bench: Mantis Village",
+        "item": "Bench Warp Pass: Mantis Village",
+        "kind": "bench",
+        "scene": "Fungus2_31",
+        "area": "Fungal Wastes",
+        "transitions": [
+          "Fungus2_31[left1]"
+        ],
+        "alternatives": [
+          [
+            "Fungus2_31[left1]",
+            "Defeated_Mantis_Lords"
+          ]
+        ]
+      },
+      {
+        "id": 84156328,
+        "passId": 84156428,
+        "name": "Bench: Soul Sanctum Toll",
+        "item": "Bench Warp Pass: Soul Sanctum Toll",
+        "kind": "bench",
+        "scene": "Ruins1_31",
+        "area": "City of Tears",
+        "transitions": [
+          "Ruins1_31[bot1]",
+          "Ruins1_31[left1]",
+          "Ruins1_31[left2]",
+          "Ruins1_31[left3]",
+          "Ruins1_31[right1]"
+        ],
+        "alternatives": [
+          [
+            "Ruins1_31[left1]",
+            "Can_Replenish_Geo"
+          ]
+        ]
+      },
+      {
+        "id": 84156329,
+        "passId": 84156429,
+        "name": "Bench: Watcher's Spire",
+        "item": "Bench Warp Pass: Watcher's Spire",
+        "kind": "bench",
+        "scene": "Ruins1_18",
+        "area": "City of Tears",
+        "transitions": [
+          "Ruins1_18[left1]",
+          "Ruins1_18[right1]",
+          "Ruins1_18[right2]"
+        ],
+        "alternatives": [
+          [
+            "Ruins1_18[right2]"
+          ]
+        ]
+      },
+      {
+        "id": 84156330,
+        "passId": 84156430,
+        "name": "Bench: Pleasure House",
+        "item": "Bench Warp Pass: Pleasure House",
+        "kind": "bench",
+        "scene": "Ruins_Bathhouse",
+        "area": "City of Tears",
+        "transitions": [
+          "Ruins_Bathhouse[door1]",
+          "Ruins_Bathhouse[right1]"
+        ],
+        "alternatives": [
+          [
+            "Ruins_Bathhouse[door1]"
+          ],
+          [
+            "Ruins_Bathhouse[right1]"
+          ]
+        ]
+      },
+      {
+        "id": 84156331,
+        "passId": 84156431,
+        "name": "Bench: Crystal Guardian",
+        "item": "Bench Warp Pass: Crystal Guardian",
+        "kind": "bench",
+        "scene": "Mines_18",
+        "area": "Crystal Peak",
+        "transitions": [
+          "Mines_18[left1]",
+          "Mines_18[right1]",
+          "Mines_18[top1]"
+        ],
+        "alternatives": [
+          [
+            "Mines_18[left1]",
+            "Defeated_Crystal_Guardian"
+          ]
+        ]
+      },
+      {
+        "id": 84156332,
+        "passId": 84156432,
+        "name": "Bench: Dark Room",
+        "item": "Bench Warp Pass: Dark Room",
+        "kind": "bench",
+        "scene": "Mines_29",
+        "area": "Crystal Peak",
+        "transitions": [
+          "Mines_29[left1]",
+          "Mines_29[right1]",
+          "Mines_29[right2]"
+        ],
+        "alternatives": [
+          [
+            "Mines_29[left1]"
+          ]
+        ]
+      },
+      {
+        "id": 84156333,
+        "passId": 84156433,
+        "name": "Bench: Beast's Den",
+        "item": "Bench Warp Pass: Beast's Den",
+        "kind": "bench",
+        "scene": "Deepnest_Spider_Town",
+        "area": "Deepnest",
+        "transitions": [
+          "Deepnest_Spider_Town[left1]"
+        ],
+        "alternatives": [
+          [
+            "Deepnest_Spider_Town[left1]",
+            "LEFTCLAW",
+            "RIGHTCLAW"
+          ],
+          [
+            "Deepnest_Spider_Town[left1]",
+            "WINGS",
+            "LEFTCLAW"
+          ],
+          [
+            "Deepnest_Spider_Town[left1]",
+            "WINGS",
+            "RIGHTCLAW"
+          ]
+        ],
+        "objects": [
+          "RestBench Return"
+        ]
+      },
+      {
+        "id": 84156334,
+        "passId": 84156434,
+        "name": "Bench: Basin Toll",
+        "item": "Bench Warp Pass: Basin Toll",
+        "kind": "bench",
+        "scene": "Abyss_18",
+        "area": "Ancient Basin",
+        "transitions": [
+          "Abyss_18[left1]",
+          "Abyss_18[right1]"
+        ],
+        "alternatives": [
+          [
+            "Abyss_18[right1]",
+            "Can_Replenish_Geo"
+          ]
+        ]
+      },
+      {
+        "id": 84156335,
+        "passId": 84156435,
+        "name": "Bench: Oro",
+        "item": "Bench Warp Pass: Oro",
+        "kind": "bench",
+        "scene": "Deepnest_East_06",
+        "area": "Kingdom's Edge",
+        "transitions": [
+          "Deepnest_East_06[bot1]",
+          "Deepnest_East_06[door1]",
+          "Deepnest_East_06[left1]",
+          "Deepnest_East_06[right1]",
+          "Deepnest_East_06[top1]"
+        ],
+        "alternatives": [
+          [
+            "Deepnest_East_06[door1]"
+          ],
+          [
+            "Deepnest_East_06[right1]"
+          ]
+        ]
+      },
+      {
+        "id": 84156336,
+        "passId": 84156436,
+        "name": "Bench: Colosseum",
+        "item": "Bench Warp Pass: Colosseum",
+        "kind": "bench",
+        "scene": "Room_Colosseum_02",
+        "area": "Kingdom's Edge",
+        "transitions": [
+          "Room_Colosseum_02[top1]",
+          "Room_Colosseum_02[top2]"
+        ]
+      },
+      {
+        "id": 84156337,
+        "passId": 84156437,
+        "name": "Bench: Hive",
+        "item": "Bench Warp Pass: Hive",
+        "kind": "bench",
+        "scene": "Hive_01",
+        "area": "The Hive",
+        "transitions": [
+          "Hive_01[left1]",
+          "Hive_01[right1]",
+          "Hive_01[right2]"
+        ],
+        "alternatives": [
+          [
+            "Hive_01[right2]"
+          ]
+        ]
+      },
+      {
+        "id": 84156338,
+        "passId": 84156438,
+        "name": "Bench: Gardens Cornifer",
+        "item": "Bench Warp Pass: Gardens Cornifer",
+        "kind": "bench",
+        "scene": "Fungus1_24",
+        "area": "Queen's Gardens",
+        "transitions": [
+          "Fungus1_24[left1]"
+        ],
+        "alternatives": [
+          [
+            "Fungus1_24[left1]",
+            "LEFTCLAW"
+          ],
+          [
+            "Fungus1_24[left1]",
+            "RIGHTCLAW"
+          ],
+          [
+            "Fungus1_24[left1]",
+            "WINGS"
+          ]
+        ]
+      },
+      {
+        "id": 84156339,
+        "passId": 84156439,
+        "name": "Bench: Gardens Toll",
+        "item": "Bench Warp Pass: Gardens Toll",
+        "kind": "bench",
+        "scene": "Fungus3_50",
+        "area": "Queen's Gardens",
+        "transitions": [
+          "Fungus3_50[right1]"
+        ],
+        "alternatives": [
+          [
+            "Fungus3_50[right1]",
+            "Can_Replenish_Geo"
+          ]
+        ]
+      },
+      {
+        "id": 84156340,
+        "passId": 84156440,
+        "name": "Bench: Gardens Stag",
+        "item": "Bench Warp Pass: Gardens Stag",
+        "kind": "bench",
+        "scene": "Fungus3_40",
+        "area": "Queen's Gardens",
+        "transitions": [
+          "Fungus3_40[right1]",
+          "Fungus3_40[top1]"
+        ],
+        "alternatives": [
+          [
+            "Fungus3_40[right1]"
+          ]
+        ]
+      },
+      {
+        "id": 84156341,
+        "passId": 84156441,
+        "name": "Bench: Palace Entrance",
+        "item": "Bench Warp Pass: Palace Entrance",
+        "kind": "bench",
+        "scene": "White_Palace_01",
+        "area": "White Palace",
+        "transitions": [
+          "White_Palace_01[left1]",
+          "White_Palace_01[right1]",
+          "White_Palace_01[top1]"
+        ],
+        "alternatives": [
+          [
+            "White_Palace_01"
+          ]
+        ],
+        "whitePalace": "palace"
+      },
+      {
+        "id": 84156342,
+        "passId": 84156442,
+        "name": "Bench: Palace Atrium",
+        "item": "Bench Warp Pass: Palace Atrium",
+        "kind": "bench",
+        "scene": "White_Palace_03_hub",
+        "area": "White Palace",
+        "transitions": [
+          "White_Palace_03_hub[bot1]",
+          "White_Palace_03_hub[left1]",
+          "White_Palace_03_hub[left2]",
+          "White_Palace_03_hub[right1]",
+          "White_Palace_03_hub[top1]"
+        ],
+        "alternatives": [
+          [
+            "White_Palace_03_hub"
+          ]
+        ],
+        "whitePalace": "palace"
+      },
+      {
+        "id": 84156343,
+        "passId": 84156443,
+        "name": "Bench: Palace Balcony",
+        "item": "Bench Warp Pass: Palace Balcony",
+        "kind": "bench",
+        "scene": "White_Palace_06",
+        "area": "White Palace",
+        "transitions": [
+          "White_Palace_06[bot1]",
+          "White_Palace_06[left1]",
+          "White_Palace_06[top1]"
+        ],
+        "alternatives": [
+          [
+            "White_Palace_06[top1]"
+          ]
+        ],
+        "whitePalace": "palace"
+      },
+      {
+        "id": 84156344,
+        "passId": 84156444,
+        "name": "Bench: Lower Tram",
+        "item": "Bench Warp Pass: Lower Tram",
+        "kind": "bench",
+        "scene": "Room_Tram",
+        "area": "Tram",
+        "transitions": [],
+        "alternatives": [
+          [
+            "Lower_Tram"
+          ]
+        ],
+        "mapRoom": "Abyss_03"
+      },
+      {
+        "id": 84156345,
+        "passId": 84156445,
+        "name": "Bench: Upper Tram",
+        "item": "Bench Warp Pass: Upper Tram",
+        "kind": "bench",
+        "scene": "Room_Tram_RG",
+        "area": "Tram",
+        "transitions": [],
+        "alternatives": [
+          [
+            "Upper_Tram"
+          ]
+        ],
+        "mapRoom": "Crossroads_46b"
+      },
+      {
+        "id": 84156346,
+        "passId": 84156446,
+        "name": "Bench: Godhome Atrium",
+        "item": "Bench Warp Pass: Godhome Atrium",
+        "kind": "bench",
+        "scene": "GG_Atrium",
+        "area": "Godhome",
+        "transitions": [],
+        "alternatives": [
+          [
+            "Bench-Godhome_Atrium"
+          ]
+        ],
+        "mapRoom": "Waterways_09"
+      },
+      {
+        "id": 84156347,
+        "passId": 84156447,
+        "name": "Bench: Godhome Roof",
+        "item": "Bench Warp Pass: Godhome Roof",
+        "kind": "bench",
+        "scene": "GG_Atrium_Roof",
+        "area": "Godhome",
+        "transitions": [],
+        "alternatives": [
+          [
+            "GG_Atrium_Roof"
+          ]
+        ],
+        "mapRoom": "Waterways_09"
+      },
+      {
+        "id": 84156348,
+        "passId": 84156448,
+        "name": "Bench: Hall of Gods",
+        "item": "Bench Warp Pass: Hall of Gods",
+        "kind": "bench",
+        "scene": "GG_Workshop",
+        "area": "Godhome",
+        "transitions": [],
+        "alternatives": [
+          [
+            "Bench-Hall_of_Gods"
+          ]
+        ],
+        "mapRoom": "Waterways_09"
+      }
+    ],
+    "ropes": [
+      {
+        "id": 84156500,
+        "name": "Rope: Watcher Knights Chandelier",
+        "kind": "rope",
+        "scene": "Ruins2_03",
+        "area": "City of Tears",
+        "alternatives": [
+          [
+            "Ruins2_03[bot1]",
+            "WINGS",
+            "LEFTCLAW",
+            "UPSLASH",
+            "LEFTSLASH"
+          ],
+          [
+            "Ruins2_03[bot1]",
+            "WINGS",
+            "RIGHTCLAW",
+            "UPSLASH",
+            "LEFTSLASH"
+          ],
+          [
+            "Ruins2_03[top1]",
+            "WINGS",
+            "LEFTCLAW",
+            "UPSLASH",
+            "LEFTSLASH"
+          ],
+          [
+            "Ruins2_03[top1]",
+            "WINGS",
+            "RIGHTCLAW",
+            "UPSLASH",
+            "LEFTSLASH"
+          ]
+        ],
+        "completionField": "watcherChandelier"
+      },
+      {
+        "id": 84156540,
+        "name": "Rope: Cornifer Cavern #1",
+        "kind": "rope",
+        "scene": "Fungus1_06",
+        "area": "Greenpath",
+        "x": 22.233,
+        "y": 7.694,
+        "alternatives": [
+          [
+            "Fungus1_06[left1]",
+            "WINGS",
+            "LEFTSLASH"
+          ],
+          [
+            "Fungus1_06[left1]",
+            "WINGS",
+            "RIGHTSLASH"
+          ],
+          [
+            "Fungus1_06[bot1]",
+            "WINGS",
+            "LEFTSLASH"
+          ],
+          [
+            "Fungus1_06[bot1]",
+            "WINGS",
+            "RIGHTSLASH"
+          ],
+          [
+            "Fungus1_06[left1]",
+            "RIGHTSLASH"
+          ]
+        ],
+        "completionScene": "Fungus1_06",
+        "completionObject": "Vine Platform"
+      },
+      {
+        "id": 84156541,
+        "name": "Rope: Cornifer Cavern #2",
+        "kind": "rope",
+        "scene": "Fungus1_06",
+        "area": "Greenpath",
+        "x": 34.19,
+        "y": 13.01,
+        "alternatives": [
+          [
+            "Fungus1_06[left1]",
+            "WINGS",
+            "LEFTSLASH"
+          ],
+          [
+            "Fungus1_06[left1]",
+            "WINGS",
+            "RIGHTSLASH"
+          ],
+          [
+            "Fungus1_06[bot1]",
+            "WINGS",
+            "LEFTSLASH"
+          ],
+          [
+            "Fungus1_06[bot1]",
+            "WINGS",
+            "RIGHTSLASH"
+          ]
+        ],
+        "completionScene": "Fungus1_06",
+        "completionObject": "Vine Platform (1)"
+      },
+      {
+        "id": 84156542,
+        "name": "Rope: Cornifer Cavern #3",
+        "kind": "rope",
+        "scene": "Fungus1_06",
+        "area": "Greenpath",
+        "x": 61.106,
+        "y": 9.016,
+        "alternatives": [
+          [
+            "Fungus1_06[left1]",
+            "WINGS",
+            "LEFTSLASH"
+          ],
+          [
+            "Fungus1_06[left1]",
+            "WINGS",
+            "RIGHTSLASH"
+          ],
+          [
+            "Fungus1_06[bot1]",
+            "WINGS",
+            "LEFTSLASH"
+          ],
+          [
+            "Fungus1_06[bot1]",
+            "WINGS",
+            "RIGHTSLASH"
+          ]
+        ],
+        "completionScene": "Fungus1_06",
+        "completionObject": "Vine Platform (5)"
+      },
+      {
+        "id": 84156543,
+        "name": "Rope: Cornifer Cavern #4",
+        "kind": "rope",
+        "scene": "Fungus1_06",
+        "area": "Greenpath",
+        "x": 88.579,
+        "y": 9.188,
+        "alternatives": [
+          [
+            "Fungus1_06[left1]",
+            "WINGS",
+            "LEFTSLASH"
+          ],
+          [
+            "Fungus1_06[left1]",
+            "WINGS",
+            "RIGHTSLASH"
+          ],
+          [
+            "Fungus1_06[bot1]",
+            "WINGS",
+            "LEFTSLASH"
+          ],
+          [
+            "Fungus1_06[bot1]",
+            "WINGS",
+            "RIGHTSLASH"
+          ]
+        ],
+        "completionScene": "Fungus1_06",
+        "completionObject": "Vine Platform (2)"
+      },
+      {
+        "id": 84156544,
+        "name": "Rope: Cornifer Cavern #5",
+        "kind": "rope",
+        "scene": "Fungus1_06",
+        "area": "Greenpath",
+        "x": 100.79,
+        "y": 21.22,
+        "alternatives": [
+          [
+            "Fungus1_06[left1]",
+            "WINGS",
+            "LEFTSLASH"
+          ],
+          [
+            "Fungus1_06[left1]",
+            "WINGS",
+            "RIGHTSLASH"
+          ],
+          [
+            "Fungus1_06[bot1]",
+            "WINGS",
+            "LEFTSLASH"
+          ],
+          [
+            "Fungus1_06[bot1]",
+            "WINGS",
+            "RIGHTSLASH"
+          ]
+        ],
+        "completionScene": "Fungus1_06",
+        "completionObject": "Vine Platform (3)"
+      },
+      {
+        "id": 84156545,
+        "name": "Rope: Cornifer Cavern #6",
+        "kind": "rope",
+        "scene": "Fungus1_06",
+        "area": "Greenpath",
+        "x": 116.59,
+        "y": 21.71,
+        "alternatives": [
+          [
+            "Fungus1_06[left1]",
+            "WINGS",
+            "LEFTSLASH"
+          ],
+          [
+            "Fungus1_06[left1]",
+            "WINGS",
+            "RIGHTSLASH"
+          ],
+          [
+            "Fungus1_06[bot1]",
+            "WINGS",
+            "LEFTSLASH"
+          ],
+          [
+            "Fungus1_06[bot1]",
+            "WINGS",
+            "RIGHTSLASH"
+          ]
+        ],
+        "completionScene": "Fungus1_06",
+        "completionObject": "Vine Platform (4)"
+      },
+      {
+        "id": 84156546,
+        "name": "Rope: Cornifer Cavern #7",
+        "kind": "rope",
+        "scene": "Fungus1_06",
+        "area": "Greenpath",
+        "x": 141.14,
+        "y": 20.26,
+        "alternatives": [
+          [
+            "Fungus1_06[left1]",
+            "WINGS",
+            "LEFTSLASH"
+          ],
+          [
+            "Fungus1_06[left1]",
+            "WINGS",
+            "RIGHTSLASH"
+          ],
+          [
+            "Fungus1_06[bot1]",
+            "WINGS",
+            "LEFTSLASH"
+          ],
+          [
+            "Fungus1_06[bot1]",
+            "WINGS",
+            "RIGHTSLASH"
+          ]
+        ],
+        "completionScene": "Fungus1_06",
+        "completionObject": "Vine Platform (6)"
+      },
+      {
+        "id": 84156547,
+        "name": "Rope: Hunter's Journal Cavern #1",
+        "kind": "rope",
+        "scene": "Fungus1_07",
+        "area": "Greenpath",
+        "x": 43.07,
+        "y": 17.161,
+        "alternatives": [
+          [
+            "Fungus1_07[top1]",
+            "WINGS",
+            "LEFTSLASH"
+          ],
+          [
+            "Fungus1_07[top1]",
+            "WINGS",
+            "RIGHTSLASH"
+          ],
+          [
+            "Fungus1_07[right1]",
+            "WINGS",
+            "LEFTSLASH"
+          ],
+          [
+            "Fungus1_07[right1]",
+            "WINGS",
+            "RIGHTSLASH"
+          ],
+          [
+            "Fungus1_07[left1]",
+            "WINGS",
+            "LEFTSLASH"
+          ],
+          [
+            "Fungus1_07[left1]",
+            "WINGS",
+            "RIGHTSLASH"
+          ]
+        ],
+        "completionScene": "Fungus1_07",
+        "completionObject": "Vine Platform (3)"
+      },
+      {
+        "id": 84156548,
+        "name": "Rope: Hunter's Journal Cavern #2",
+        "kind": "rope",
+        "scene": "Fungus1_07",
+        "area": "Greenpath",
+        "x": 33.883,
+        "y": 28.698,
+        "alternatives": [
+          [
+            "Fungus1_07[top1]",
+            "WINGS",
+            "LEFTSLASH"
+          ],
+          [
+            "Fungus1_07[top1]",
+            "WINGS",
+            "RIGHTSLASH"
+          ],
+          [
+            "Fungus1_07[right1]",
+            "WINGS",
+            "LEFTSLASH"
+          ],
+          [
+            "Fungus1_07[right1]",
+            "WINGS",
+            "RIGHTSLASH"
+          ],
+          [
+            "Fungus1_07[left1]",
+            "WINGS",
+            "LEFTSLASH"
+          ],
+          [
+            "Fungus1_07[left1]",
+            "WINGS",
+            "RIGHTSLASH"
+          ]
+        ],
+        "completionScene": "Fungus1_07",
+        "completionObject": "Vine Platform (2)"
+      },
+      {
+        "id": 84156549,
+        "name": "Rope: Hunter's Journal Cavern #3",
+        "kind": "rope",
+        "scene": "Fungus1_07",
+        "area": "Greenpath",
+        "x": 43.125,
+        "y": 46.37,
+        "alternatives": [
+          [
+            "Fungus1_07[top1]",
+            "WINGS",
+            "LEFTSLASH"
+          ],
+          [
+            "Fungus1_07[top1]",
+            "WINGS",
+            "RIGHTSLASH"
+          ],
+          [
+            "Fungus1_07[right1]",
+            "WINGS",
+            "LEFTSLASH"
+          ],
+          [
+            "Fungus1_07[right1]",
+            "WINGS",
+            "RIGHTSLASH"
+          ],
+          [
+            "Fungus1_07[left1]",
+            "WINGS",
+            "LEFTSLASH"
+          ],
+          [
+            "Fungus1_07[left1]",
+            "WINGS",
+            "RIGHTSLASH"
+          ]
+        ],
+        "completionScene": "Fungus1_07",
+        "completionObject": "Vine Platform (1)"
+      },
+      {
+        "id": 84156550,
+        "name": "Rope: Hunter's Journal Cavern #4",
+        "kind": "rope",
+        "scene": "Fungus1_07",
+        "area": "Greenpath",
+        "x": 7.2,
+        "y": 47.05,
+        "alternatives": [
+          [
+            "Fungus1_07[top1]",
+            "WINGS",
+            "LEFTSLASH"
+          ],
+          [
+            "Fungus1_07[top1]",
+            "WINGS",
+            "RIGHTSLASH"
+          ],
+          [
+            "Fungus1_07[right1]",
+            "WINGS",
+            "LEFTSLASH"
+          ],
+          [
+            "Fungus1_07[right1]",
+            "WINGS",
+            "RIGHTSLASH"
+          ],
+          [
+            "Fungus1_07[left1]",
+            "WINGS",
+            "LEFTSLASH"
+          ],
+          [
+            "Fungus1_07[left1]",
+            "WINGS",
+            "RIGHTSLASH"
+          ]
+        ],
+        "completionScene": "Fungus1_07",
+        "completionObject": "Vine Platform"
+      },
+      {
+        "id": 84156551,
+        "name": "Rope: Stone Sanctuary Approach",
+        "kind": "rope",
+        "scene": "Fungus1_09",
+        "area": "Greenpath",
+        "x": 243.128,
+        "y": 22.13,
+        "alternatives": [
+          [
+            "Fungus1_09[right1]",
+            "WINGS",
+            "LEFTSLASH"
+          ],
+          [
+            "Fungus1_09[right1]",
+            "WINGS",
+            "RIGHTSLASH"
+          ]
+        ],
+        "completionScene": "Fungus1_09",
+        "completionObject": "Vine Platform"
+      },
+      {
+        "id": 84156552,
+        "name": "Rope: Moss Charger Cavern #1",
+        "kind": "rope",
+        "scene": "Fungus1_13",
+        "area": "Greenpath",
+        "x": 47.63,
+        "y": 17.13,
+        "alternatives": [
+          [
+            "Fungus1_13[left1]",
+            "WINGS",
+            "LEFTCLAW",
+            "RIGHTCLAW",
+            "LEFTSLASH"
+          ],
+          [
+            "Fungus1_13[left1]",
+            "WINGS",
+            "LEFTCLAW",
+            "RIGHTCLAW",
+            "RIGHTSLASH"
+          ],
+          [
+            "Fungus1_13[right1]",
+            "WINGS",
+            "LEFTCLAW",
+            "RIGHTCLAW",
+            "LEFTSLASH"
+          ],
+          [
+            "Fungus1_13[right1]",
+            "WINGS",
+            "LEFTCLAW",
+            "RIGHTCLAW",
+            "RIGHTSLASH"
+          ]
+        ],
+        "completionScene": "Fungus1_13",
+        "completionObject": "Vine Platform (2)"
+      },
+      {
+        "id": 84156553,
+        "name": "Rope: Moss Charger Cavern #2",
+        "kind": "rope",
+        "scene": "Fungus1_13",
+        "area": "Greenpath",
+        "x": 61.63,
+        "y": 18.78,
+        "alternatives": [
+          [
+            "Fungus1_13[left1]",
+            "WINGS",
+            "LEFTCLAW",
+            "RIGHTCLAW",
+            "LEFTSLASH"
+          ],
+          [
+            "Fungus1_13[left1]",
+            "WINGS",
+            "LEFTCLAW",
+            "RIGHTCLAW",
+            "RIGHTSLASH"
+          ],
+          [
+            "Fungus1_13[right1]",
+            "WINGS",
+            "LEFTCLAW",
+            "RIGHTCLAW",
+            "LEFTSLASH"
+          ],
+          [
+            "Fungus1_13[right1]",
+            "WINGS",
+            "LEFTCLAW",
+            "RIGHTCLAW",
+            "RIGHTSLASH"
+          ]
+        ],
+        "completionScene": "Fungus1_13",
+        "completionObject": "Vine Platform (1)"
+      },
+      {
+        "id": 84156554,
+        "name": "Rope: Moss Charger Cavern #3",
+        "kind": "rope",
+        "scene": "Fungus1_13",
+        "area": "Greenpath",
+        "x": 130.495,
+        "y": 33.66,
+        "alternatives": [
+          [
+            "Fungus1_13[left1]",
+            "WINGS",
+            "LEFTCLAW",
+            "RIGHTCLAW",
+            "LEFTSLASH"
+          ],
+          [
+            "Fungus1_13[left1]",
+            "WINGS",
+            "LEFTCLAW",
+            "RIGHTCLAW",
+            "RIGHTSLASH"
+          ],
+          [
+            "Fungus1_13[right1]",
+            "WINGS",
+            "LEFTCLAW",
+            "RIGHTCLAW",
+            "LEFTSLASH"
+          ],
+          [
+            "Fungus1_13[right1]",
+            "WINGS",
+            "LEFTCLAW",
+            "RIGHTCLAW",
+            "RIGHTSLASH"
+          ]
+        ],
+        "completionScene": "Fungus1_13",
+        "completionObject": "Vine Platform"
+      },
+      {
+        "id": 84156555,
+        "name": "Rope: Lake of Unn",
+        "kind": "rope",
+        "scene": "Fungus1_14",
+        "area": "Greenpath",
+        "x": 73.52,
+        "y": 7.6,
+        "alternatives": [
+          [
+            "Fungus1_14[left1]",
+            "WINGS",
+            "LEFTSLASH"
+          ],
+          [
+            "Fungus1_14[left1]",
+            "WINGS",
+            "RIGHTSLASH"
+          ]
+        ],
+        "completionScene": "Fungus1_14",
+        "completionObject": "Vine Platform"
+      },
+      {
+        "id": 84156556,
+        "name": "Rope: Stag Station Cavern #1",
+        "kind": "rope",
+        "scene": "Fungus1_21",
+        "area": "Greenpath",
+        "x": 6.52,
+        "y": 14.53,
+        "alternatives": [
+          [
+            "Fungus1_21[left1]",
+            "WINGS",
+            "LEFTSLASH"
+          ],
+          [
+            "Fungus1_21[left1]",
+            "WINGS",
+            "RIGHTSLASH"
+          ],
+          [
+            "Fungus1_21[right1]",
+            "WINGS",
+            "LEFTSLASH"
+          ],
+          [
+            "Fungus1_21[right1]",
+            "WINGS",
+            "RIGHTSLASH"
+          ],
+          [
+            "Fungus1_21[top1]",
+            "WINGS",
+            "LEFTSLASH"
+          ],
+          [
+            "Fungus1_21[top1]",
+            "WINGS",
+            "RIGHTSLASH"
+          ],
+          [
+            "Fungus1_21[left1]",
+            "RIGHTSLASH"
+          ]
+        ],
+        "completionScene": "Fungus1_21",
+        "completionObject": "Vine Platform"
+      },
+      {
+        "id": 84156557,
+        "name": "Rope: Stag Station Cavern #2",
+        "kind": "rope",
+        "scene": "Fungus1_21",
+        "area": "Greenpath",
+        "x": 72.53,
+        "y": 13.96,
+        "alternatives": [
+          [
+            "Fungus1_21[left1]",
+            "WINGS",
+            "LEFTSLASH"
+          ],
+          [
+            "Fungus1_21[left1]",
+            "WINGS",
+            "RIGHTSLASH"
+          ],
+          [
+            "Fungus1_21[right1]",
+            "WINGS",
+            "LEFTSLASH"
+          ],
+          [
+            "Fungus1_21[right1]",
+            "WINGS",
+            "RIGHTSLASH"
+          ],
+          [
+            "Fungus1_21[top1]",
+            "WINGS",
+            "LEFTSLASH"
+          ],
+          [
+            "Fungus1_21[top1]",
+            "WINGS",
+            "RIGHTSLASH"
+          ],
+          [
+            "Fungus1_21[right1]",
+            "LEFTSLASH"
+          ]
+        ],
+        "completionScene": "Fungus1_21",
+        "completionObject": "Vine Platform (2)"
+      },
+      {
+        "id": 84156558,
+        "name": "Rope: Lower Greenpath Shaft #1",
+        "kind": "rope",
+        "scene": "Fungus1_22",
+        "area": "Greenpath",
+        "x": 5.52,
+        "y": 48.84,
+        "alternatives": [
+          [
+            "Fungus1_22[top1]",
+            "WINGS",
+            "LEFTCLAW",
+            "RIGHTCLAW",
+            "LEFTSLASH"
+          ],
+          [
+            "Fungus1_22[top1]",
+            "WINGS",
+            "LEFTCLAW",
+            "RIGHTCLAW",
+            "RIGHTSLASH"
+          ],
+          [
+            "Fungus1_22[left1]",
+            "WINGS",
+            "LEFTCLAW",
+            "RIGHTCLAW",
+            "LEFTSLASH"
+          ],
+          [
+            "Fungus1_22[left1]",
+            "WINGS",
+            "LEFTCLAW",
+            "RIGHTCLAW",
+            "RIGHTSLASH"
+          ]
+        ],
+        "completionScene": "Fungus1_22",
+        "completionObject": "Vine Platform"
+      },
+      {
+        "id": 84156559,
+        "name": "Rope: Lower Greenpath Shaft #2",
+        "kind": "rope",
+        "scene": "Fungus1_22",
+        "area": "Greenpath",
+        "x": 31.09,
+        "y": 107.64,
+        "alternatives": [
+          [
+            "Fungus1_22[top1]",
+            "WINGS",
+            "LEFTCLAW",
+            "RIGHTCLAW",
+            "LEFTSLASH"
+          ],
+          [
+            "Fungus1_22[top1]",
+            "WINGS",
+            "LEFTCLAW",
+            "RIGHTCLAW",
+            "RIGHTSLASH"
+          ],
+          [
+            "Fungus1_22[left1]",
+            "WINGS",
+            "LEFTCLAW",
+            "RIGHTCLAW",
+            "LEFTSLASH"
+          ],
+          [
+            "Fungus1_22[left1]",
+            "WINGS",
+            "LEFTCLAW",
+            "RIGHTCLAW",
+            "RIGHTSLASH"
+          ]
+        ],
+        "completionScene": "Fungus1_22",
+        "completionObject": "Vine Platform (1)"
+      }
+    ],
+    "doors": [
+      {
+        "id": 84156520,
+        "name": "Key Door: Tower of Love",
+        "kind": "door",
+        "scene": "Ruins2_11_b",
+        "area": "City of Tears",
+        "completionField": "openedLoveDoor",
+        "alternatives": [
+          [
+            "Ruins2_11_b[left1]"
+          ],
+          [
+            "Ruins2_11_b[right1]",
+            "LOVE"
+          ]
+        ]
+      },
+      {
+        "id": 84156521,
+        "name": "Key Door: Soul Sanctum",
+        "kind": "door",
+        "scene": "Ruins1_31",
+        "area": "City of Tears",
+        "completionField": "openedMageDoor_v2",
+        "alternatives": [
+          [
+            "Ruins1_31[left3]"
+          ],
+          [
+            "Ruins1_31",
+            "ELEGANT"
+          ]
+        ]
+      },
+      {
+        "id": 84156522,
+        "name": "Key Door: Waterways Manhole",
+        "kind": "door",
+        "scene": "Ruins1_05b",
+        "area": "City of Tears",
+        "completionField": "openedWaterwaysManhole",
+        "alternatives": [
+          [
+            "Opened_Waterways_Manhole"
+          ],
+          [
+            "Waterways_01[top1]"
+          ]
+        ]
+      },
+      {
+        "id": 84156523,
+        "name": "Key Door: Dirtmouth Confessor",
+        "kind": "door",
+        "scene": "Town",
+        "area": "Dirtmouth",
+        "completionField": "jijiDoorUnlocked",
+        "alternatives": [
+          [
+            "Town[door_jiji]"
+          ]
+        ]
+      },
+      {
+        "id": 84156524,
+        "name": "Key Door: Junk Pit Coffin",
+        "kind": "door",
+        "scene": "GG_Waterways",
+        "area": "Royal Waterways",
+        "completionField": "godseekerUnlocked",
+        "alternatives": [
+          [
+            "GG_Waterways",
+            "GODTUNERUNLOCK"
+          ]
+        ]
+      },
+      {
+        "id": 84156525,
+        "name": "Key Door: City Gate",
+        "kind": "door",
+        "scene": "Fungus2_21",
+        "area": "Fungal Wastes",
+        "completionField": "openedCityGate",
+        "alternatives": [
+          [
+            "Fungus2_21[left1]",
+            "CREST"
+          ]
+        ]
+      },
+      {
+        "id": 84156526,
+        "name": "Key Door: Black Egg Temple",
+        "kind": "door",
+        "scene": "Room_temple",
+        "area": "Forgotten Crossroads",
+        "completionField": "openedBlackEggDoor",
+        "alternatives": [
+          [
+            "Opened_Black_Egg_Temple"
+          ]
+        ]
+      },
+      {
+        "id": 84156527,
+        "name": "Key Door: Abyss Gate",
+        "kind": "door",
+        "scene": "Abyss_06_Core",
+        "area": "Ancient Basin",
+        "completionField": "abyssGateOpened",
+        "alternatives": [
+          [
+            "Abyss_06_Core[top1]",
+            "BRAND"
+          ]
+        ]
+      },
+      {
+        "id": 84156528,
+        "name": "Key Door: Lower Tram",
+        "kind": "door",
+        "scene": "Abyss_03",
+        "area": "Ancient Basin",
+        "completionField": "openedTramLower",
+        "alternatives": [
+          [
+            "Lower_Tram"
+          ]
+        ]
+      },
+      {
+        "id": 84156529,
+        "name": "Key Door: Upper Tram",
+        "kind": "door",
+        "scene": "Crossroads_46",
+        "area": "Forgotten Crossroads",
+        "completionField": "openedTramRestingGrounds",
+        "alternatives": [
+          [
+            "Upper_Tram"
+          ]
+        ]
+      },
+      {
+        "id": 84156530,
+        "name": "Key Door: Spirits' Glade",
+        "kind": "door",
+        "scene": "RestingGrounds_05",
+        "area": "Resting Grounds",
+        "completionField": "gladeDoorOpened",
+        "alternatives": [
+          [
+            "Opened_Glade_Door"
+          ]
+        ]
+      }
+    ],
+    "npcs": [
+      {
+        "id": 84156700,
+        "name": "Meet: Mato",
+        "kind": "npc",
+        "scene": "Room_nailmaster",
+        "mapRoom": "Cliffs_02",
+        "area": "Howling Cliffs",
+        "transitions": [
+          "Room_nailmaster[left1]"
+        ],
+        "completionField": "metNailmasterMato",
+        "soulId": 84156750,
+        "soulItem": "Soul of Mato"
+      },
+      {
+        "id": 84156701,
+        "name": "Meet: Sheo",
+        "kind": "npc",
+        "scene": "Room_nailmaster_02",
+        "mapRoom": "Fungus1_15",
+        "area": "Greenpath",
+        "transitions": [
+          "Room_nailmaster_02[left1]"
+        ],
+        "completionField": "metNailmasterSheo",
+        "soulId": 84156751,
+        "soulItem": "Soul of Sheo"
+      },
+      {
+        "id": 84156702,
+        "name": "Meet: Oro",
+        "kind": "npc",
+        "scene": "Room_nailmaster_03",
+        "mapRoom": "Deepnest_East_06",
+        "area": "Kingdom's Edge",
+        "transitions": [
+          "Room_nailmaster_03[left1]"
+        ],
+        "completionField": "metNailmasterOro",
+        "soulId": 84156752,
+        "soulItem": "Soul of Oro"
+      },
+      {
+        "id": 84156703,
+        "name": "Meet: Iselda",
+        "kind": "npc",
+        "scene": "Room_mapper",
+        "mapRoom": "Town",
+        "area": "Dirtmouth",
+        "transitions": [
+          "Room_mapper[left1]"
+        ],
+        "completionField": "metIselda",
+        "soulId": 84156753,
+        "soulItem": "Soul of Iselda"
+      },
+      {
+        "id": 84156704,
+        "name": "Meet: Sly",
+        "kind": "npc",
+        "scene": "Room_shop",
+        "mapRoom": "Town",
+        "area": "Dirtmouth",
+        "transitions": [
+          "Room_shop[left1]"
+        ],
+        "completionField": "metSlyShop",
+        "soulId": 84156754,
+        "soulItem": "Soul of Sly"
+      },
+      {
+        "id": 84156705,
+        "name": "Meet: Elderbug",
+        "kind": "npc",
+        "scene": "Town",
+        "mapRoom": "Town",
+        "area": "Dirtmouth",
+        "transitions": [
+          "Town[bot1]",
+          "Town[door_bretta]",
+          "Town[door_jiji]",
+          "Town[door_mapper]",
+          "Town[door_sly]",
+          "Town[door_station]",
+          "Town[left1]",
+          "Town[right1]",
+          "Town[room_divine]",
+          "Town[room_grimm]"
+        ],
+        "completionField": "metElderbug",
+        "objects": [
+          "Elderbug",
+          "Elderbug Grimm"
+        ],
+        "soulId": 84156755,
+        "soulItem": "Soul of Elderbug"
+      }
+    ],
+    "enemies": [
+      {
+        "id": 84156800,
+        "name": "Enemy: Crawlid",
+        "kind": "enemy",
+        "scene": "Tutorial_01",
+        "mapRoom": "Town",
+        "area": "King's Pass",
+        "transitions": [
+          "Tutorial_01",
+          "Tutorial_01[right1]"
+        ],
+        "objects": [
+          "Crawler 1",
+          "Crawler 2",
+          "Crawler 3",
+          "Crawler Fixed"
+        ],
+        "soulId": 84156850,
+        "soulItem": "Soul of Crawlid"
+      },
+      {
+        "id": 84156801,
+        "name": "Enemy: Vengefly",
+        "kind": "enemy",
+        "scene": "Tutorial_01",
+        "mapRoom": "Town",
+        "area": "King's Pass",
+        "transitions": [
+          "Tutorial_01",
+          "Tutorial_01[right1]"
+        ],
+        "objects": [
+          "Buzzer",
+          "Buzzer 1",
+          "Buzzer 2"
+        ],
+        "soulId": 84156851,
+        "soulItem": "Soul of Vengefly"
+      },
+      {
+        "id": 84156802,
+        "name": "Enemy: Moss Walker",
+        "kind": "enemy",
+        "scene": "Fungus1_01",
+        "mapRoom": "Fungus1_01",
+        "area": "Greenpath",
+        "transitions": [
+          "Fungus1_01[left1]",
+          "Fungus1_01[right1]"
+        ],
+        "objects": [
+          "Moss Walker",
+          "Moss Walker (1)",
+          "Moss Walker (2)",
+          "Moss Walker (3)"
+        ],
+        "soulId": 84156852,
+        "soulItem": "Soul of Moss Walker"
+      },
+      {
+        "id": 84156803,
+        "name": "Enemy: Squit",
+        "kind": "enemy",
+        "scene": "Fungus1_06",
+        "mapRoom": "Fungus1_06",
+        "area": "Greenpath",
+        "transitions": [
+          "Fungus1_06[left1]",
+          "Fungus1_06[bot1]"
+        ],
+        "objects": [
+          "Mosquito",
+          "Mosquito (1)",
+          "Mosquito (2)",
+          "Mosquito (3)"
+        ],
+        "soulId": 84156853,
+        "soulItem": "Soul of Squit"
+      },
+      {
+        "id": 84156804,
+        "name": "Enemy: Sporg",
+        "kind": "enemy",
+        "scene": "Fungus2_08",
+        "mapRoom": "Fungus2_08",
+        "area": "Fungal Wastes",
+        "transitions": [
+          "Fungus2_08[left2]",
+          "Fungus2_08[right1]"
+        ],
+        "objects": [
+          "Mushroom Turret (1)",
+          "Mushroom Turret (2)"
+        ],
+        "soulId": 84156854,
+        "soulItem": "Soul of Sporg"
+      },
+      {
+        "id": 84156805,
+        "name": "Enemy: Mossfly",
+        "kind": "enemy",
+        "scene": "Fungus3_11",
+        "mapRoom": "Fungus3_11",
+        "area": "Queen's Gardens",
+        "transitions": [
+          "Fungus3_11[left2]",
+          "Fungus3_11[right1]"
+        ],
+        "objects": [
+          "Moss Flyer (3)",
+          "Moss Flyer (5)"
+        ],
+        "soulId": 84156855,
+        "soulItem": "Soul of Mossfly"
+      },
+      {
+        "id": 84156806,
+        "name": "Enemy: Hwurmp",
+        "kind": "enemy",
+        "scene": "Waterways_01",
+        "mapRoom": "Waterways_01",
+        "area": "Royal Waterways",
+        "transitions": [
+          "Waterways_01[right1]"
+        ],
+        "objects": [
+          "Inflater",
+          "Inflater (1)",
+          "Inflater (2)",
+          "Inflater (3)",
+          "Inflater (4)"
+        ],
+        "soulId": 84156856,
+        "soulItem": "Soul of Hwurmp"
+      }
     ]
   },
   "silksong": {
@@ -17045,6 +20017,1320 @@
         "act3Only": false,
         "requiresSilkSoar": false,
         "act1Scope": true
+      }
+    ],
+    "benches": [
+      {
+        "id": 84256300,
+        "passId": 84256400,
+        "name": "Bench: Bone Bottom",
+        "item": "Bench Warp Pass: Bone Bottom",
+        "kind": "bench",
+        "scene": "Bonetown",
+        "area": "Bone Bottom",
+        "nodes": [
+          "Room Node: bone-bottom/bone-bottom-town#ground-level"
+        ],
+        "act1Scope": true
+      },
+      {
+        "id": 84256301,
+        "passId": 84256401,
+        "name": "Bench: Bellhart",
+        "item": "Bench Warp Pass: Bellhart",
+        "kind": "bench",
+        "scene": "Belltown",
+        "area": "Bellhart",
+        "nodes": [
+          "Room Node: bellhart/belltown#lower-area"
+        ],
+        "act1Scope": true
+      },
+      {
+        "id": 84256302,
+        "passId": 84256402,
+        "name": "Bench: Songclave",
+        "item": "Bench Warp Pass: Songclave",
+        "kind": "bench",
+        "scene": "Song_Enclave",
+        "area": "Choral Chambers",
+        "nodes": [
+          "Room Node: choral-chambers/songclave#base"
+        ],
+        "act1Scope": false
+      },
+      {
+        "id": 84256303,
+        "passId": 84256403,
+        "name": "Bench: The Slab",
+        "item": "Bench Warp Pass: The Slab",
+        "kind": "bench",
+        "scene": "Slab_06",
+        "area": "The Slab",
+        "nodes": [
+          "Room Node: the-slab/slab-bellway#bench"
+        ],
+        "act1Scope": false
+      },
+      {
+        "id": 84256304,
+        "passId": 84256404,
+        "name": "Bench: Wisp Thicket",
+        "item": "Bench Warp Pass: Wisp Thicket",
+        "kind": "bench",
+        "scene": "Wisp_04",
+        "area": "Greymoor",
+        "nodes": [
+          "Room Node: wisp-thicket/wisp-thicket-bench#bench"
+        ],
+        "act1Scope": false
+      },
+      {
+        "id": 84256305,
+        "passId": 84256405,
+        "name": "Bench: Sinner's Road",
+        "item": "Bench Warp Pass: Sinner's Road",
+        "kind": "bench",
+        "scene": "Dust_10",
+        "area": "Sinner's Road",
+        "nodes": [
+          "Room Node: sinner-s-road/sinner-s-road-bench#bench"
+        ],
+        "act1Scope": true
+      },
+      {
+        "id": 84256306,
+        "passId": 84256406,
+        "name": "Bench: Cogwork Core",
+        "item": "Bench Warp Pass: Cogwork Core",
+        "kind": "bench",
+        "scene": "Cog_Bench",
+        "area": "Cogwork Core",
+        "nodes": [
+          "Room Node: cogwork-core/cogwork-core-bench-map#bench"
+        ],
+        "act1Scope": false
+      },
+      {
+        "id": 84256307,
+        "passId": 84256407,
+        "name": "Bench: Whispering Vaults",
+        "item": "Bench Warp Pass: Whispering Vaults",
+        "kind": "bench",
+        "scene": "Library_08",
+        "area": "Whispering Vaults",
+        "nodes": [
+          "Room Node: whispering-vaults/whispering-vaults-bench#bench-room"
+        ],
+        "act1Scope": false
+      },
+      {
+        "id": 84256308,
+        "passId": 84256408,
+        "name": "Bench: Bilewater East",
+        "item": "Bench Warp Pass: Bilewater East",
+        "kind": "bench",
+        "scene": "Shadow_08",
+        "area": "Bilewater",
+        "nodes": [
+          "Room Node: bilewater/bilewater-east-bench#bench-room"
+        ],
+        "act1Scope": false
+      },
+      {
+        "id": 84256309,
+        "passId": 84256409,
+        "name": "Bench: Exhaust Organ",
+        "item": "Bench Warp Pass: Exhaust Organ",
+        "kind": "bench",
+        "scene": "Organ_01",
+        "area": "Bilewater",
+        "nodes": [
+          "Room Node: bilewater/exhaust-organ-interior#bench-room"
+        ],
+        "act1Scope": false
+      },
+      {
+        "id": 84256310,
+        "passId": 84256410,
+        "name": "Bench: Slab Arena",
+        "item": "Bench Warp Pass: Slab Arena",
+        "kind": "bench",
+        "scene": "Slab_16",
+        "area": "The Slab",
+        "nodes": [
+          "Room Node: the-slab/slab-arena#bench"
+        ],
+        "act1Scope": false
+      },
+      {
+        "id": 84256311,
+        "passId": 84256411,
+        "name": "Bench: Ruined Chapel",
+        "item": "Bench Warp Pass: Ruined Chapel",
+        "kind": "bench",
+        "scene": "Tut_03",
+        "area": "Moss Grotto",
+        "nodes": [
+          "Room Node: moss-grotto/ruined-chapel#bench-spot"
+        ],
+        "act1Scope": true
+      },
+      {
+        "id": 84256312,
+        "passId": 84256412,
+        "name": "Bench: Ruined Chapel Interior",
+        "item": "Bench Warp Pass: Ruined Chapel Interior",
+        "kind": "bench",
+        "scene": "Tut_04",
+        "area": "Moss Grotto",
+        "nodes": [
+          "Room Node: moss-grotto/ruined-chapel-interior#ritual-chamber"
+        ],
+        "act1Scope": true
+      },
+      {
+        "id": 84256313,
+        "passId": 84256413,
+        "name": "Bench: Mosshome Druid",
+        "item": "Bench Warp Pass: Mosshome Druid",
+        "kind": "bench",
+        "scene": "Mosstown_02c",
+        "area": "Bone Bottom",
+        "nodes": [
+          "Room Node: bone-bottom/mosshome-druid#room"
+        ],
+        "act1Scope": true
+      },
+      {
+        "id": 84256314,
+        "passId": 84256414,
+        "name": "Bench: The Marrow Bell Bench",
+        "item": "Bench Warp Pass: The Marrow Bell Bench",
+        "kind": "bench",
+        "scene": "Bone_01c",
+        "area": "The Marrow",
+        "nodes": [
+          "Room Node: the-marrow/the-marrow-bell-bench#bell-bench"
+        ],
+        "act1Scope": true
+      },
+      {
+        "id": 84256315,
+        "passId": 84256415,
+        "name": "Bench: The Marrow Map Shop",
+        "item": "Bench Warp Pass: The Marrow Map Shop",
+        "kind": "bench",
+        "scene": "Bone_04",
+        "area": "The Marrow",
+        "nodes": [
+          "Room Node: the-marrow/the-marrow-map-shop#bench-spot"
+        ],
+        "act1Scope": true
+      },
+      {
+        "id": 84256316,
+        "passId": 84256416,
+        "name": "Bench: The Marrow Bellshrine",
+        "item": "Bench Warp Pass: The Marrow Bellshrine",
+        "kind": "bench",
+        "scene": "Bellshrine",
+        "area": "The Marrow",
+        "nodes": [
+          "Room Node: the-marrow/the-marrow-bellshrine#room"
+        ],
+        "act1Scope": true
+      },
+      {
+        "id": 84256317,
+        "passId": 84256417,
+        "name": "Bench: The Marrow Jail",
+        "item": "Bench Warp Pass: The Marrow Jail",
+        "kind": "bench",
+        "scene": "Bone_12",
+        "area": "The Marrow",
+        "nodes": [
+          "Room Node: the-marrow/the-marrow-jail#ground-floor"
+        ],
+        "act1Scope": true
+      },
+      {
+        "id": 84256318,
+        "passId": 84256418,
+        "name": "Bench: Weavenest Atla Bench",
+        "item": "Bench Warp Pass: Weavenest Atla Bench",
+        "kind": "bench",
+        "scene": "Weave_07",
+        "area": "Weavenest Atla",
+        "nodes": [
+          "Room Node: weavenest-atla/weavenest-atla-bench#bench-area"
+        ],
+        "act1Scope": true
+      },
+      {
+        "id": 84256319,
+        "passId": 84256419,
+        "name": "Bench: Wormways Laboratory",
+        "item": "Bench Warp Pass: Wormways Laboratory",
+        "kind": "bench",
+        "scene": "Crawl_08",
+        "area": "Wormways",
+        "nodes": [
+          "Room Node: wormways/wormways-laboratory#zyolotl-lab"
+        ],
+        "act1Scope": true
+      },
+      {
+        "id": 84256320,
+        "passId": 84256420,
+        "name": "Bench: Deep Docks Bench Shaft",
+        "item": "Bench Warp Pass: Deep Docks Bench Shaft",
+        "kind": "bench",
+        "scene": "Dock_01",
+        "area": "Deep Docks",
+        "nodes": [
+          "Room Node: deep-docks/deep-docks-bench-shaft#room"
+        ],
+        "act1Scope": true
+      },
+      {
+        "id": 84256321,
+        "passId": 84256421,
+        "name": "Bench: Deep Docks Bellshrine",
+        "item": "Bench Warp Pass: Deep Docks Bellshrine",
+        "kind": "bench",
+        "scene": "Bellshrine_05",
+        "area": "Deep Docks",
+        "nodes": [
+          "Room Node: deep-docks/deep-docks-bellshrine#room"
+        ],
+        "act1Scope": true
+      },
+      {
+        "id": 84256322,
+        "passId": 84256422,
+        "name": "Bench: Deep Docks Forge",
+        "item": "Bench Warp Pass: Deep Docks Forge",
+        "kind": "bench",
+        "scene": "Room_Forge",
+        "area": "Deep Docks",
+        "nodes": [
+          "Room Node: deep-docks/deep-docks-forge#forge-daughter"
+        ],
+        "act1Scope": true
+      },
+      {
+        "id": 84256323,
+        "passId": 84256423,
+        "name": "Bench: Deep Docks Church",
+        "item": "Bench Warp Pass: Deep Docks Church",
+        "kind": "bench",
+        "scene": "Dock_06_Church",
+        "area": "Deep Docks",
+        "nodes": [
+          "Room Node: deep-docks/deep-docks-church#bottom"
+        ],
+        "act1Scope": true
+      },
+      {
+        "id": 84256324,
+        "passId": 84256424,
+        "name": "Bench: Deep Docks Sauna",
+        "item": "Bench Warp Pass: Deep Docks Sauna",
+        "kind": "bench",
+        "scene": "Dock_10",
+        "area": "Deep Docks",
+        "nodes": [
+          "Room Node: deep-docks/deep-docks-sauna#room"
+        ],
+        "act1Scope": true
+      },
+      {
+        "id": 84256325,
+        "passId": 84256425,
+        "name": "Bench: Deep Docks Diving Bell Interior",
+        "item": "Bench Warp Pass: Deep Docks Diving Bell Interior",
+        "kind": "bench",
+        "scene": "Room_Diving_Bell",
+        "area": "Deep Docks",
+        "nodes": [
+          "Room Node: deep-docks/deep-docks-diving-bell-interior#room"
+        ],
+        "act1Scope": true
+      },
+      {
+        "id": 84256326,
+        "passId": 84256426,
+        "name": "Bench: Pilgrim's Rest",
+        "item": "Bench Warp Pass: Pilgrim's Rest",
+        "kind": "bench",
+        "scene": "Bone_East_10_Room",
+        "area": "Far Fields",
+        "nodes": [
+          "Room Node: far-fields/far-fields-pilgrims-rest-shop#mort-is-in-the-shop"
+        ],
+        "act1Scope": true
+      },
+      {
+        "id": 84256327,
+        "passId": 84256427,
+        "name": "Bench: Far Fields Pinstress Hut Interior",
+        "item": "Bench Warp Pass: Far Fields Pinstress Hut Interior",
+        "kind": "bench",
+        "scene": "Bone_East_Umbrella",
+        "area": "Far Fields",
+        "nodes": [
+          "Room Node: far-fields/far-fields-pinstress-hut-interior#room"
+        ],
+        "act1Scope": true
+      },
+      {
+        "id": 84256328,
+        "passId": 84256428,
+        "name": "Bench: Far Fields Bellway",
+        "item": "Bench Warp Pass: Far Fields Bellway",
+        "kind": "bench",
+        "scene": "Bellway_03",
+        "area": "Far Fields",
+        "nodes": [
+          "Room Node: far-fields/far-fields-bellway#bellway"
+        ],
+        "act1Scope": true
+      },
+      {
+        "id": 84256329,
+        "passId": 84256429,
+        "name": "Bench: Far Fields Deep Docks Loopback",
+        "item": "Bench Warp Pass: Far Fields Deep Docks Loopback",
+        "kind": "bench",
+        "scene": "Bone_East_15",
+        "area": "Far Fields",
+        "nodes": [
+          "Room Node: far-fields/far-fields-dock-loopback#dock-fields-bell-crossing-shrine"
+        ],
+        "act1Scope": true
+      },
+      {
+        "id": 84256330,
+        "passId": 84256430,
+        "name": "Bench: Weavenest Cindril",
+        "item": "Bench Warp Pass: Weavenest Cindril",
+        "kind": "bench",
+        "scene": "Bone_East_Weavehome",
+        "area": "Far Fields",
+        "nodes": [
+          "Room Node: far-fields/weavenest-cindril#entrance"
+        ],
+        "act1Scope": true
+      },
+      {
+        "id": 84256331,
+        "passId": 84256431,
+        "name": "Bench: Far Fields Deep Fort",
+        "item": "Bench Warp Pass: Far Fields Deep Fort",
+        "kind": "bench",
+        "scene": "Bone_East_27",
+        "area": "Far Fields",
+        "nodes": [
+          "Room Node: far-fields/far-fields-deep-bench#bench-area"
+        ],
+        "act1Scope": true
+      },
+      {
+        "id": 84256332,
+        "passId": 84256432,
+        "name": "Bench: Shellwood Bellshrine",
+        "item": "Bench Warp Pass: Shellwood Bellshrine",
+        "kind": "bench",
+        "scene": "Bellshrine_03",
+        "area": "Shellwood",
+        "nodes": [
+          "Room Node: shellwood/shellwood-bellshrine#room"
+        ],
+        "act1Scope": true
+      },
+      {
+        "id": 84256333,
+        "passId": 84256433,
+        "name": "Bench: Greyroot Basement",
+        "item": "Bench Warp Pass: Greyroot Basement",
+        "kind": "bench",
+        "scene": "Mosstown_03",
+        "area": "Shellwood",
+        "nodes": [
+          "Room Node: shellwood/shellwood-diddy-basement-tall-room#bottom"
+        ],
+        "act1Scope": true
+      },
+      {
+        "id": 84256334,
+        "passId": 84256434,
+        "name": "Bench: Shellwood Lower Toll",
+        "item": "Bench Warp Pass: Shellwood Lower Toll",
+        "kind": "bench",
+        "scene": "Shellwood_08c",
+        "area": "Shellwood",
+        "nodes": [
+          "Room Node: shellwood/shellwood-lower-toll-bench#room"
+        ],
+        "act1Scope": true
+      },
+      {
+        "id": 84256335,
+        "passId": 84256435,
+        "name": "Bench: Sister Splinter Approach",
+        "item": "Bench Warp Pass: Sister Splinter Approach",
+        "kind": "bench",
+        "scene": "Shellwood_01b",
+        "area": "Shellwood",
+        "nodes": [
+          "Room Node: shellwood/shellwood-sister-splinter-bench#above-arena"
+        ],
+        "act1Scope": true
+      },
+      {
+        "id": 84256336,
+        "passId": 84256436,
+        "name": "Bench: Greymoor Bellshrine",
+        "item": "Bench Warp Pass: Greymoor Bellshrine",
+        "kind": "bench",
+        "scene": "Bellshrine_02",
+        "area": "Greymoor",
+        "nodes": [
+          "Room Node: greymoor/greymoor-bellshrine#room"
+        ],
+        "act1Scope": true
+      },
+      {
+        "id": 84256337,
+        "passId": 84256437,
+        "name": "Bench: Greymoor East Bellshrine Room",
+        "item": "Bench Warp Pass: Greymoor East Bellshrine Room",
+        "kind": "bench",
+        "scene": "Greymoor_02",
+        "area": "Greymoor",
+        "nodes": [
+          "Room Node: greymoor/greymoor-east-bellshrine-room#lower-section-right"
+        ],
+        "act1Scope": true
+      },
+      {
+        "id": 84256338,
+        "passId": 84256438,
+        "name": "Bench: Halfway Home",
+        "item": "Bench Warp Pass: Halfway Home",
+        "kind": "bench",
+        "scene": "Halfway_01",
+        "area": "Greymoor",
+        "nodes": [
+          "Room Node: greymoor/greymoor-halfway-home#room"
+        ],
+        "act1Scope": true
+      },
+      {
+        "id": 84256339,
+        "passId": 84256439,
+        "name": "Bench: Dead Verdania",
+        "item": "Bench Warp Pass: Dead Verdania",
+        "kind": "bench",
+        "scene": "Clover_20",
+        "area": "Verdania",
+        "nodes": [
+          "Room Node: verdania/dead-verdania-bench#bench"
+        ],
+        "act1Scope": false,
+        "act3Only": true
+      },
+      {
+        "id": 84256340,
+        "passId": 84256440,
+        "name": "Bench: Blasted Steps Bellway",
+        "item": "Bench Warp Pass: Blasted Steps Bellway",
+        "kind": "bench",
+        "scene": "Bellway_08",
+        "area": "Blasted Steps",
+        "nodes": [
+          "Room Node: blasted-steps/blasted-steps-bellway#room"
+        ],
+        "act1Scope": true
+      },
+      {
+        "id": 84256341,
+        "passId": 84256441,
+        "name": "Bench: Blasted Steps Toll Bench Bottom",
+        "item": "Bench Warp Pass: Blasted Steps Toll Bench Bottom",
+        "kind": "bench",
+        "scene": "Coral_02",
+        "area": "Blasted Steps",
+        "nodes": [
+          "Room Node: blasted-steps/blasted-steps-toll-bench-bottom#bottom-right"
+        ],
+        "act1Scope": true
+      },
+      {
+        "id": 84256342,
+        "passId": 84256442,
+        "name": "Bench: Windy Pinstress Room",
+        "item": "Bench Warp Pass: Windy Pinstress Room",
+        "kind": "bench",
+        "scene": "Room_Pinstress",
+        "area": "Blasted Steps",
+        "nodes": [
+          "Room Node: blasted-steps/windy-pinstress-room#room"
+        ],
+        "act1Scope": true
+      },
+      {
+        "id": 84256343,
+        "passId": 84256443,
+        "name": "Bench: Sinner's Road Styx Room",
+        "item": "Bench Warp Pass: Sinner's Road Styx Room",
+        "kind": "bench",
+        "scene": "Dust_11",
+        "area": "Sinner's Road",
+        "nodes": [
+          "Room Node: sinner-s-road/sinner-s-road-styx-room#right"
+        ],
+        "act1Scope": true
+      },
+      {
+        "id": 84256344,
+        "passId": 84256444,
+        "name": "Bench: Mist Entrance",
+        "item": "Bench Warp Pass: Mist Entrance",
+        "kind": "bench",
+        "scene": "Dust_Maze_09_entrance",
+        "area": "The Mist",
+        "nodes": [
+          "Room Node: the-mist/mist-entrance#room"
+        ],
+        "act1Scope": false
+      },
+      {
+        "id": 84256345,
+        "passId": 84256445,
+        "name": "Bench: Underworks Twelfth Architect",
+        "item": "Bench Warp Pass: Underworks Twelfth Architect",
+        "kind": "bench",
+        "scene": "Under_17",
+        "area": "Underworks",
+        "nodes": [
+          "Room Node: underworks/underworks-twelfth-architect#ground-floor-west"
+        ],
+        "act1Scope": false
+      },
+      {
+        "id": 84256346,
+        "passId": 84256446,
+        "name": "Bench: Broken Elevator",
+        "item": "Bench Warp Pass: Broken Elevator",
+        "kind": "bench",
+        "scene": "Under_01b",
+        "area": "Underworks",
+        "nodes": [
+          "Room Node: underworks/broken-elevator#room"
+        ],
+        "act1Scope": false
+      },
+      {
+        "id": 84256347,
+        "passId": 84256447,
+        "name": "Bench: Confession Toll",
+        "item": "Bench Warp Pass: Confession Toll",
+        "kind": "bench",
+        "scene": "Under_08",
+        "area": "Underworks",
+        "nodes": [
+          "Room Node: underworks/confession-toll#base"
+        ],
+        "act1Scope": false
+      },
+      {
+        "id": 84256348,
+        "passId": 84256448,
+        "name": "Bench: High Halls Entrance",
+        "item": "Bench Warp Pass: High Halls Entrance",
+        "kind": "bench",
+        "scene": "Hang_01",
+        "area": "Choral Chambers",
+        "nodes": [
+          "Room Node: choral-chambers/high-halls-entrance#room"
+        ],
+        "act1Scope": false
+      },
+      {
+        "id": 84256349,
+        "passId": 84256449,
+        "name": "Bench: Songclave Bellshrine",
+        "item": "Bench Warp Pass: Songclave Bellshrine",
+        "kind": "bench",
+        "scene": "Bellshrine_Enclave",
+        "area": "Choral Chambers",
+        "nodes": [
+          "Room Node: choral-chambers/bellshrine-enclave#room"
+        ],
+        "act1Scope": false
+      },
+      {
+        "id": 84256350,
+        "passId": 84256450,
+        "name": "Bench: Choral Chambers Spa",
+        "item": "Bench Warp Pass: Choral Chambers Spa",
+        "kind": "bench",
+        "scene": "Song_10",
+        "area": "Choral Chambers",
+        "nodes": [
+          "Room Node: choral-chambers/choral-chambers-spa#high-showers"
+        ],
+        "act1Scope": false
+      },
+      {
+        "id": 84256351,
+        "passId": 84256451,
+        "name": "Bench: Choral Chambers Below Dining",
+        "item": "Bench Warp Pass: Choral Chambers Below Dining",
+        "kind": "bench",
+        "scene": "Song_18",
+        "area": "Choral Chambers",
+        "nodes": [
+          "Room Node: choral-chambers/choral-chambers-below-dining#top"
+        ],
+        "act1Scope": false
+      },
+      {
+        "id": 84256352,
+        "passId": 84256452,
+        "name": "Bench: Choral Chambers Ventrica Room",
+        "item": "Bench Warp Pass: Choral Chambers Ventrica Room",
+        "kind": "bench",
+        "scene": "Song_01b",
+        "area": "Choral Chambers",
+        "nodes": [
+          "Room Node: choral-chambers/choral-chambers-ventrica-room#ventrica"
+        ],
+        "act1Scope": false
+      },
+      {
+        "id": 84256353,
+        "passId": 84256453,
+        "name": "Bench: Choral Chambers Underworks Entrance",
+        "item": "Bench Warp Pass: Choral Chambers Underworks Entrance",
+        "kind": "bench",
+        "scene": "Under_07b",
+        "area": "Choral Chambers",
+        "nodes": [
+          "Room Node: choral-chambers/choral-chambers-outside-underworks#room"
+        ],
+        "act1Scope": false
+      },
+      {
+        "id": 84256354,
+        "passId": 84256454,
+        "name": "Bench: Grand Bellway",
+        "item": "Bench Warp Pass: Grand Bellway",
+        "kind": "bench",
+        "scene": "Bellway_City",
+        "area": "Choral Chambers",
+        "nodes": [
+          "Room Node: choral-chambers/grand-bellway#base"
+        ],
+        "act1Scope": false
+      },
+      {
+        "id": 84256355,
+        "passId": 84256455,
+        "name": "Bench: Vaultkeeper Cauldron Entrance",
+        "item": "Bench Warp Pass: Vaultkeeper Cauldron Entrance",
+        "kind": "bench",
+        "scene": "Library_10",
+        "area": "Whispering Vaults",
+        "nodes": [
+          "Room Node: whispering-vaults/vaultkeeper-cauldron-entrance#right-side"
+        ],
+        "act1Scope": false
+      },
+      {
+        "id": 84256356,
+        "passId": 84256456,
+        "name": "Bench: Whiteward Entrance",
+        "item": "Bench Warp Pass: Whiteward Entrance",
+        "kind": "bench",
+        "scene": "Ward_01",
+        "area": "Whiteward",
+        "nodes": [
+          "Room Node: whiteward/whiteward-entrance#top-third"
+        ],
+        "act1Scope": false
+      },
+      {
+        "id": 84256357,
+        "passId": 84256457,
+        "name": "Bench: High Halls Ventrica",
+        "item": "Bench Warp Pass: High Halls Ventrica",
+        "kind": "bench",
+        "scene": "Hang_06b",
+        "area": "High Halls",
+        "nodes": [
+          "Room Node: high-halls/high-halls-ventrica#room"
+        ],
+        "act1Scope": false
+      },
+      {
+        "id": 84256358,
+        "passId": 84256458,
+        "name": "Bench: Bilewater Bellway",
+        "item": "Bench Warp Pass: Bilewater Bellway",
+        "kind": "bench",
+        "scene": "Bellway_Shadow",
+        "area": "Bilewater",
+        "nodes": [
+          "Room Node: bilewater/bilewater-bellway#room"
+        ],
+        "act1Scope": false
+      },
+      {
+        "id": 84256359,
+        "passId": 84256459,
+        "name": "Bench: Memorium Bench",
+        "item": "Bench Warp Pass: Memorium Bench",
+        "kind": "bench",
+        "scene": "Arborium_04",
+        "area": "Memorium",
+        "nodes": [
+          "Room Node: memorium/memorium-bench#post-wall"
+        ],
+        "act1Scope": false
+      },
+      {
+        "id": 84256360,
+        "passId": 84256460,
+        "name": "Bench: Slab Grindle",
+        "item": "Bench Warp Pass: Slab Grindle",
+        "kind": "bench",
+        "scene": "Slab_20",
+        "area": "The Slab",
+        "nodes": [
+          "Room Node: the-slab/slab-grindle#room"
+        ],
+        "act1Scope": false
+      },
+      {
+        "id": 84256361,
+        "passId": 84256461,
+        "name": "Bench: Mount Fay Bench Toll",
+        "item": "Bench Warp Pass: Mount Fay Bench Toll",
+        "kind": "bench",
+        "scene": "Bellway_Peak",
+        "area": "Mount Fay",
+        "nodes": [
+          "Room Node: mount-fay/mount-fay-bench-toll#lower-area"
+        ],
+        "act1Scope": false
+      },
+      {
+        "id": 84256362,
+        "passId": 84256462,
+        "name": "Bench: Mount Fay Peak Bench",
+        "item": "Bench Warp Pass: Mount Fay Peak Bench",
+        "kind": "bench",
+        "scene": "Peak_12",
+        "area": "Mount Fay",
+        "nodes": [
+          "Room Node: mount-fay/mount-fay-peak-bench#room"
+        ],
+        "act1Scope": false
+      },
+      {
+        "id": 84256363,
+        "passId": 84256463,
+        "name": "Bench: Mount Fay Right Side Middle Room",
+        "item": "Bench Warp Pass: Mount Fay Right Side Middle Room",
+        "kind": "bench",
+        "scene": "Peak_07",
+        "area": "Mount Fay",
+        "nodes": [
+          "Room Node: mount-fay/mount-fay-right-side-middle-room#bottom"
+        ],
+        "act1Scope": false
+      },
+      {
+        "id": 84256364,
+        "passId": 84256464,
+        "name": "Bench: Mount Fay Shakra",
+        "item": "Bench Warp Pass: Mount Fay Shakra",
+        "kind": "bench",
+        "scene": "Peak_02",
+        "area": "Mount Fay",
+        "nodes": [
+          "Room Node: mount-fay/mount-fay-shakra#shakra"
+        ],
+        "act1Scope": false
+      },
+      {
+        "id": 84256365,
+        "passId": 84256465,
+        "name": "Bench: Coral Tower",
+        "item": "Bench Warp Pass: Coral Tower",
+        "kind": "bench",
+        "scene": "Coral_Tower_01",
+        "area": "Sands of Karak",
+        "nodes": [
+          "Room Node: sands-of-karak/coral-tower#bench"
+        ],
+        "act1Scope": false
+      },
+      {
+        "id": 84256366,
+        "passId": 84256466,
+        "name": "Bench: Sands of Karak Bellshrine",
+        "item": "Bench Warp Pass: Sands of Karak Bellshrine",
+        "kind": "bench",
+        "scene": "Bellshrine_Coral",
+        "area": "Sands of Karak",
+        "nodes": [
+          "Room Node: sands-of-karak/sands-of-karak-bellshrine#room"
+        ],
+        "act1Scope": false
+      },
+      {
+        "id": 84256367,
+        "passId": 84256467,
+        "name": "Bench: Huntress",
+        "item": "Bench Warp Pass: Huntress",
+        "kind": "bench",
+        "scene": "Room_Huntress",
+        "area": "Putrified Ducts",
+        "nodes": [
+          "Room Node: putrified-ducts/huntress#room"
+        ],
+        "act1Scope": false
+      },
+      {
+        "id": 84256368,
+        "passId": 84256468,
+        "name": "Bench: Putrified Ducts Bellway",
+        "item": "Bench Warp Pass: Putrified Ducts Bellway",
+        "kind": "bench",
+        "scene": "Bellway_Aqueduct",
+        "area": "Putrified Ducts",
+        "nodes": [
+          "Room Node: putrified-ducts/putrified-ducts-bellway#bellway"
+        ],
+        "act1Scope": false
+      },
+      {
+        "id": 84256369,
+        "passId": 84256469,
+        "name": "Bench: Terminus",
+        "item": "Bench Warp Pass: Terminus",
+        "kind": "bench",
+        "scene": "Tube_Hub",
+        "area": "The Cradle",
+        "nodes": [
+          "Room Node: the-cradle/terminus-ventrica#ventricas"
+        ],
+        "act1Scope": false
+      },
+      {
+        "id": 84256370,
+        "passId": 84256470,
+        "name": "Bench: Cradle Path of Pain",
+        "item": "Bench Warp Pass: Cradle Path of Pain",
+        "kind": "bench",
+        "scene": "Cradle_Destroyed_Challenge_Bench",
+        "area": "The Cradle",
+        "nodes": [
+          "Room Node: the-cradle/path-of-pain-bench#bench"
+        ],
+        "act1Scope": false,
+        "act3Only": true
+      },
+      {
+        "id": 84256371,
+        "passId": 84256471,
+        "name": "Bench: Abyss Final Bench",
+        "item": "Bench Warp Pass: Abyss Final Bench",
+        "kind": "bench",
+        "scene": "Abyss_12",
+        "area": "The Abyss",
+        "nodes": [
+          "Room Node: the-abyss/abyss-final-bench#room"
+        ],
+        "act1Scope": false,
+        "act3Only": true
+      }
+    ],
+    "doors": [
+      {
+        "id": 84256500,
+        "name": "Key Door: Wormways",
+        "kind": "door",
+        "scene": "Crawl_02",
+        "area": "Wormways",
+        "nodes": [
+          "Room Node: wormways/wormways-shaft#entrance-tunnel"
+        ],
+        "key": "Simple Key (Wormways)",
+        "act1Scope": true
+      },
+      {
+        "id": 84256501,
+        "name": "Key Door: Deep Docks",
+        "kind": "door",
+        "scene": "Room_Forge",
+        "area": "Deep Docks",
+        "nodes": [
+          "Room Node: deep-docks/deep-docks-forge#forge-daughter"
+        ],
+        "key": "Simple Key (Deep Docks)",
+        "act1Scope": true
+      },
+      {
+        "id": 84256502,
+        "name": "Key Door: Green Prince",
+        "kind": "door",
+        "scene": "Dust_02",
+        "area": "Sinner's Road",
+        "nodes": [
+          "Room Node: sinner-s-road/sinner-s-road-vertical-hall-west#green-cell"
+        ],
+        "key": "Simple Key (Green Prince)",
+        "act1Scope": true
+      },
+      {
+        "id": 84256503,
+        "name": "Key Door: Rosary Bank",
+        "kind": "door",
+        "scene": "Hang_06",
+        "area": "High Halls",
+        "nodes": [
+          "Room Node: high-halls/high-halls-vault#bank"
+        ],
+        "key": "Simple Key (Rosary Bank)",
+        "act1Scope": false
+      },
+      {
+        "id": 84256504,
+        "name": "Key Door: Bellhome",
+        "kind": "door",
+        "scene": "Belltown",
+        "area": "Bellhart",
+        "nodes": [
+          "Room Node: bellhart/belltown#upper-area"
+        ],
+        "act1Scope": true,
+        "objectName": "Door Lock",
+        "x": 60.78,
+        "y": 40.14,
+        "roomEvent": "Room Event: event:mapper/934e6a4c-212a-4a42-9c9e-98a71e9b60e5"
+      },
+      {
+        "id": 84256505,
+        "name": "Key Door: Diving Bell",
+        "kind": "door",
+        "scene": "Dock_12",
+        "area": "Deep Docks",
+        "nodes": [
+          "Room Node: deep-docks/deep-docks-diving-bell-room#diving-bell-platform"
+        ],
+        "act1Scope": false,
+        "objectName": "lock",
+        "x": 30.35,
+        "y": 29.38,
+        "key": "Diving Bell Key",
+        "keyOption": "diving_bell_key_randomization",
+        "act3Only": true,
+        "roomEvent": "Room Event: event:mapper/reviewed:dark-below-accepted"
+      },
+      {
+        "id": 84256506,
+        "name": "Key Door: Architect Shrine",
+        "kind": "door",
+        "scene": "Under_17",
+        "area": "Underworks",
+        "nodes": [
+          "Room Node: underworks/underworks-twelfth-architect#second-floor"
+        ],
+        "act1Scope": false,
+        "objectName": "Architect Shrine Door",
+        "x": 26.29,
+        "y": 36.08,
+        "key": "Architect's Key"
+      },
+      {
+        "id": 84256507,
+        "name": "Key Door: Whiteward Elevator",
+        "kind": "door",
+        "scene": "Ward_01",
+        "area": "Whiteward",
+        "nodes": [
+          "Room Node: whiteward/whiteward-entrance#top-third"
+        ],
+        "act1Scope": false,
+        "objectName": "key_machine",
+        "x": 29.25,
+        "y": 97.939,
+        "key": "White Key"
+      },
+      {
+        "id": 84256508,
+        "name": "Key Door: Whiteward Surgery Hatch",
+        "kind": "door",
+        "scene": "Ward_02",
+        "area": "Whiteward",
+        "nodes": [
+          "Room Node: whiteward/whiteward-unravelled-arena-room#surgery-tables-left"
+        ],
+        "act1Scope": false,
+        "objectName": "lock_machine",
+        "x": 41.52,
+        "y": 60.594,
+        "key": "Surgeon's Key"
+      },
+      {
+        "id": 84256509,
+        "name": "Key Door: Slab Apostate Cell",
+        "kind": "door",
+        "scene": "Slab_03",
+        "area": "The Slab",
+        "nodes": [
+          "Room Node: the-slab/slab-cell#why2",
+          "Room Node: the-slab/slab-cell#why1"
+        ],
+        "objects": [
+          "Slab Lock (1)"
+        ],
+        "x": 27.03,
+        "y": 245.23,
+        "key": "Key of Apostate",
+        "act1Scope": false
+      },
+      {
+        "id": 84256510,
+        "name": "Key Door: Slab Upper Bridge",
+        "kind": "door",
+        "scene": "Slab_03",
+        "area": "The Slab",
+        "nodes": [
+          "Room Node: the-slab/slab-cell#bridge-upper",
+          "Room Node: the-slab/slab-cell#bridge-upper-internal"
+        ],
+        "objects": [
+          "Slab Lock"
+        ],
+        "x": 20.7,
+        "y": 152.2,
+        "key": "Key of Heretic",
+        "act1Scope": false
+      },
+      {
+        "id": 84256511,
+        "name": "Key Door: Slab Flea Passage",
+        "kind": "door",
+        "scene": "Slab_03",
+        "area": "The Slab",
+        "nodes": [
+          "Room Node: the-slab/slab-cell#flea2"
+        ],
+        "objects": [
+          "Slab Lock (2)"
+        ],
+        "x": 1.94,
+        "y": 81.23,
+        "key": "Key of Apostate",
+        "act1Scope": false
+      },
+      {
+        "id": 84256512,
+        "name": "Key Door: Slab Cavern Passage",
+        "kind": "door",
+        "scene": "Slab_03",
+        "area": "The Slab",
+        "nodes": [
+          "Room Node: the-slab/slab-cell#cavern"
+        ],
+        "objects": [
+          "Slab Lock (3)"
+        ],
+        "x": 35.53,
+        "y": 92.05,
+        "key": "Key of Heretic",
+        "act1Scope": false
+      },
+      {
+        "id": 84256513,
+        "name": "Key Door: Slab First Sinner Antechamber",
+        "kind": "door",
+        "scene": "Slab_03",
+        "area": "The Slab",
+        "nodes": [
+          "Room Node: the-slab/slab-cell#prelude1",
+          "Room Node: the-slab/slab-cell#prelude2"
+        ],
+        "objects": [
+          "Slab Lock (4)"
+        ],
+        "x": 27.24,
+        "y": 49.32,
+        "key": "Key of Heretic",
+        "act1Scope": false
+      },
+      {
+        "id": 84256514,
+        "name": "Key Door: Slab Lower Flea Passage",
+        "kind": "door",
+        "scene": "Slab_05",
+        "area": "The Slab",
+        "nodes": [
+          "Room Node: the-slab/slab-infleatween-bottom#middle"
+        ],
+        "objects": [
+          "Slab Lock (2)"
+        ],
+        "x": 97.01,
+        "y": 10.27,
+        "key": "Key of Apostate",
+        "act1Scope": false
+      },
+      {
+        "id": 84256515,
+        "name": "Key Door: Slab Indolent Cell",
+        "kind": "door",
+        "scene": "Slab_14",
+        "area": "The Slab",
+        "nodes": [
+          "Room Node: the-slab/slab-indolent-room#left",
+          "Room Node: the-slab/slab-indolent-room#right"
+        ],
+        "objects": [
+          "Slab Lock L",
+          "Slab Lock R"
+        ],
+        "x": 81.4,
+        "y": 4.39,
+        "key": "Key of Indolent",
+        "act1Scope": false
+      },
+      {
+        "id": 84256516,
+        "name": "Key Door: Slab Chilly Prison",
+        "kind": "door",
+        "scene": "Slab_15",
+        "area": "The Slab",
+        "nodes": [
+          "Room Node: the-slab/slab-chilly-prison#left",
+          "Room Node: the-slab/slab-chilly-prison#right"
+        ],
+        "objects": [
+          "Slab Lock (2)",
+          "Slab Lock (1)"
+        ],
+        "x": 80.54,
+        "y": 4.39,
+        "key": "Key of Indolent",
+        "act1Scope": false
+      },
+      {
+        "id": 84256517,
+        "name": "Key Door: Slab Arena Passage",
+        "kind": "door",
+        "scene": "Slab_16",
+        "area": "The Slab",
+        "nodes": [
+          "Room Node: the-slab/slab-arena#mid",
+          "Room Node: the-slab/slab-arena#right-entrance"
+        ],
+        "objects": [
+          "Slab Lock (1)",
+          "Slab Lock (2)"
+        ],
+        "x": 81.12,
+        "y": 20.39,
+        "key": "Key of Heretic",
+        "act1Scope": false
+      },
+      {
+        "id": 84256518,
+        "name": "Key Door: Slab Shaft Cell",
+        "kind": "door",
+        "scene": "Slab_21",
+        "area": "The Slab",
+        "nodes": [
+          "Room Node: the-slab/slab-shaft#mid"
+        ],
+        "objects": [
+          "Slab Lock"
+        ],
+        "x": -31.01,
+        "y": 105.22,
+        "key": "Key of Apostate",
+        "act1Scope": false
+      },
+      {
+        "id": 84256519,
+        "name": "Key Door: Slab Cavern Exit",
+        "kind": "door",
+        "scene": "Slab_23",
+        "area": "The Slab",
+        "nodes": [
+          "Room Node: the-slab/slab-cavern-exit#left",
+          "Room Node: the-slab/slab-cavern-exit#arena"
+        ],
+        "objects": [
+          "Slab Lock L"
+        ],
+        "x": 46.3,
+        "y": 10.31,
+        "key": "Key of Indolent",
+        "act1Scope": false
+      }
+    ],
+    "ropes": [
+      {
+        "id": 84256550,
+        "name": "Rope: Mosshome Vine Platform",
+        "kind": "rope",
+        "scene": "Mosstown_02",
+        "area": "Bone Bottom",
+        "nodes": [
+          "Room Node: bone-bottom/mosshome-upper#silkspear-passage"
+        ],
+        "objectName": "Vine Platform",
+        "x": 40.09,
+        "y": 39.14,
+        "act1Scope": true,
+        "act3Only": false
+      },
+      {
+        "id": 84256551,
+        "name": "Rope: Marrow Chain Platform",
+        "kind": "rope",
+        "scene": "Bone_02",
+        "area": "The Marrow",
+        "nodes": [
+          "Room Node: the-marrow/the-marrow-lava-intro#chain-break-spot"
+        ],
+        "objectName": "Chain Drop Platform",
+        "x": 66.698,
+        "y": 28.05,
+        "act1Scope": true,
+        "act3Only": false
+      },
+      {
+        "id": 84256552,
+        "name": "Rope: Nyleth Approach Chain",
+        "kind": "rope",
+        "scene": "Under_27",
+        "area": "Grand Gate",
+        "nodes": [
+          "Room Node: grand-gate/entrance-to-nyleth#entrance-uppper"
+        ],
+        "objectName": "Fall_platform_barrel",
+        "x": 95.51,
+        "y": 73.89,
+        "act1Scope": false,
+        "act3Only": true,
+        "roomEvent": "Room Event: event:mapper/fbf83d7b-98f5-48c2-833b-91a9c2c80be6"
       }
     ]
   }

@@ -173,6 +173,36 @@ def main() -> int:
                 location_rules[entry["name"]] = ["&", *parts]
                 extra_count += 1
 
+        for kind in ("benches", "npcs", "doors"):
+            for entry in extra_data.get("hollow_knight", {}).get(kind, ()):
+                branches = entry.get("alternatives")
+                clauses = ([terms[0] if len(terms) == 1 else ["&", *terms] for terms in branches]
+                           if branches else entry["transitions"])
+                rule = clauses[0] if len(clauses) == 1 else ["|", *clauses]
+                if kind == "npcs" and entry.get("objects"):
+                    rule = ["&", rule, entry["soulItem"]]
+                location_rules[entry["name"]] = rule
+
+        for entry in extra_data.get("hollow_knight", {}).get("enemies", ()):
+            location_rules[entry["name"]] = ["&", ["|", *entry["transitions"]], entry["soulItem"], slash_expr]
+
+        for kind in ("pantheons", "bosses", "statues", "ropes"):
+            for entry in extra_data.get("hollow_knight", {}).get(kind, ()):
+                if branches := entry.get("alternatives"):
+                    location_rules[entry["name"]] = ["|", *(["&", *terms] for terms in branches)]
+                    continue
+                event = entry["event"]
+                if event not in node_rules:
+                    raise ValueError(f"No Hollow Knight logic for victory event {event!r}")
+                if kind == "bosses" and entry.get("objects"):
+                    node_rules[event] = ["&", node_rules[event], ["|", ["opt0", "HKBossSouls"], entry["soulItem"]]]
+                requirements = [event]
+                if kind == "statues":
+                    requirements.append("GG_Workshop")
+                requirements.extend(term if count == 1 else ["gt", term, count - 1]
+                                    for term, count in entry.get("requiredCounts", {}).items())
+                location_rules[entry["name"]] = requirements[0] if len(requirements) == 1 else ["&", *requirements]
+
     payload = {
         "starts": extracted.starts,
         "connectors": connectors,

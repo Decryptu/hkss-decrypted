@@ -6,7 +6,7 @@ using Newtonsoft.Json.Linq;
 namespace HKSS.Core;
 
 /// <summary>
-/// An area in one game that stays closed until a key item from the other game has been received.
+/// An area or encounter that stays closed until its key item has been received.
 /// Mirrored from <c>apworld/hkss/cross_game.py</c> (<c>slot_data["cross_game_seals"]</c>).
 /// </summary>
 public sealed class CrossGameSeal
@@ -35,10 +35,15 @@ public sealed class CrossGameSeal
     /// <summary>The key's name without its game prefix, with Hollow Knight underscores shown as spaces.</summary>
     public string KeyDisplayName => IdSpace.StripPrefix(Key).Replace('_', ' ');
 
-    /// <summary>The world the key comes from (the other game).</summary>
-    public string KeyWorld => ItemRouter.WorldName(Game == GameId.HollowKnight ? GameId.Silksong : GameId.HollowKnight);
+    /// <summary>The world the key is associated with.</summary>
+    public string KeyWorld => ItemRouter.WorldName(IdSpace.GameForId(KeyId) ??
+        (Game == GameId.HollowKnight ? GameId.Silksong : GameId.HollowKnight));
 
-    public string Describe() => $"{Area} needs {KeyDisplayName} from {KeyWorld}";
+    public string Requirement => IdSpace.GameForId(KeyId) == Game
+        ? $"needs {KeyDisplayName}"
+        : $"needs {KeyDisplayName} from {KeyWorld}";
+
+    public string Describe() => $"{Area} {Requirement}";
 }
 
 public sealed class CrossGameSeals

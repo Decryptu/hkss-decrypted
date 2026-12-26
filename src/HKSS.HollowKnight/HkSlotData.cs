@@ -13,7 +13,8 @@ public enum GoalsLookup
     Godhome = 4,
     GodhomeFlower = 5,
     GrubHunt = 6,
-    MAX = GrubHunt,
+    SpellingBee = 7,
+    MAX = SpellingBee,
 }
 
 public enum DeathLinkShadeHandling
@@ -128,6 +129,8 @@ public sealed class HkSlotOptions
     public int RandomCharmCosts { get; set; }
     public int EggShopSlots { get; set; }
     public GoalsLookup Goal { get; set; }
+    public bool HKAlphabetMode { get; set; }
+    public string? HKSpellingBeePhrase { get; set; }
     public bool DeathLink { get; set; }
     public DeathLinkShadeHandling DeathLinkShade { get; set; }
     public bool DeathLinkBreaksFragileCharms { get; set; }

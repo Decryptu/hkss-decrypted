@@ -1,6 +1,7 @@
 // Based on BatAtVideoGames' Silksong Archipelago Randomizer, src/SilksongRandomizer/DirectionalAbilities.cs (MIT)
 #nullable disable
 using HarmonyLib;
+using GlobalEnums;
 using HutongGames.PlayMaker;
 using HutongGames.PlayMaker.Actions;
 using SilksongRandomizer.Patches;
@@ -83,6 +84,22 @@ namespace SilksongRandomizer
 
         internal static bool CanSprint(SaveState state, HeroController hero) =>
             state.canSprint && Sprint(state, InputRight(hero));
+
+        [HarmonyPatch(typeof(HeroController), "Attack", typeof(AttackDirection))]
+        private static class NeedleDirection
+        {
+            private static bool Prefix(HeroController __instance, AttackDirection __0)
+            {
+                SaveState state = SaveState.Instance;
+                if (state?.directionalNeedle != true || __0 == AttackDirection.downward)
+                    return true;
+
+                string item = __0 == AttackDirection.upward
+                    ? "Needle Slash (Up)"
+                    : __instance.cState.facingRight ? "Needle Slash (Right)" : "Needle Slash (Left)";
+                return state.receivedItems.Contains(item);
+            }
+        }
 
         [HarmonyPatch(typeof(HeroController), nameof(HeroController.CanHarpoonDash))]
         private static class HarpoonAvailable

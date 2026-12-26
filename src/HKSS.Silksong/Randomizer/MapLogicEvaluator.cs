@@ -438,7 +438,7 @@ namespace SilksongRandomizer
         )
         {
             var requestedLocations = (locationNames ?? Enumerable.Empty<string>())
-                .Select(LocationSet.GetCanonicalLocationName).ToArray();
+                .Select(LocationSet.GetCanonicalLocationName).ToHashSet(StringComparer.OrdinalIgnoreCase);
             string[] canonicalLocationNames =
                 requestedLocations.Concat(JournalRandomization.MarkerSources
                     .Where(marker => requestedLocations.Contains(marker.Value.Location))

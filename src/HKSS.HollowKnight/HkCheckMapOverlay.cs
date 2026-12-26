@@ -34,6 +34,13 @@ internal sealed class HkCheckMapOverlay : MonoBehaviour
     private static bool _usingMousePointer;
     private static Vector2 _lastMousePos;
     private float _lastMouseMoveTime;
+    private HkMapPinRecord? _selected;
+    private Vector2 _selectedPointer;
+    private int _pinSelectionFrame = -1;
+    private bool _showCompass;
+    private float _nextCompassUpdate;
+    private CheckCompass _compass;
+    private string? _nextCompassExit;
 
     /// <summary>The world-map pointer in screen pixels: the mouse while it moves, the centre crosshair otherwise.</summary>
     internal static Vector2 Pointer => _usingMousePointer
@@ -96,6 +103,11 @@ internal sealed class HkCheckMapOverlay : MonoBehaviour
 
         if (HkCheckMap.IsWorldMapOpen)
         {
+            if (!ApOverlay.IsPanelOpen && !Benchwarp.IsPanelOpen && PlayerOptions.Pressed(Shortcut.CheckCompass))
+            {
+                _showCompass = !_showCompass;
+                _nextCompassUpdate = 0f;
+            }
             Mouse? mouse = Mouse.current;
             if (mouse != null)
             {
@@ -117,6 +129,8 @@ internal sealed class HkCheckMapOverlay : MonoBehaviour
         else
         {
             _usingMousePointer = false;
+            _selected = null;
+            _showCompass = false;
         }
     }
 
@@ -195,6 +209,23 @@ internal sealed class HkCheckMapOverlay : MonoBehaviour
         // The rest only draws: skip the pin search and the logic text on layout and input events.
         if (Event.current.type != EventType.Repaint) return;
 
+        if (_showCompass)
+        {
+            GameManager? game = GameManager.instance;
+            string scene = game?.sceneName ?? string.Empty;
+            bool hasRoom = HkCheckMap.TryGetMapRoom(scene, out Transform room);
+            if (hasRoom && Time.unscaledTime >= _nextCompassUpdate)
+            {
+                _compass = HkCheckMap.FindCompassTarget(room.position, out HkCheckEntry? target);
+                string? exit = target != null && game != null
+                    ? HkCheckMap.LastLogicState?.FirstRouteExit(scene, game.entryGateName, target.RawLocationName, target.Scene)
+                    : null;
+                _nextCompassExit = exit == null ? null : $"Next exit · {exit}";
+                _nextCompassUpdate = Time.unscaledTime + 0.25f;
+            }
+            _compass.Draw(hasRoom, hasRoom ? _nextCompassExit : null);
+        }
+
         Vector2 pointer = Pointer;
 
         if (!_usingMousePointer)
@@ -203,12 +234,18 @@ internal sealed class HkCheckMapOverlay : MonoBehaviour
         }
 
         HkMapPinRecord? hovered = HkCheckMap.FindHoveredPin(hudCam, pointer, 26f);
-        HkCheckMap.SetHoveredPin(hovered);
-
-        if (hovered != null && hovered.Checks.Count > 0)
+        if (_selected != null && (_selected.PinObject == null || !_selected.PinObject.activeInHierarchy))
+            _selected = null;
+        if (PlayerOptions.Pressed(Shortcut.MapPinDetails) && _pinSelectionFrame != Time.frameCount)
         {
-            DrawTooltip(hovered, pointer);
+            _pinSelectionFrame = Time.frameCount;
+            _selected = ReferenceEquals(_selected, hovered) ? null : hovered;
+            _selectedPointer = pointer;
         }
+        HkMapPinRecord? focused = _selected ?? hovered;
+        HkCheckMap.SetHoveredPin(focused);
+        if (focused is { Checks.Count: > 0 })
+            DrawTooltip(focused, _selected != null ? _selectedPointer : pointer);
     }
 
     private void DrawFilterBar()

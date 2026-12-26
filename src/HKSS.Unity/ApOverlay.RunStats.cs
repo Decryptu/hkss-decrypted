@@ -61,6 +61,7 @@ internal sealed partial class ApOverlay
                 ? (s.DoubleSteelSoul ? "Double Steel Soul complete" : "Run complete")
                 : (s.DoubleSteelSoul ? "Double Steel Soul — In progress" : "Run in progress");
         GUILayout.Label(heading, _sectionStyle);
+        if (s.PracticeToolsUsed) GUILayout.Label("Practice tools used", _labelStyle);
         GUILayout.Label($"“{s.Epithet}”", _epithetStyle);
         GUILayout.Space(4f);
 

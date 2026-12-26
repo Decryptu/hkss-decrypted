@@ -81,11 +81,11 @@ local function apply_item(counts, name)
     end
 end
 
--- Scene of a logic node: a transition (Scene[gate]) or a waypoint named after a scene
--- (cross_game._hk_scene_of: exact name, else the longest sealed scene followed by "_").
+-- Transitions carry the exact scene name. Only bare waypoint names use a scene prefix.
 local function node_in(sealed, name)
-    local scene = name:match("^([^%[]+)%[") or name
-    if sealed[scene] then return true end
+    local scene = name:match("^([^%[]+)%[")
+    if scene then return sealed[scene] == true end
+    if sealed[name] then return true end
     for candidate in pairs(sealed) do
         if name:sub(1, #candidate + 1) == candidate .. "_" then return true end
     end

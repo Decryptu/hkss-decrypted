@@ -72,7 +72,22 @@ public static class ItemRouter
         string display = IdSpace.StripPrefix(raw);
         string sender = string.IsNullOrWhiteSpace(senderName) ? "Archipelago" : senderName!;
         bool isShared = CrossGameItems.TryGet(combinedItemId, out CrossGameItem? shared);
-        GameId? owner = isShared ? thisGame : IdSpace.GameForId(combinedItemId);
+        if (ChallengeItems.TryGet(combinedItemId, out ChallengeEffect challenge))
+        {
+            string name = $"Challenge: {ChallengeItems.Describe(challenge)}";
+            if (itemIndex < processedCount)
+                return new RoutedItem(RouteAction.SkipAlreadyProcessed, itemIndex, combinedItemId, null,
+                    thisGame, raw, name, sender, string.Empty);
+            return new RoutedItem(isLiveReceipt ? RouteAction.ApplyLocally : RouteAction.SkipOtherGameBacklog,
+                itemIndex, combinedItemId, null, thisGame, raw, name, sender,
+                isLiveReceipt ? $"Received {name} from {sender}" : string.Empty);
+        }
+
+        string? hollowKnightTrap = IdSpace.HollowKnightTrapName(combinedItemId);
+        GameId? owner = isShared ? thisGame : hollowKnightTrap != null ? GameId.HollowKnight : IdSpace.GameForId(combinedItemId);
+        long? upstream = !isShared && hollowKnightTrap == null && owner.HasValue
+            ? IdSpace.ToUpstream(owner.Value, combinedItemId)
+            : null;
 
         if (itemIndex < processedCount)
         {
@@ -80,12 +95,18 @@ public static class ItemRouter
                 RouteAction.SkipAlreadyProcessed,
                 itemIndex,
                 combinedItemId,
-                !isShared && owner.HasValue ? IdSpace.ToUpstream(owner.Value, combinedItemId) : null,
+                upstream,
                 owner,
                 raw,
                 isShared ? shared!.Name : display,
                 sender,
                 string.Empty);
+        }
+
+        if (hollowKnightTrap != null && !isLiveReceipt)
+        {
+            return new RoutedItem(RouteAction.SkipOtherGameBacklog, itemIndex, combinedItemId, null,
+                owner, raw, hollowKnightTrap, sender, string.Empty);
         }
 
         if (isShared)
@@ -106,13 +127,13 @@ public static class ItemRouter
 
         if (owner == thisGame)
         {
-            long upstreamId = IdSpace.ToUpstream(thisGame, combinedItemId);
+            display = hollowKnightTrap ?? display;
             string msg = $"Received {display} from {sender}";
             return new RoutedItem(
                 RouteAction.ApplyLocally,
                 itemIndex,
                 combinedItemId,
-                upstreamId,
+                upstream,
                 owner,
                 raw,
                 display,
@@ -122,14 +143,14 @@ public static class ItemRouter
 
         if (owner.HasValue)
         {
-            long upstreamId = IdSpace.ToUpstream(owner.Value, combinedItemId);
+            display = hollowKnightTrap ?? display;
             if (!isLiveReceipt)
             {
                 return new RoutedItem(
                     RouteAction.SkipOtherGameBacklog,
                     itemIndex,
                     combinedItemId,
-                    upstreamId,
+                    upstream,
                     owner,
                     raw,
                     display,
@@ -142,7 +163,7 @@ public static class ItemRouter
                 RouteAction.CrossGameNotice,
                 itemIndex,
                 combinedItemId,
-                upstreamId,
+                upstream,
                 owner,
                 raw,
                 display,

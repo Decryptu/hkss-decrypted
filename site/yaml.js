@@ -10,6 +10,25 @@ const download = document.querySelector("#yaml-download");
 const yaml = globalThis.jsyaml;
 const yamlConfig = { schema: yaml.CORE_SCHEMA };
 
+const presets = [
+  ["Combo · Both goals", {}],
+  ["Combo · Either goal", { combo_goal: "either" }],
+  ["Combo · Rescue hunt", {
+    Goal: "grub_hunt", GrubHuntGoal: 20,
+    goal: "flea_hunt", flea_hunt_count: 15,
+    shuffle_grubs_and_fleas: "on",
+  }],
+  ["Combo · Interior shuffle", { shuffle_entrances: "interiors", start_with_full_maps: true }],
+  ["Hollow Knight only", { games: "hollow_knight_only" }],
+  ["Hollow Knight · Godhome", {
+    games: "hollow_knight_only", Goal: "godhome", RandomizeBossEssence: true, RandomizeBossGeo: true,
+  }],
+  ["Silksong only", { games: "silksong_only" }],
+  ["Silksong · Sea of Sorrow", {
+    games: "silksong_only", include_sea_of_sorrow: "true", fish_sanity: true,
+  }],
+];
+
 const isMapping = value => value !== null && typeof value === "object" && !Array.isArray(value);
 const integer = /^-?\d+$/;
 const randomRange = /^random-range-(-?\d+)-(-?\d+)$/;
@@ -192,19 +211,29 @@ loadWorld().then(world => {
     groups.append(panel);
   }
 
-  // Search text for each row and group, read once: label, key, help and choice names.
+  presets.forEach(([label, values], index) => {
+    const supported = Object.entries(values).every(([key, value]) => {
+      const editor = options.get(key);
+      return editor && validOption(value, editor.schema, allowed);
+    });
+    if (supported) preset.append(element("option", label, { value: String(index) }));
+  });
+
+  // Search each row once, with its group's name available as a matching term.
   const searchText = node => node.textContent.toLowerCase();
-  const rows = [...options.values()].map(({ row, panel }) => ({ row, panel, text: searchText(row) }));
   const panels = [...groups.children].map(panel => ({
-    panel, name: searchText(panel.querySelector("summary")), wasOpen: panel.open,
+    panel,
+    name: searchText(panel.querySelector("summary")),
+    wasOpen: panel.open,
+    rows: [...panel.querySelectorAll(".option-row")].map(row => ({ row, text: searchText(row) })),
   }));
   let searching = false;
 
   function filterOptions() {
     const terms = search.value.toLowerCase().split(/\s+/).filter(Boolean);
     if (!terms.length) {
-      for (const { row } of rows) row.hidden = false;
       for (const entry of panels) {
+        for (const { row } of entry.rows) row.hidden = false;
         entry.panel.hidden = false;
         if (searching) entry.panel.open = entry.wasOpen;
       }
@@ -217,8 +246,7 @@ loadWorld().then(world => {
     let count = 0;
     for (const entry of panels) {
       let shown = 0;
-      for (const item of rows) {
-        if (item.panel !== entry.panel) continue;
+      for (const item of entry.rows) {
         const match = terms.every(term => item.text.includes(term) || entry.name.includes(term));
         item.row.hidden = !match;
         if (match) shown++;
@@ -302,11 +330,7 @@ loadWorld().then(world => {
   });
   preset.addEventListener("change", () => {
     if (!preset.value) return;
-    const overrides = {
-      defaults: {}, either: { combo_goal: "either" },
-      hk: { games: "hollow_knight_only" }, ss: { games: "silksong_only" },
-    };
-    applyValues(overrides[preset.value]);
+    applyValues(presets[Number(preset.value)][1]);
     validate();
   });
   file.addEventListener("change", async () => {

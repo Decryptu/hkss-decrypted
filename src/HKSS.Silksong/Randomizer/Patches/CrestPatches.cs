@@ -71,7 +71,8 @@ namespace SilksongRandomizer.Patches
 
                 if (SaveState.Instance == null ||
                     !SaveState.Instance.IsRandomized(ItemType.Crest) ||
-                    ToolPatches.canCrestBeUnlockedByRandomizer)
+                    ToolPatches.canCrestBeUnlockedByRandomizer ||
+                    SeaOfSorrowContent.IsNativeSeafarer(__instance, SaveState.Instance))
                 {
                     return true;
                 }
@@ -84,6 +85,8 @@ namespace SilksongRandomizer.Patches
                 }
 
                 Debug.Log("[RANDOMIZER] Tried to Unlock: " + toolName);
+
+                if (SeaOfSorrowContent.IsSeafarer(toolName)) return false;
 
                 if (CrestNames.IsHunterInternalName(toolName) &&
                     !__instance.IsBaseVersion)

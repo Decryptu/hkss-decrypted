@@ -33,6 +33,15 @@ public static class IdSpace
     public static bool IsCombo(long combinedId) =>
         combinedId >= ComboBlockStart && combinedId <= ComboBlockEnd;
 
+    public static string? HollowKnightTrapName(long combinedId) => combinedId switch
+    {
+        ComboBlockStart + 50_001 => "HK Geo Spill Trap",
+        ComboBlockStart + 50_002 => "HK Soul Drain Trap",
+        ComboBlockStart + 50_003 => "HK Darkness Trap",
+        ComboBlockStart + 50_004 => "HK Knockback Trap",
+        _ => null,
+    };
+
     public static GameId? GameForId(long combinedId)
     {
         if (IsHollowKnight(combinedId)) return GameId.HollowKnight;

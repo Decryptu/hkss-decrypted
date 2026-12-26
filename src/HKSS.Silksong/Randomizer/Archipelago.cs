@@ -212,6 +212,7 @@ namespace SilksongRandomizer
         public bool DirectionalSwiftStep { get; private set; }
         public bool SwiftStepFirstRight { get; private set; }
         public bool DirectionalLedgeGrab { get; private set; }
+        public bool DirectionalNeedle { get; private set; }
 
         public bool LedgegrabAbilityRando { get; private set; }
         public bool SwimAbilityRando { get; private set; }
@@ -817,6 +818,7 @@ namespace SilksongRandomizer
                 DirectionalSwiftStep = GetBooleanSlotData(successful, "directional_swift_step");
                 SwiftStepFirstRight = GetBooleanSlotData(successful, "swift_step_first_right");
                 DirectionalLedgeGrab = GetBooleanSlotData(successful, "directional_ledge_grab");
+                DirectionalNeedle = GetBooleanSlotData(successful, "directional_needle");
                 LedgegrabAbilityRando = GetBooleanSlotData(
                     successful,
                     "ledgegrab_ability_rando"
@@ -3533,6 +3535,7 @@ namespace SilksongRandomizer
             DirectionalSwiftStep = false;
             SwiftStepFirstRight = false;
             DirectionalLedgeGrab = false;
+            DirectionalNeedle = false;
 
             LedgegrabAbilityRando = false;
             SwimAbilityRando = false;

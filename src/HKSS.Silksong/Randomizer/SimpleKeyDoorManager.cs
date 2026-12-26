@@ -284,6 +284,7 @@ namespace SilksongRandomizer
                     IsActivatedField.SetValue(receptacle, true);
                 }
 
+                HKSS.Silksong.SsExtraChecks.ReportOpenedDoor(door.SceneName, door.ItemName);
                 return true;
             }
             catch (TargetInvocationException exception)
@@ -329,6 +330,21 @@ namespace SilksongRandomizer
             }
 
             return null;
+        }
+
+        internal static void ReportNativeDoorOpened(ItemReceptacle receptacle)
+        {
+            if (receptacle == null) return;
+            string scene = GameManager.GetBaseSceneName(receptacle.gameObject.scene.name);
+            foreach (DoorDefinition door in Doors)
+            {
+                if (string.Equals(door.SceneName, scene, StringComparison.OrdinalIgnoreCase) &&
+                    HasObjectInParentChain(receptacle.transform, door.ObjectName))
+                {
+                    HKSS.Silksong.SsExtraChecks.ReportOpenedDoor(door.SceneName, door.ItemName);
+                    return;
+                }
+            }
         }
 
         private static bool HasObjectInParentChain(

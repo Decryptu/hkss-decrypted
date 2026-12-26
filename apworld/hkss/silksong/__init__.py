@@ -1204,6 +1204,7 @@ class SilksongWorld:
         if (
             name == SIMPLE_KEY_GREEN_PRINCE
             and self.get_content_scope() != "act_3"
+            and not self.options.route_object_checks.value
         ):
             classification = ItemClassification.useful
         if name in OPTION_DEPENDENT_CREST_SLOT_ITEM_NAMES:
@@ -1409,6 +1410,7 @@ class SilksongWorld:
             soul_pool_entries=self._soul_pool_entries(),
             starting_silk_soar=self.starts_with_silk_soar(),
             starting_craw_summons=self.starts_with_craw_summons(),
+            include_fallback_seafarer="Crest Unlock: Seafarer" not in getattr(self, "_sea_of_sorrow", {}).get("routes", ()),
         ))
 
         location_lane_counts = Counter(
@@ -2400,6 +2402,7 @@ class SilksongWorld:
             "split_dash_and_sprint": self.is_split_dash_and_sprint(),
             "directional_cling_grip": 'Cling Grip' in self.get_directional_abilities(),
             "directional_clawline": 'Clawline' in self.get_directional_abilities(),
+            "directional_needle": "Needle" in self.get_directional_abilities(),
             "directional_swift_step": bool({'Swift Step', 'Dash'} & set(self.get_directional_abilities())),
             "swift_step_first_right": self._swift_step_first_right,
             "directional_ledge_grab": 'Ledge Grab' in self.get_directional_abilities(),

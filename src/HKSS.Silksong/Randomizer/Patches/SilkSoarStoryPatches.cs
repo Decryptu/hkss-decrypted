@@ -1555,6 +1555,7 @@ namespace SilksongRandomizer.Patches
                     !playerData.BallowMovedToDivingBell;
                 playerData.ForgeDaughterMentionedDivingBell = true;
                 playerData.BallowMovedToDivingBell = true;
+                HKSS.Silksong.SsExtraChecks.ReportDivingBellRepaired();
                 if (changed)
                 {
                     RandomizerPlugin.Log?.LogInfo(

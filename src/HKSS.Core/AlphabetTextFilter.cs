@@ -3,13 +3,13 @@
 using System;
 using System.Text;
 
-namespace SilksongRandomizer.AlphabetMode
+namespace HKSS.Core
 {
-    internal static class AlphabetTextFilter
+    public static class AlphabetTextFilter
     {
-        internal const int FullMask = (1 << 26) - 1;
+        public const int FullMask = (1 << 26) - 1;
 
-        internal static string Filter(string value, int ownedMask)
+        public static string Filter(string value, int ownedMask)
         {
             if (string.IsNullOrEmpty(value) || ownedMask == FullMask)
             {
@@ -42,7 +42,7 @@ namespace SilksongRandomizer.AlphabetMode
             return filtered.ToString();
         }
 
-        internal static int GetLetterIndex(char value)
+        public static int GetLetterIndex(char value)
         {
             if (value >= 'A' && value <= 'Z')
             {

@@ -112,6 +112,8 @@ def run_generation_suite(ap_dir: Path, apworld_path: Path, seed: int) -> None:
             SS_BLOCK_END,
             SS_BLOCK_START,
         )
+        from worlds.hkss.challenge_traps import CHALLENGE_TRAPS
+        from worlds.hkss.hk_traps import HK_TRAPS_BY_NAME
         from worlds.hkss.cross_game_items import CROSS_GAME_ITEMS_BY_NAME
 
         _run_cases(
@@ -124,7 +126,8 @@ def run_generation_suite(ap_dir: Path, apworld_path: Path, seed: int) -> None:
             HK_BLOCK_END,
             SS_BLOCK_START,
             SS_BLOCK_END,
-            CROSS_GAME_ITEMS_BY_NAME,
+            CROSS_GAME_ITEMS_BY_NAME | CHALLENGE_TRAPS,
+            HK_TRAPS_BY_NAME,
         )
 
 
@@ -138,7 +141,8 @@ def _run_cases(
     HK_BLOCK_END: int,
     SS_BLOCK_START: int,
     SS_BLOCK_END: int,
-    CROSS_GAME_ITEMS_BY_NAME: dict,
+    combo_items: dict,
+    hk_traps: dict,
 ) -> None:
 
     only = {name for name in os.environ.get("HKSS_TEST_ONLY", "").split(",") if name}
@@ -215,12 +219,251 @@ def _run_cases(
                     left_state.collect(w.create_item("HK Left_Mothwing_Cloak"), True)
                     left_state.sweep_for_advancements(locations=events)
                     assert spike_grub.can_reach(left_state), "Crossroads spike grub must be reachable with left dash"
+                if label in ("solo_hollow_knight_only", "solo_hollow_knight_pantheons"):
+                    from BaseClasses import CollectionState
+
+                    rewards = [loc for loc in mw.get_locations(p) if loc.name.startswith("HK Pantheon: ")]
+                    if label == "solo_hollow_knight_pantheons":
+                        assert len(rewards) == 5, rewards
+                        empty, full = CollectionState(mw), mw.get_all_state()
+                        assert sd["hollow_knight"]["options"]["RandomizePantheons"] == 1
+                        bosses = [loc for loc in mw.get_locations(p) if loc.name.startswith("HK Boss: ")]
+                        assert len(bosses) >= 38 and all(loc.can_reach(full) for loc in bosses), [loc.name for loc in bosses if not loc.can_reach(full)]
+                        assert {f"HK Boss: {name}" for name in ("Watcher Knights", "Nosk", "Soul Warrior (Sanctum)",
+                                "Soul Warrior (Elegant Key)", "Trial of the Fool", "Troupe Master Grimm", "Nightmare King Grimm")} <= {loc.name for loc in bosses}
+                        statues = [loc for loc in mw.get_locations(p) if loc.name.startswith("HK Hall of Gods: ")]
+                        assert len(statues) == 45 and all(loc.can_reach(full) for loc in statues), statues
+                        assert sd["challenge_trap_minutes"] == 5 and sd["practice_tools"] is True
+                        challenge_items = [loc.item for loc in mw.get_filled_locations()
+                                           if loc.item.player == p and loc.item.name.startswith("Challenge: ")]
+                        assert len(challenge_items) == sd["challenge_trap_count"] == 4, challenge_items
+                        assert w.item_name_to_id["Challenge: Double Enemy"] == w.item_name_to_id["Challenge: Forward Attacks Only"] + 1
+                        assert all(not loc.can_reach(empty) and loc.can_reach(full) for loc in rewards), rewards
+                    else:
+                        assert not rewards, rewards
+                if label == "solo_hollow_knight_spelling_bee":
+                    from BaseClasses import CollectionState
+
+                    letters = {loc.item.name: loc.item for loc in mw.get_filled_locations() if loc.item.player == p
+                               and loc.item.name.startswith("HK Letter: ")}
+                    assert len(letters) == 26 and sd["hollow_knight"]["options"]["HKAlphabetMode"] is True
+                    state = CollectionState(mw)
+                    state.collect(letters["HK Letter: H"], True)
+                    assert not mw.completion_condition[p](state)
+                    state.collect(letters["HK Letter: K"], True)
+                    assert mw.completion_condition[p](state)
+                if label == "solo_silksong_needle_split":
+                    slashes = {loc.item.name for loc in mw.get_filled_locations() if loc.item.player == p
+                               and loc.item.name.startswith("SS Needle Slash (")}
+                    assert sd["silksong"]["directional_needle"] is True
+                    assert slashes == {f"SS Needle Slash ({side})" for side in ("Left", "Right", "Up")}, slashes
+                if label in ("solo_hollow_knight_boss_souls", "solo_both_boss_souls"):
+                    souls = {loc.item.name: loc.item for loc in mw.get_filled_locations()
+                             if loc.item.player == p and loc.item.name.startswith("HK Soul of ")}
+                    seals = {entry["area"]: entry for entry in sd["cross_game_seals"] if entry["key"] in souls}
+                    assert len(seals) == 8 and len(souls) == 9, (seals, souls)
+                    full = mw.get_all_state()
+                    for boss in (*seals, "Gruz Mother"):
+                        loc = mw.get_location(f"HK Boss: {boss}", p)
+                        assert loc.can_reach(full), loc.name
+                        key = seals[boss]["key"] if boss in seals else "HK Soul of Gruz Mother"
+                        assert not loc.item_rule(souls[key]), loc.name
+                        without_soul = full.copy()
+                        for _ in range(without_soul.count(key, p)):
+                            without_soul.remove(souls[key])
+                        assert not without_soul.has(key, p), key
+                        assert not loc.can_reach(without_soul), (loc.name, key)
+                        if boss == "Gruz Mother":
+                            assert not mw.get_location("Defeated_Gruz_Mother", p).can_reach(without_soul)
+                            assert mw.get_location("Crossroads_04[left1]", p).can_reach(without_soul)
+                if label == "solo_hollow_knight_npc_souls":
+                    from BaseClasses import CollectionState
+
+                    names = {"Mato", "Sheo", "Oro", "Iselda", "Sly"}
+                    seals = {entry["area"]: entry for entry in sd["cross_game_seals"]}
+                    assert set(seals) == names, seals
+                    full = mw.get_all_state()
+                    empty = CollectionState(mw)
+                    for name in names | {"Elderbug"}:
+                        loc = mw.get_location(f"HK Meet: {name}", p)
+                        key = w.create_item(f"HK Soul of {name}")
+                        assert loc.can_reach(full) and not loc.can_reach(empty), loc.name
+                        assert not loc.item_rule(key), loc.name
+                        without_soul = full.copy()
+                        for _ in range(without_soul.count(key.name, p)):
+                            without_soul.remove(key)
+                        assert not without_soul.has(key.name, p) and not loc.can_reach(without_soul), name
+                if label == "solo_hollow_knight_enemy_souls":
+                    full = mw.get_all_state()
+                    for name in ("Crawlid", "Vengefly", "Moss Walker", "Squit", "Sporg", "Mossfly", "Hwurmp"):
+                        loc = mw.get_location(f"HK Enemy: {name}", p)
+                        key = w.create_item(f"HK Soul of {name}")
+                        assert loc.can_reach(full) and not loc.item_rule(key), loc.name
+                        without_soul = full.copy()
+                        for _ in range(without_soul.count(key.name, p)):
+                            without_soul.remove(key)
+                        assert not without_soul.has(key.name, p) and not loc.can_reach(without_soul), name
+                if label == "solo_both_extra_checks":
+                    from BaseClasses import CollectionState
+
+                    benches = [loc for loc in mw.get_locations(p) if loc.name[3:].startswith("Bench: ")]
+                    passes = [loc.item for loc in mw.get_filled_locations() if loc.item.player == p
+                              and loc.item.name[3:].startswith("Bench Warp Pass: ")]
+                    assert sd["bench_warp_passes"] is True and len(benches) == len(passes) >= 100, (len(benches), len(passes))
+                    full = mw.get_all_state()
+                    assert all(loc.can_reach(full) for loc in benches), [loc.name for loc in benches if not loc.can_reach(full)]
+                    names = {loc.name for loc in mw.get_locations(p)}
+                    assert {"HK Bench: Black Egg Temple", "HK Bench: Hall of Gods", "HK Bench: Lower Tram",
+                            "SS Bench: Halfway Home", "SS Bench: Blasted Steps Bellway"} <= names
+                    rope = mw.get_location("HK Rope: Watcher Knights Chandelier", p)
+                    before_fight = CollectionState(mw)
+                    for term in ("Ruins2_03[bot1]", "WINGS", "LEFTCLAW", "UPSLASH", "LEFTSLASH"):
+                        before_fight.prog_items[p][term] = 1
+                    assert rope.can_reach(before_fight)
+                    vines = [loc for loc in mw.get_locations(p) if loc.name.startswith("HK Rope: ") and loc != rope]
+                    assert len(vines) == 20 and all(loc.can_reach(full) for loc in vines), vines
+                    first_vine = mw.get_location("HK Rope: Cornifer Cavern #1", p)
+                    early = CollectionState(mw)
+                    early.prog_items[p]["Fungus1_06[left1]"] = 1
+                    assert not first_vine.can_reach(early)
+                    early.prog_items[p]["RIGHTSLASH"] = 1
+                    assert first_vine.can_reach(early)
+                    assert {f"HK Key Door: {name}" for name in (
+                        "Tower of Love", "Soul Sanctum", "Waterways Manhole", "Dirtmouth Confessor", "Junk Pit Coffin",
+                        "City Gate", "Black Egg Temple", "Abyss Gate", "Lower Tram", "Upper Tram", "Spirits' Glade")} <= names
+                    added_routes = {
+                        f"SS Key Door: {name}": key for name, key in (
+                            ("Bellhome", None), ("Diving Bell", "Diving Bell Key"),
+                            ("Architect Shrine", "Architect's Key"), ("Whiteward Elevator", "White Key"),
+                            ("Whiteward Surgery Hatch", "Surgeon's Key"),
+                            ("Slab Apostate Cell", "Key of Apostate"), ("Slab Upper Bridge", "Key of Heretic"),
+                            ("Slab Cavern Exit", "Key of Indolent"),
+                        )
+                    }
+                    added_routes.update({f"SS Rope: {name}": None for name in (
+                        "Mosshome Vine Platform", "Marrow Chain Platform", "Nyleth Approach Chain")})
+                    assert {f"SS Key Door: {name}" for name in ("Wormways", "Deep Docks", "Green Prince", "Rosary Bank")} <= names
+                    for name, key in added_routes.items():
+                        loc = mw.get_location(name, p)
+                        assert loc.can_reach(full), name
+                        if key is not None:
+                            without_key = full.copy()
+                            item = w.create_item(f"SS {key}")
+                            while without_key.has(item.name, p):
+                                without_key.remove(item)
+                            assert not loc.can_reach(without_key), name
+                    for name in ("Scourer's Fort - Simple Key Gate", "Gamorga - Basement Lock",
+                                 "Pharloom Bay Mansion - Bedchamber Lock"):
+                        assert mw.get_location(f"SS {name}", p).can_reach(full), name
+                    requirements = sd["silksong"]["requirements"]
+                    assert all("Bedchamber Key" in route["all_of"]
+                               for route in requirements["Pharloom Bay Mansion - Bedchamber Lock"]["alternatives"])
+                    lab_routes = [set(route["all_of"]) for route in requirements["Gamorga - Basement Lock"]["alternatives"]]
+                    assert any("Researcher's Key" in route and "Surgeon's Key" not in route for route in lab_routes)
+                    assert any("Surgeon's Key" in route and "Researcher's Key" not in route for route in lab_routes)
                 if label == "solo_both_sea_of_sorrow":
+                    from worlds.hkss.sea_of_sorrow import DISTRICT_ROOM_REQUIREMENTS, TOWN_LINKS
+                    from worlds.hkss.silksong.sea_of_sorrow import FISHING_SPOTS, LOCATIONS
+
+                    bay_scenes = {row["scene"].lower() for row in LOCATIONS.values()}
+                    bay_scenes.update(spot["scene"].lower() for spots in FISHING_SPOTS.values() for spot in spots
+                                      if spot["scene"].lower().startswith("bay_"))
+                    assert not bay_scenes - (DISTRICT_ROOM_REQUIREMENTS.keys() | TOWN_LINKS.keys()), bay_scenes
                     bay = [l for l in mw.get_locations(p) if l.name.startswith("SS ") and "Sea of Sorrow" in w.location_name_groups and l.name in w.location_name_groups["Sea of Sorrow"]]
                     fish = [l for l in bay if l.name.startswith("SS Fish: ")]
                     assert len(bay) - len(fish) == 16 and len(fish) >= 40, (len(bay), len(fish))
                     assert sd["silksong"]["include_sea_of_sorrow"] is True and sd["silksong"]["fish_sanity"] is True
-                    assert all(l.name[3:] in sd["silksong"]["requirements"] for l in bay)
+                    requirements = sd["silksong"]["requirements"]
+                    assert all(l.name[3:] in requirements for l in bay)
+                    town_terms = [term for route in requirements["Pharloom Bay Shop - Map"]["alternatives"]
+                                  for term in route["all_of"]]
+                    assert any(term.startswith("Room Node: ") for term in town_terms), town_terms
+                    assert "Surgeon's Key" not in town_terms and "Progressive Seafarer Crest" not in town_terms
+                    lab_routes = requirements["Gamorga - Map"]["alternatives"]
+                    assert all("Surgeon's Key" not in route["all_of"] for route in lab_routes), lab_routes
+                if label == "solo_both_sea_of_sorrow_linecaster":
+                    alternatives = sd["silksong"]["requirements"]["Fish: Sea Criggle"]["alternatives"]
+                    assert any("Linecaster" in route["all_of"] and "Progressive Seafarer Crest" not in route["all_of"]
+                               and "Surgeon's Key" not in route["all_of"] for route in alternatives), alternatives
+                if label == "solo_both_sea_of_sorrow_researcher_key":
+                    key = "Researcher's Key"
+                    source = f"Gamorga - {key}"
+                    assert mw.get_location(f"SS {source}", p).can_reach(mw.get_all_state())
+                    placements = [loc for loc in mw.get_filled_locations()
+                                  if loc.item.player == p and loc.item.name == f"SS {key}"]
+                    assert len(placements) == 1 and placements[0].item.advancement, placements
+                    requirements = sd["silksong"]["requirements"]
+                    assert all(key not in route["all_of"] for route in requirements[source]["alternatives"])
+                    assert all(key in route["all_of"] for route in requirements["Drowned Depths - Deep Pearl"]["alternatives"])
+                if label == "solo_both_sea_of_sorrow_lure":
+                    lure = "Lifeblood Lure"
+                    loc = mw.get_location(f"SS Pharloom Bay Mansion - {lure}", p)
+                    assert loc.can_reach(mw.get_all_state())
+                    placements = [loc for loc in mw.get_filled_locations()
+                                  if loc.item.player == p and loc.item.name == f"SS {lure}"]
+                    assert len(placements) == 1 and placements[0].item.advancement, placements
+                    requirements = sd["silksong"]["requirements"]
+                    assert all(lure not in route["all_of"] for route in requirements[loc.name[3:]]["alternatives"])
+                    assert all(lure in route["all_of"] for route in requirements["Fish: Plasmamor"]["alternatives"])
+                    assert all(len([t for t in route["all_of"] if t.startswith("Room Node: ")]) > 1
+                               for route in requirements[loc.name[3:]]["alternatives"])
+                if label == "solo_both_sea_of_sorrow_mansion":
+                    requirements = sd["silksong"]["requirements"]
+                    for reward in ("Linecaster", "Lava Lure", "Bedchamber Key", "Lifeblood Lure"):
+                        name = f"Pharloom Bay Mansion - {reward}"
+                        assert mw.get_location(f"SS {name}", p).can_reach(mw.get_all_state())
+                        placed = [loc.item for loc in mw.get_filled_locations()
+                                  if loc.item.player == p and loc.item.name == f"SS {reward}"]
+                        assert len(placed) == 1 and placed[0].advancement, placed
+                        alternatives = [route["all_of"] for route in requirements[name]["alternatives"]]
+                        assert all(reward not in route for route in alternatives), alternatives
+                        if reward == "Lava Lure":
+                            assert all("Linecaster" in route and len([t for t in route if t.startswith("Room Node: ")]) > 1
+                                       for route in alternatives), alternatives
+                        if reward == "Bedchamber Key":
+                            assert all("Linecaster" in route and "Lava Lure" in route for route in alternatives), alternatives
+                        if reward == "Lifeblood Lure":
+                            assert all("Bedchamber Key" in route for route in alternatives), alternatives
+                    for reward in ("Fishing Quest", "Reeler's Memento"):
+                        name = f"Pharloom Bay Mansion - {reward}"
+                        assert mw.get_location(f"SS {name}", p).can_reach(mw.get_all_state())
+                        alternatives = [route["all_of"] for route in requirements[name]["alternatives"]]
+                        assert all("Linecaster" in route for route in alternatives), alternatives
+                        if reward == "Reeler's Memento":
+                            assert all("Lifeblood Lure" in route for route in alternatives), alternatives
+                    assert not any(name.startswith("Fish: ") for name in requirements)
+                if label == "solo_both_sea_of_sorrow_brig":
+                    key = next(loc.item for loc in mw.get_filled_locations()
+                               if loc.item.player == p and loc.item.name == "SS Brig Key")
+                    assert key.advancement
+                    pickup = mw.get_location("SS Undersea Airship - Brig Key", p)
+                    lock = mw.get_location("SS Scourer's Fort - Open Brig", p)
+                    full = mw.get_all_state()
+                    assert pickup.can_reach(full) and lock.can_reach(full)
+                    without_key = full.copy()
+                    for _ in range(without_key.count(key.name, p)):
+                        without_key.remove(key)
+                    assert not without_key.has(key.name, p)
+                    assert pickup.can_reach(without_key), pickup.name
+                    assert not lock.can_reach(without_key), lock.name
+                if label in {"solo_both_sea_of_sorrow_shrine", "solo_both_sea_of_sorrow_shrine_start"}:
+                    crests = [loc for loc in mw.get_filled_locations()
+                              if loc.item.player == p and loc.item.name == "SS Progressive Seafarer Crest"]
+                    assert len(crests) == 2, crests
+                    assert sum(loc.locked for loc in crests) == int(label.endswith("_start")), crests
+                    base = mw.get_location("SS Crest Unlock: Seafarer", p)
+                    upgrade = mw.get_location("SS Crest Upgrade: Seafarer", p)
+                    full = mw.get_all_state()
+                    assert base.can_reach(full) and upgrade.can_reach(full)
+                    without_crest = full.copy()
+                    for _ in range(without_crest.count(crests[0].item.name, p)):
+                        without_crest.remove(crests[0].item)
+                    assert base.can_reach(without_crest) and not upgrade.can_reach(without_crest)
+                if label == "solo_silksong_shop_prices":
+                    prices = sd["silksong"]["purchase_prices"]
+                    assert 1 <= prices["shop:Belltown Spool Segment"] <= 100
+                    assert prices["shop:Mapper Greymoor Map"] == 0
+                    assert prices["shop:Mapper Bench Map Pin"] == 60
                 for loc in mw.get_locations(p):
                     if loc.address is not None:
                         if loc.name.startswith("HK "):
@@ -231,12 +474,12 @@ def _run_cases(
                             raise AssertionError(f"Unprefixed real location: {loc.name}")
                     if loc.item and loc.item.player == p and loc.item.code is not None:
                         it = loc.item
-                        if it.name.startswith("HK "):
+                        if it.name in combo_items or it.name in hk_traps:
+                            assert COMBO_BLOCK_START <= it.code <= COMBO_BLOCK_END, it
+                        elif it.name.startswith("HK "):
                             assert HK_BLOCK_START <= it.code <= HK_BLOCK_END, it
                         elif it.name.startswith("SS "):
                             assert SS_BLOCK_START <= it.code <= SS_BLOCK_END, it
-                        elif it.name in CROSS_GAME_ITEMS_BY_NAME:
-                            assert COMBO_BLOCK_START <= it.code <= COMBO_BLOCK_END, it
                         else:
                             raise AssertionError(f"Unprefixed real item: {it.name}")
                 own_item_names = {
@@ -477,6 +720,40 @@ CASES: list[tuple[str, dict[str, str]]] = [
             "  IseldaShopSlots: 8\n"
         )
     }),
+    ("solo_hollow_knight_spelling_bee", {
+        "Knight.yaml": (
+            "name: Knight\n"
+            "game: Hollow Knight x Silksong\n"
+            "Hollow Knight x Silksong:\n"
+            "  games: hollow_knight_only\n"
+            "  Goal: spelling_bee\n"
+            "  HKSpellingBeePhrase: HK\n"
+        )
+    }),
+    ("solo_hollow_knight_pantheons", {
+        "Knight.yaml": (
+            "name: Knight\n"
+            "game: Hollow Knight x Silksong\n"
+            "Hollow Knight x Silksong:\n"
+            "  games: hollow_knight_only\n"
+            "  Goal: radiance\n"
+            "  RandomizePantheons: true\n"
+            "  RandomizeBossVictories: true\n"
+            "  RandomizeGodhomeStatues: true\n"
+            "  challenge_trap_minutes: 5\n"
+            "  challenge_trap_count: 4\n"
+            "  practice_tools: true\n"
+        )
+    }),
+    ("solo_silksong_needle_split", {
+        "Hornet.yaml": (
+            "name: Hornet\n"
+            "game: Hollow Knight x Silksong\n"
+            "Hollow Knight x Silksong:\n"
+            "  games: silksong_only\n"
+            "  directional_needle: true\n"
+        )
+    }),
     ("solo_silksong_only", {
         "Hornet.yaml": (
             "name: Hornet\n"
@@ -674,12 +951,57 @@ CASES: list[tuple[str, dict[str, str]]] = [
             "game: Hollow Knight x Silksong\n"
             "Hollow Knight x Silksong:\n"
             "  games: both\n"
+            "  bench_warp_passes: true\n"
+            "  route_object_checks: true\n"
+            "  diving_bell_key_randomization: true\n"
+            "  include_sea_of_sorrow: true\n"
+            "  shuffle_researchers_key: true\n"
+            "  shuffle_mansion_fishing_rewards: true\n"
             "  shuffle_levers: on\n"
             "  shuffle_breakable_walls: on\n"
             "  shuffle_grass: on\n"
             "  RandomizeNail: true\n"
             "  WhitePalace: include\n"
             "  cross_game_seals: 2\n"
+        )
+    }),
+    ("solo_hollow_knight_boss_souls", {
+        "HollowKnightBossSouls.yaml": (
+            "name: HollowKnightBossSouls\n"
+            "game: Hollow Knight x Silksong\n"
+            "Hollow Knight x Silksong:\n"
+            "  games: hollow_knight_only\n"
+            "  HKBossSouls: true\n"
+            "  Goal: radiance\n"
+        )
+    }),
+    ("solo_hollow_knight_npc_souls", {
+        "HollowKnightNpcSouls.yaml": (
+            "name: HollowKnightNpcSouls\n"
+            "game: Hollow Knight x Silksong\n"
+            "Hollow Knight x Silksong:\n"
+            "  games: hollow_knight_only\n"
+            "  HKNpcSouls: true\n"
+            "  Goal: radiance\n"
+        )
+    }),
+    ("solo_hollow_knight_enemy_souls", {
+        "HollowKnightEnemySouls.yaml": (
+            "name: HollowKnightEnemySouls\n"
+            "game: Hollow Knight x Silksong\n"
+            "Hollow Knight x Silksong:\n"
+            "  games: hollow_knight_only\n"
+            "  HKEnemySouls: true\n"
+        )
+    }),
+    ("solo_both_boss_souls", {
+        "ComboBossSouls.yaml": (
+            "name: ComboBossSouls\n"
+            "game: Hollow Knight x Silksong\n"
+            "Hollow Knight x Silksong:\n"
+            "  games: both\n"
+            "  HKBossSouls: true\n"
+            "  cross_game_seals: 3\n"
         )
     }),
     ("solo_both_sea_of_sorrow", {
@@ -692,6 +1014,93 @@ CASES: list[tuple[str, dict[str, str]]] = [
             "  fish_sanity: true\n"
         )
     }),
+    ("solo_both_sea_of_sorrow_linecaster", {
+        "ComboSeaOfSorrowLinecaster.yaml": (
+            "name: ComboSeaOfSorrowLinecaster\n"
+            "game: Hollow Knight x Silksong\n"
+            "Hollow Knight x Silksong:\n"
+            "  games: both\n"
+            "  include_sea_of_sorrow: true\n"
+            "  fish_sanity: true\n"
+            "  start_inventory:\n"
+            "    SS Linecaster: 1\n"
+        )
+    }),
+    ("solo_both_sea_of_sorrow_researcher_key", {
+        "ComboSeaOfSorrowResearcherKey.yaml": (
+            "name: ComboSeaOfSorrowResearcherKey\n"
+            "game: Hollow Knight x Silksong\n"
+            "Hollow Knight x Silksong:\n"
+            "  games: both\n"
+            "  include_sea_of_sorrow: true\n"
+            "  fish_sanity: true\n"
+            "  shuffle_researchers_key: true\n"
+        )
+    }),
+    ("solo_both_sea_of_sorrow_lure", {
+        "ComboSeaOfSorrowLure.yaml": (
+            "name: ComboSeaOfSorrowLure\n"
+            "game: Hollow Knight x Silksong\n"
+            "Hollow Knight x Silksong:\n"
+            "  games: both\n"
+            "  include_sea_of_sorrow: true\n"
+            "  fish_sanity: true\n"
+            "  shuffle_lifeblood_lure: true\n"
+        )
+    }),
+    ("solo_both_sea_of_sorrow_mansion", {
+        "ComboSeaOfSorrowMansion.yaml": (
+            "name: ComboSeaOfSorrowMansion\n"
+            "game: Hollow Knight x Silksong\n"
+            "Hollow Knight x Silksong:\n"
+            "  games: both\n"
+            "  include_sea_of_sorrow: true\n"
+            "  shuffle_mansion_fishing_rewards: true\n"
+            "  shuffle_lifeblood_lure: true\n"
+        )
+    }),
+    ("solo_both_sea_of_sorrow_brig", {
+        "ComboSeaOfSorrowBrig.yaml": (
+            "name: ComboSeaOfSorrowBrig\n"
+            "game: Hollow Knight x Silksong\n"
+            "Hollow Knight x Silksong:\n"
+            "  games: both\n"
+            "  include_sea_of_sorrow: true\n"
+            "  shuffle_brig_key: true\n"
+        )
+    }),
+    ("solo_both_sea_of_sorrow_shrine", {
+        "ComboSeaOfSorrowShrine.yaml": (
+            "name: ComboSeaOfSorrowShrine\n"
+            "game: Hollow Knight x Silksong\n"
+            "Hollow Knight x Silksong:\n"
+            "  games: both\n"
+            "  include_sea_of_sorrow: true\n"
+            "  shuffle_seafarer_shrine: true\n"
+        )
+    }),
+    ("solo_both_sea_of_sorrow_shrine_start", {
+        "ComboSeaOfSorrowShrineStart.yaml": (
+            "name: ComboSeaOfSorrowShrineStart\n"
+            "game: Hollow Knight x Silksong\n"
+            "Hollow Knight x Silksong:\n"
+            "  games: both\n"
+            "  include_sea_of_sorrow: true\n"
+            "  shuffle_seafarer_shrine: true\n"
+            "  starting_crest: seafarer\n"
+        )
+    }),
+    ("solo_silksong_shop_prices", {
+        "SilksongShopPrices.yaml": (
+            "name: SilksongShopPrices\n"
+            "game: Hollow Knight x Silksong\n"
+            "Hollow Knight x Silksong:\n"
+            "  games: silksong_only\n"
+            "  normal_shop_prices: cheap\n"
+            "  map_prices: free\n"
+            "  pin_prices: vanilla\n"
+        )
+    }),
     ("solo_both_extra_checks_act2", {
         "ComboExtraChecksAct2.yaml": (
             "name: ComboExtraChecksAct2\n"
@@ -700,6 +1109,7 @@ CASES: list[tuple[str, dict[str, str]]] = [
             "  games: both\n"
             "  goal: act_2\n"
             "  shuffle_levers: on\n"
+            "  route_object_checks: true\n"
             "  shuffle_breakable_walls: on\n"
             "  shuffle_grass: on\n"
         )

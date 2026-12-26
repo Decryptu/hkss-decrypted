@@ -36,6 +36,9 @@ public sealed class HkLogicState
     private readonly IReadOnlyList<int> _notchCosts;
     private readonly IReadOnlyDictionary<string, Dictionary<string, int>>? _locationCosts;
     private readonly HashSet<string> _reachedNodes;
+    private readonly IReadOnlyDictionary<string, string> _connectors;
+    private ILookup<string, string>? _routeGates;
+    private readonly Dictionary<(string Origin, string Location, string Scene), string?> _routeCache = new();
 
     internal HkLogicState(
         HkLogicGraph graph,
@@ -43,7 +46,8 @@ public sealed class HkLogicState
         Dictionary<string, int> options,
         IReadOnlyList<int> notchCosts,
         IReadOnlyDictionary<string, Dictionary<string, int>>? locationCosts,
-        HashSet<string> reachedNodes)
+        HashSet<string> reachedNodes,
+        IReadOnlyDictionary<string, string> connectors)
     {
         _graph = graph;
         _counts = counts;
@@ -51,6 +55,7 @@ public sealed class HkLogicState
         _notchCosts = notchCosts;
         _locationCosts = locationCosts;
         _reachedNodes = reachedNodes;
+        _connectors = connectors;
     }
 
     public int Count(string term)
@@ -77,6 +82,52 @@ public sealed class HkLogicState
 
     public bool IsNodeReached(string node) => _reachedNodes.Contains(node);
 
+    public string? FirstRouteExit(string scene, string entryGate, string location, string destinationScene)
+    {
+        if (scene == destinationScene || string.IsNullOrEmpty(entryGate)) return null;
+        string origin = $"{scene}[{entryGate}]";
+        if (!_connectors.ContainsKey(origin) || !IsNodeReached(origin) ||
+            !TryFindLocationRule(IdSpace.StripPrefix(location), out HkLogicExpr? check) ||
+            EvaluateLocation(location) != HkReachability.Reachable)
+            return null;
+
+        var key = (origin, location, destinationScene);
+        if (_routeCache.TryGetValue(key, out string? cached)) return cached;
+        string? gate = SearchRoute(origin, destinationScene, check!);
+        _routeCache[key] = gate;
+        return gate;
+    }
+
+    private string? SearchRoute(string origin, string destinationScene, HkLogicExpr check)
+    {
+        _routeGates ??= _connectors.Keys.Where(IsTransitionTerm).ToLookup(SceneOfTransition, StringComparer.Ordinal);
+        var visited = new HashSet<string>(StringComparer.Ordinal) { origin };
+        var pending = new Queue<(string Arrival, string? FirstExit)>();
+        pending.Enqueue((origin, null));
+
+        while (pending.Count > 0)
+        {
+            var (arrival, firstExit) = pending.Dequeue();
+            string room = SceneOfTransition(arrival);
+            if (room == destinationScene && check.Evaluate(this, arrival)) return firstExit;
+            foreach (string exit in _routeGates[room])
+            {
+                string destination = _connectors[exit];
+                if (!IsTransitionTerm(destination) || visited.Contains(destination) || !IsNodeReached(destination) ||
+                    !_graph.NodeRules.TryGetValue(exit, out HkLogicExpr? access) || !access.Evaluate(this, arrival))
+                    continue;
+
+                visited.Add(destination);
+                pending.Enqueue((destination, firstExit ?? exit.Substring(room.Length + 1, exit.Length - room.Length - 2)));
+            }
+        }
+        return null;
+    }
+
+    internal static bool IsTransitionTerm(string term) => term.EndsWith("]", StringComparison.Ordinal) && term.IndexOf('[') > 0;
+
+    private static string SceneOfTransition(string term) => term.Substring(0, term.IndexOf('['));
+
     internal IReadOnlyCollection<string> SealedScenes { get; set; } = Array.Empty<string>();
 
     /// <summary>True when the scene belongs to a cross-game seal that is still closed.</summary>
@@ -92,6 +143,7 @@ public sealed class HkLogicState
         int bracket = node.IndexOf('[');
         string scene = bracket >= 0 ? node.Substring(0, bracket) : node;
         if (sealedScenes.Contains(scene)) return true;
+        if (bracket >= 0) return false;
         foreach (string candidate in sealedScenes)
         {
             if (node.Length > candidate.Length && node[candidate.Length] == '_' &&
@@ -317,30 +369,33 @@ internal sealed class HkLogicExpr
     public HkLogicExpr(int[] charmIndices) { Kind = HkLogicExprKind.Notches; CharmIndices = charmIndices; }
     public HkLogicExpr(HkLogicExprKind kind, HkLogicExpr[] children) { Kind = kind; Children = children; }
 
-    public bool Evaluate(HkLogicState state) => Kind switch
+    public bool Evaluate(HkLogicState state, string? arrival = null) => Kind switch
     {
         HkLogicExprKind.Const => ConstValue,
-        HkLogicExprKind.Has => state.Count(Term!) >= 1,
-        HkLogicExprKind.Gt => state.Count(Term!) > Threshold,
+        HkLogicExprKind.Has => Count(state, arrival) >= 1,
+        HkLogicExprKind.Gt => Count(state, arrival) > Threshold,
         HkLogicExprKind.Opt => state.Option(Term!) != 0,
         HkLogicExprKind.Opt0 => state.Option(Term!) == 0,
         HkLogicExprKind.Notches => state.Count("NOTCHES") > state.NotchSum(CharmIndices!),
-        HkLogicExprKind.And => EvalAnd(state),
-        HkLogicExprKind.Or => EvalOr(state),
+        HkLogicExprKind.And => EvalAnd(state, arrival),
+        HkLogicExprKind.Or => EvalOr(state, arrival),
         _ => false,
     };
 
-    private bool EvalAnd(HkLogicState state)
+    private int Count(HkLogicState state, string? arrival) =>
+        arrival != null && HkLogicState.IsTransitionTerm(Term!) ? (arrival == Term ? 1 : 0) : state.Count(Term!);
+
+    private bool EvalAnd(HkLogicState state, string? arrival)
     {
         for (int i = 0; i < Children!.Length; i++)
-            if (!Children[i].Evaluate(state)) return false;
+            if (!Children[i].Evaluate(state, arrival)) return false;
         return true;
     }
 
-    private bool EvalOr(HkLogicState state)
+    private bool EvalOr(HkLogicState state, string? arrival)
     {
         for (int i = 0; i < Children!.Length; i++)
-            if (Children[i].Evaluate(state)) return true;
+            if (Children[i].Evaluate(state, arrival)) return true;
         return false;
     }
 
@@ -567,7 +622,7 @@ public static class HkLogicEvaluator
         }
 
         IReadOnlyList<int> notchCosts = input.NotchCosts ?? Array.Empty<int>();
-        var state = new HkLogicState(graph, counts, options, notchCosts, input.LocationCosts, reached);
+        var state = new HkLogicState(graph, counts, options, notchCosts, input.LocationCosts, reached, connectors);
         state.SealedScenes = sealedScenes;
 
         // Fixed-point propagation across rooms, transitions, connectors, and events.

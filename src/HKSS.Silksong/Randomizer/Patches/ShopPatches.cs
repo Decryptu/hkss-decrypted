@@ -1,6 +1,7 @@
 // Based on BatAtVideoGames' Silksong Archipelago Randomizer, src/SilksongRandomizer/Patches/ShopPatches.cs (MIT)
 #nullable disable
 using Archipelago.MultiClient.Net.Enums;
+using GlobalEnums;
 using HarmonyLib;
 using SilksongRandomizer.AlphabetMode;
 using System;
@@ -707,6 +708,48 @@ namespace SilksongRandomizer.Patches
 
             return true;
         }
+
+        internal static Dictionary<string, string> MapShopCosts(SaveState state)
+        {
+            var costs = new Dictionary<string, SortedSet<string>>(StringComparer.OrdinalIgnoreCase);
+            void AddOffer(string location, int price, string currency)
+            {
+                if (!costs.TryGetValue(location, out var variants))
+                {
+                    variants = new SortedSet<string>(StringComparer.Ordinal);
+                    costs.Add(location, variants);
+                }
+                variants.Add(FormatMapShopPrice(price, currency));
+            }
+
+            foreach (ShopItem item in Resources.FindObjectsOfTypeAll<ShopItem>())
+            {
+                if (item == null || !TryResolveShopPreviewLocation(item, out string location)) continue;
+                string currency = item.CurrencyType switch
+                {
+                    CurrencyType.Money => "rosaries",
+                    CurrencyType.Shard => "shell shards",
+                    _ => null,
+                };
+                if (currency == null) continue;
+                AddOffer(location, item.Cost, currency);
+            }
+
+            // Finite shop entries in the seed's price table use rosaries. Live stock takes precedence
+            // so alternate currency, native cost delegates, and multiple loaded offers stay visible.
+            var liveLocations = new HashSet<string>(costs.Keys, StringComparer.OrdinalIgnoreCase);
+            foreach (NativeShopLocation shop in CoreLocationManifest.ShopLocations)
+            {
+                string location = LocationSet.GetCanonicalLocationName(shop.LocationName);
+                if (!liveLocations.Contains(location) && state.IsLocationEnabled(location) && state.IsLocationInSeed(location) &&
+                    state.TryGetPurchasePrice("shop:" + shop.ShopAssetName, out int price))
+                    AddOffer(location, price, "rosaries");
+            }
+            return costs.ToDictionary(pair => pair.Key, pair => string.Join(" or ", pair.Value), StringComparer.OrdinalIgnoreCase);
+        }
+
+        private static string FormatMapShopPrice(int price, string currency) =>
+            price == 0 ? "No currency cost" : $"{price} {currency}";
 
         private static bool TryResolveToolAndQuillPreviewLocation(
             ShopItem shopItem,

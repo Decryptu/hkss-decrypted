@@ -29,16 +29,10 @@ internal sealed class HkTrapManager : MonoBehaviour
         _instance = go.AddComponent<HkTrapManager>();
     }
 
-    public static bool IsHkTrapName(string itemName) =>
-        itemName is "HK Geo Spill Trap" or "HK Soul Drain Trap" or "HK Darkness Trap" or "HK Knockback Trap";
-
-    public static void EnqueueTrap(string itemName, string? senderName)
+    public static void EnqueueTrap(string itemName)
     {
         Ensure();
-        if (_instance == null) return;
-        _instance._pending.Enqueue(itemName);
-        string from = string.IsNullOrEmpty(senderName) ? string.Empty : $" from {senderName}";
-        ApManager.Instance?.PushToast($"{itemName}{from}", ToastKind.Error);
+        _instance?._pending.Enqueue(itemName);
     }
 
     private void Update()

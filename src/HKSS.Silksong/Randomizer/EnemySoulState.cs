@@ -17,6 +17,9 @@ namespace SilksongRandomizer
             .Select(row => (string)row["name"]).ToArray();
         private static readonly Dictionary<string, string> Records = Catalogue
             .ToDictionary(row => (string)row["record"], row => (string)row["name"], StringComparer.Ordinal);
+        private static readonly Dictionary<string, string> RecordsBySpecies = Records
+            .GroupBy(pair => pair.Value, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(group => group.Key, group => group.First().Key, StringComparer.OrdinalIgnoreCase);
         private static readonly HashSet<string> ScriptedDeaths = new HashSet<string>(
             Catalogue.Where(row => (bool?)row["scripted_death"] == true).Select(row => (string)row["name"]), StringComparer.Ordinal);
         internal static bool HasScriptedDeath(string species) => ScriptedDeaths.Contains(species);
@@ -60,10 +63,14 @@ namespace SilksongRandomizer
         {
             const string prefix = "Soul of ";
             if (!itemName.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) return null;
-            string species = itemName.Substring(prefix.Length);
-            string recordName = Records.FirstOrDefault(pair => string.Equals(pair.Value, species, StringComparison.OrdinalIgnoreCase)).Key;
-            EnemyJournalRecord record = recordName == null ? null : EnemyJournalManager.GetRecord(recordName);
-            return record != null ? record.IconSprite : null;
+            return GetJournalIcon(itemName.Substring(prefix.Length));
+        }
+
+        internal static Sprite GetJournalIcon(string species)
+        {
+            if (!RecordsBySpecies.TryGetValue(species, out string recordName))
+                return null;
+            return EnemyJournalManager.GetRecord(recordName)?.IconSprite;
         }
 
         internal static string LocationName(string name) => "Journal: " + name;

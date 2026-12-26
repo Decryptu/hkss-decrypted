@@ -68,6 +68,39 @@ public class HkLogicEvaluatorTests
     }
 
     [Fact]
+    public void FirstRouteExit_UsesTheSeedEntrancePairs()
+    {
+        HkLogicState vanilla = HkLogicEvaluator.Evaluate(new HkLogicInput());
+        Assert.Equal("top1", vanilla.FirstRouteExit("Crossroads_01", "right1", "Bench: Dirtmouth", "Town"));
+
+        HkLogicState shuffled = HkLogicEvaluator.Evaluate(new HkLogicInput
+        {
+            EntrancePairs = new Dictionary<string, string>
+            {
+                ["Crossroads_01[top1]"] = "Crossroads_07[right1]",
+                ["Crossroads_07[right1]"] = "Crossroads_01[top1]",
+                ["Crossroads_01[left1]"] = "Town[bot1]",
+                ["Town[bot1]"] = "Crossroads_01[left1]",
+            },
+        });
+        Assert.Equal("left1", shuffled.FirstRouteExit("Crossroads_01", "right1", "Bench: Dirtmouth", "Town"));
+        Assert.Null(shuffled.FirstRouteExit("Crossroads_01", "unknown", "Bench: Dirtmouth", "Town"));
+    }
+
+    [Fact]
+    public void MatoSoulSeal_LeavesSheosDistinctInteriorOpen()
+    {
+        HkLogicState state = HkLogicEvaluator.Evaluate(new HkLogicInput
+        {
+            OwnedItems = new[] { "Vengeful_Spirit", "Mantis_Claw", "Mothwing_Cloak", "Crystal_Heart", "Monarch_Wings" },
+            SealedScenes = new[] { "Room_nailmaster" },
+        });
+        Assert.False(state.IsNodeReached("Room_nailmaster[left1]"));
+        Assert.True(state.IsNodeReached("Room_nailmaster_02[left1]"));
+        Assert.Equal(HkReachability.Reachable, state.EvaluateLocation("Great_Slash"));
+    }
+
+    [Fact]
     public void AddingMovementAndLantern_UnlocksExpectedChecks()
     {
         HkLogicState withoutLantern = HkLogicEvaluator.Evaluate(new HkLogicInput

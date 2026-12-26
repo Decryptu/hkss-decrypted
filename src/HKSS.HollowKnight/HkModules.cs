@@ -45,7 +45,7 @@ public sealed class HkGoalModule : Module
         {
             PlaceGrubHuntVictoryItem();
         }
-        else
+        else if (SelectedGoal != GoalsLookup.SpellingBee)
         {
             ItemChangerMod.Modules.GetOrAdd<HkRepickableFlowerModule>();
             Events.OnSceneChange += OnSceneChanged;

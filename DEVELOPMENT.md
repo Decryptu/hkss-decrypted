@@ -71,6 +71,10 @@ Run logs are in `runs/slot-<n>/logs/`: `launcher.log` has timings and memory, `<
 
 The Archipelago panel opens with F6 by default. Under **Links & QoL**, both games share the same run-local settings in `player-options.cfg`. Auto-quill fills visited rooms where you own the area map. The check pin filter can use the game's setting, show unchecked or checked pins, or filter unchecked pins by reachability. The DeathLink shade/cocoon setting applies to incoming deaths and defaults to the room setting. Bench recovery is opt-in and can return you to a discovered bench when input is stuck during otherwise safe gameplay. The Combat section turns on damage numbers, health bars over enemies you hit and a boss health bar at the bottom of the screen. Enemies count as bosses when they have a lot of health; in Hollow Knight, any enemy whose health Godhome rescales also counts. To rebind a shortcut, select it and press the new key. Escape cancels.
 
+The world options **Challenge Trap Count** and **Timed Challenge Trap Interval** deliver the same effects in either game. Received traps apply to the game that receives the item live. The timed interval measures active gameplay across the two games and survives travel. Double Enemy can create temporary copies of up to three nearby contact enemies. The copies can hit the player and can be defeated for practice. Only original enemies grant checks and rewards. The optional **Practice** tab is enabled by the seed. It records use in the run summary and offers room checkpoints, no-clip with a return point, damage immunity, and bench warp. Room checkpoints restore supported ordinary enemies and looping hazards along with the player. Defeated opponents and spent stalactites reappear as room-local practice copies.
+
+**Randomize Pantheon Rewards** adds checks for clearing each of Hollow Knight's five Pantheons, independent of the slot's final goal. The check map and PopTracker group them at the Godhome entrance. **Randomize Boss Victories** adds the mapped overworld and dream boss checks. **Randomize Hall of Gods Victories** tracks mapped statues at Attuned difficulty and above. **Bench Warp Passes** adds checks and warp passes at mapped resting benches. Native resting and respawns remain available. **Directional Needle** shuffles the left, right and upward needle attacks in Silksong and starts with downward slashes available. Hollow Knight’s **Alphabet Mode** shuffles 26 letters. Choose **Spelling Bee** as the goal to complete it by collecting the unique letters in the configured phrase. On either game map, press F2 to select check details and use **Links & QoL** to choose which areas show pins. A checkout without the optional multiworld icon archive uses the ordinary fallback icons.
+
 The **Skins** tab picks the skin for the game that is open. Skins are shared by every run and live next to the runs, in `%LOCALAPPDATA%\HKSS\skins\hollow_knight\` and `skins\silksong\`, one folder per skin. **Open skins folder** opens the right one and **Rescan** reloads the list.
 
 On each game's first start, HKSS writes an example skin made from the player's own game files, so the folder shows the expected layout: **Crimson Knight** (the Knight's sheets recoloured red) and **Soul Hornet** (Hornet's sheets recoloured blue, as a Stitchwork pack with a `pack.json`). Each has a `README.txt` that explains where files go. `skins\examples.txt` records which games already made theirs, so a deleted example does not come back. No game art is shipped.
@@ -118,7 +122,7 @@ Hollow Knight's assets are in `hollow_knight_Data\resources.assets` and `shareda
 Both games keep saves under `%USERPROFILE%\AppData\LocalLow\Team Cherry\`. Other projects test against the same folders.
 
 - Run `tools/backup-saves.ps1` before any test that can write saves. It copies both folders into `local/saves/<timestamp>/` and never writes to the live folders.
-- Never write, delete or load-and-save another player's or project's files: vanilla `userN.dat`, the standalone Silksong randomizer's `userN.randomizersave`, `userN.randomizerdata` and `randomizer_userN_*.dat`.
+- Leave all saves outside HKSS run folders untouched, including vanilla `userN.dat`, `userN.randomizersave`, `userN.randomizerdata` and `randomizer_userN_*.dat`.
 - HKSS code writes only inside its own run folders ([saves](docs/ARCHITECTURE.md#5-saves)).
 - Restore by hand with both games closed, copying back only the files you changed.
 
@@ -162,5 +166,5 @@ The logo is `site/assets/logo.png` (1024×1024, transparent). `logo.webp` (512, 
 - Release titles use `HKSS Decrypted <version>`, with the version taken from the tag without its leading `v`. Use the same title when creating or editing a release. Before publishing, run `python tools/check_public_metadata.py --release v0.1.1 "HKSS Decrypted 0.1.1"` with the actual tag and title. The Public metadata workflow checks releases on publication and edits.
 - Ported files start with a comment naming the upstream repository, path, commit and license.
 - Start with the smallest test that exercises a change and say what was verified.
-- Update docs when commands, interfaces or behavior change; update `ROADMAP.md` when a roadmap item changes.
+- Update docs when commands, interfaces or behavior change.
 - Keep game files, decompiled code, extracted assets, saves and build output out of Git.

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from .npc_souls import CATALOGUE as NPC_SOUL_CATALOGUE, item_name as npc_soul_name
-from .directional_abilities import ITEMS as DIRECTIONAL_ITEMS, split_pool
+from .directional_abilities import ITEMS as DIRECTIONAL_ITEMS, NEEDLE_ITEMS, split_filler_slots, split_pool
 
 from .eva import EVA_NODE, EVA_REWARDS, EVA_POINT, EVA_POINT_SOURCES, EVA_CREST_SLOTS, EVOLVED_HUNTER, YELLOW_VESTICREST, BLUE_VESTICREST, SYLPHSONG
 
@@ -464,6 +464,7 @@ ITEM_TABLE_SOURCE += tuple((name, 'Journal') for name in APPENDED_ENEMY_ITEMS.va
 JOURNAL_ITEMS = ALL_JOURNAL_ITEMS
 CREST_BIND_ITEMS += ('Seafarer Bind',)
 ITEM_TABLE_SOURCE += (('Seafarer Bind', 'InnateAbility'),)
+ITEM_TABLE_SOURCE += tuple((name, 'InnateAbility') for name in NEEDLE_ITEMS)
 
 # Rename in place so every established numeric item ID remains unchanged.
 NATIVE_ITEM_NAME_TO_TABLE_NAME: Mapping[str, str] = {
@@ -809,7 +810,7 @@ def _classification_for(name: str) -> ItemClassification:
         return ItemClassification.trap
     if ITEM_CATEGORY_BY_NAME[name] in {"BossSoul", "NpcSoul", "EnemySoul"}:
         return ItemClassification.progression
-    if name in DIRECTIONAL_ITEMS:
+    if name in DIRECTIONAL_ITEMS or name in NEEDLE_ITEMS:
         return ItemClassification.progression
     if name == JOURNAL:
         return ItemClassification.progression
@@ -1625,6 +1626,7 @@ def build_item_pool_entries(
     starting_silk_soar: bool = False,
     starting_craw_summons: bool = False,
     journal_locations: frozenset[str] | None = None,
+    include_fallback_seafarer: bool = True,
 ) -> tuple[ItemPoolEntry, ...]:
     """Build the unfilled-location pool for the selected category modes."""
     from .act1_scope import get_act_one_excluded_location_names
@@ -1887,7 +1889,8 @@ def build_item_pool_entries(
                           if name != starting_crest_item and not any(entry.name == name for entry in entries)]
     needed_items = ['Memory Locket'] * missing_lockets + missing_goal_items
     if category_modes.get('Crest', 'anywhere') == 'anywhere':
-        needed_items.append(SEAFARER_ITEM)
+        if include_fallback_seafarer:
+            needed_items.append(SEAFARER_ITEM)
         if starting_crest_item == SEAFARER_ITEM:
             needed_items.append('Crest: Hunter')
     if needed_items:
@@ -1925,7 +1928,7 @@ def build_item_pool_entries(
     )
     if not steel_soul:
         split_sources = {clean_item_display_name(entry.name) for entry in entries} | set(innate_ability_items)
-        split_slots = sum(ability == 'Dash' or ability in split_sources for ability in directional_abilities)
+        split_slots = split_filler_slots(directional_abilities, split_sources)
         reserved_filler = len(innate_ability_items) + len(soul_pool_entries) + split_slots
         if alphabet_mode:
             reserved_filler += len(ALPHABET_ITEM_NAMES)
@@ -2085,7 +2088,7 @@ def build_item_pool_entries(
             if len(selected) >= later_act_capacity:
                 break
             sources = split_sources | {clean_item_display_name(entry.name)}
-            split_slots = sum(ability == 'Dash' or ability in sources for ability in directional_abilities)
+            split_slots = split_filler_slots(directional_abilities, sources)
             if len(selected) + 1 + split_slots > split_capacity:
                 continue
             if is_advancement(entry.name):

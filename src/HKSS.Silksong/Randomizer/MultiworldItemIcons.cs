@@ -68,6 +68,7 @@ namespace SilksongRandomizer
             try
             {
                 Stream stream = typeof(MultiworldItemIcons).Assembly.GetManifestResourceStream("SilksongRandomizer.MultiworldIcons.zip");
+                if (stream == null) return;
                 archive = new ZipArchive(stream, ZipArchiveMode.Read);
                 foreach (ZipArchiveEntry entry in archive.Entries)
                 {

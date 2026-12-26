@@ -189,6 +189,9 @@ namespace SilksongRandomizer
             { "Architect's Key", "I_key_architect" },
             { "Progressive Crafting Kit", "icon_tool_kit_upgrade" },
             { "Progressive Needle Upgrade", "Hornet_Inv_pane_icons_0003_needle_sharpened" },
+            { "Needle Slash (Left)", "Hornet_Inv_pane_icons_0003_needle_sharpened" },
+            { "Needle Slash (Right)", "Hornet_Inv_pane_icons_0003_needle_sharpened" },
+            { "Needle Slash (Up)", "Hornet_Inv_pane_icons_0003_needle_sharpened" },
             { "Pale Oil", "oil_phial" },
             { "Memory Locket", "Charm_Notch" },
 
@@ -479,7 +482,7 @@ namespace SilksongRandomizer
             { "Summoned Saviour", "Abyss Mass" },
         };
 
-        private static Sprite GetBossJournalIcon(string itemName)
+        internal static Sprite GetBossJournalIcon(string itemName)
         {
             string name = Normalize(itemName);
             if (name == BossSoulState.SethSoul) name = "Shrine Guardian Seth";

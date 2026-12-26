@@ -89,6 +89,22 @@ public sealed class RunState
     [JsonProperty("travels")]
     public int Travels { get; set; }
 
+    /// <summary>Combined gameplay time when the timed challenge clock last started or restarted.</summary>
+    [JsonProperty("challenge_trap_at_seconds")]
+    public double? ChallengeTrapAtSeconds { get; set; }
+
+    [JsonProperty("bench_checks")]
+    public List<long> BenchChecks { get; set; } = new();
+
+    [JsonProperty("bench_passes")]
+    public List<long> BenchPasses { get; set; } = new();
+
+    [JsonProperty("hk_alphabet_mask")]
+    public int HkAlphabetMask { get; set; }
+
+    [JsonProperty("practice_tools_used")]
+    public bool PracticeToolsUsed { get; set; }
+
     /// <summary>True when Double Steel Soul is active for this combo run.</summary>
     [JsonProperty("double_steel_soul")]
     public bool DoubleSteelSoul { get; set; }

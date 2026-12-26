@@ -29,6 +29,7 @@ internal enum HkPinCategory
     Lever = 19,
     BreakableWall = 20,
     Grass = 21,
+    Pantheon = 22,
 }
 
 /// <summary>
@@ -269,6 +270,7 @@ internal static class HkCheckMapIcons
         HkPinCategory.Flame => (new Color(0.98f, 0.30f, 0.22f, 1f), new Color(1.00f, 0.82f, 0.35f, 1f)),
         HkPinCategory.Lever => (new Color(0.94f, 0.62f, 0.22f, 1f), new Color(0.32f, 0.20f, 0.08f, 1f)),
         HkPinCategory.BreakableWall => (new Color(0.68f, 0.56f, 0.44f, 1f), new Color(0.22f, 0.16f, 0.12f, 1f)),
+        HkPinCategory.Pantheon => (new Color(0.90f, 0.61f, 0.35f), new Color(0.28f, 0.15f, 0.10f)),
         HkPinCategory.Grass => (new Color(0.36f, 0.82f, 0.40f, 1f), new Color(0.84f, 0.98f, 0.82f, 1f)),
         _ => (new Color(1.00f, 0.84f, 0.25f, 1f), new Color(1.00f, 0.96f, 0.78f, 1f)),
     };
@@ -307,6 +309,7 @@ internal static class HkCheckMapIcons
 
         return category switch
         {
+            HkPinCategory.Pantheon => (ax < 0.12f && ay < 0.46f) || (ax < 0.40f && Mathf.Abs(y + 0.10f) < 0.09f),
             HkPinCategory.Shop => (ax < 0.28f && ay < 0.42f) || (ax < 0.42f && Mathf.Abs(ay - 0.2f) < 0.12f),
             HkPinCategory.Skill => r < 0.28f,
             HkPinCategory.Charm => r > 0.36f && r < 0.52f,

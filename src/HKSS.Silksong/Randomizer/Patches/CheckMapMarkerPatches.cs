@@ -1,6 +1,8 @@
 // Based on BatAtVideoGames' Silksong Archipelago Randomizer, src/SilksongRandomizer/Patches/CheckMapMarkerPatches.cs (MIT)
 #nullable disable
+using Archipelago.MultiClient.Net.Enums;
 using HarmonyLib;
+using HKSS.Unity;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -151,8 +153,16 @@ namespace SilksongRandomizer.Patches
         private static int lastMarkerStateRefreshFrame = -1;
         private static int lastTooltipHitTestFrame = -1;
         private static bool tooltipInputArmed;
+        private static MarkerRecord selectedTooltipMarker;
+        private static Vector2 selectedTooltipPointer;
         private static bool tooltipMapWasActive;
         private static Vector2 tooltipMouseOrigin;
+        private static IReadOnlyDictionary<string, GameMapScene> mapScenes;
+        private static bool showCompass;
+        private static float nextCompassUpdate;
+        private static CheckCompass compass;
+        private static string nextCompassRoom;
+        private static Dictionary<string, string> shopCosts;
 
         internal static void Refresh(GameMap map)
         {
@@ -268,8 +278,8 @@ namespace SilksongRandomizer.Patches
             );
             if (marker.OutlineRenderer != null)
             {
-                Sprite outlineSprite = categorySprite != null
-                    ? CategoryMapIcons.GetOutline(categorySprite) : GetMarkerOutlineSprite(logicUnknown);
+                Sprite outlineSprite = categorySprite != null ? CategoryMapIcons.GetOutline(categorySprite) : null;
+                outlineSprite ??= GetMarkerOutlineSprite(logicUnknown);
                 if (outlineSprite != null)
                 {
                     marker.OutlineRenderer.sprite = outlineSprite;
@@ -316,6 +326,7 @@ namespace SilksongRandomizer.Patches
                 return;
             }
             displayedMap = null;
+            selectedTooltipMarker = null;
             SetHoveredMarker(null);
             if (markerRoot != null)
             {
@@ -450,6 +461,11 @@ namespace SilksongRandomizer.Patches
             tooltipInputArmed = false;
             tooltipMapWasActive = false;
             tooltipMouseOrigin = Vector2.zero;
+            mapScenes = null;
+            showCompass = false;
+            compass = default;
+            nextCompassRoom = null;
+            shopCosts = null;
         }
 
         private static bool BuildMarkers(GameMap map, SaveState state)
@@ -466,6 +482,7 @@ namespace SilksongRandomizer.Patches
                         group => group.First(),
                         StringComparer.OrdinalIgnoreCase
                     );
+            mapScenes = scenes;
 
             if (!TryResolveNativeMarkerHost(map))
             {
@@ -1482,8 +1499,68 @@ namespace SilksongRandomizer.Patches
             }
         }
 
+        private static void DrawCompass()
+        {
+            if (PlayerOptions.Pressed(Shortcut.CheckCompass))
+            {
+                showCompass = !showCompass;
+                nextCompassUpdate = 0f;
+            }
+            if (!showCompass) return;
+
+            string sceneName = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+            GameMapScene room = null;
+            bool hasRoom = mapScenes != null &&
+                (mapScenes.TryGetValue(sceneName, out room) ||
+                 mapScenes.TryGetValue(GameManager.GetBaseSceneName(sceneName), out room)) && room != null;
+            if (hasRoom && Time.unscaledTime >= nextCompassUpdate)
+            {
+                compass = FindCompassTarget(room.transform.position);
+                string roomName = MapLogicEvaluator.NextCheckRouteRoom(SaveState.Instance, compass.TargetName, compass.TargetScene);
+                nextCompassRoom = roomName == null ? null : $"Next mapped room · {roomName}";
+                nextCompassUpdate = Time.unscaledTime + 0.25f;
+            }
+            compass.Draw(hasRoom, hasRoom ? nextCompassRoom : null);
+        }
+
+        private static CheckCompass FindCompassTarget(Vector2 origin)
+        {
+            var target = new CheckCompass();
+            SaveState state = SaveState.Instance;
+            if (state == null || RandomizerPlugin.Instance?.ShouldEvaluateMapLogic != true)
+                return target;
+
+            var progressionHints = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            if (state.receivedHints != null)
+            {
+                foreach (SaveState.HintData hint in state.receivedHints)
+                {
+                    if (hint != null && hint.official && !hint.found && (hint.flags & ItemFlags.Advancement) != 0)
+                        progressionHints.Add(LocationSet.GetCanonicalLocationName(hint.locationName));
+                }
+            }
+
+            foreach (MarkerRecord marker in GetDisplayedMarkers())
+            {
+                if (marker.MarkerObject == null || !marker.MarkerObject.activeInHierarchy) continue;
+                var offset = (Vector2)marker.MarkerObject.transform.position - origin;
+                foreach (string name in GetActiveLocationNames(state, marker))
+                {
+                    if (state.IsLocationChecked(name)) continue;
+                    string logicName = JournalRandomization.MarkerLogicName(name, marker.Scene.Name);
+                    if (ReachabilityByLocation.TryGetValue(logicName, out MapCheckReachability result) &&
+                        result == MapCheckReachability.Reachable)
+                        target.Consider(name, offset, progressionHints.Contains(name), marker.Scene.Name);
+                }
+            }
+            return target;
+        }
+
         internal static void DrawTooltip()
         {
+            if (HKSS.Unity.ApOverlay.IsPanelOpen || HKSS.Unity.Benchwarp.IsPanelOpen)
+                return;
+
             GameMap map = currentMap;
             if (map == null)
             {
@@ -1494,6 +1571,7 @@ namespace SilksongRandomizer.Patches
             if (mapCamera == null || !mapCamera.isActiveAndEnabled)
             {
                 tooltipMapWasActive = false;
+                showCompass = false;
                 SetHoveredMarker(null);
                 return;
             }
@@ -1509,6 +1587,7 @@ namespace SilksongRandomizer.Patches
                 tooltipMapWasActive = true;
                 tooltipInputArmed = false;
                 tooltipMouseOrigin = Input.mousePosition;
+                shopCosts = null;
             }
             if (!TryGetTooltipPointer(map, mapCamera, out Vector2 pointer) ||
                 !mapCamera.pixelRect.Contains(pointer))
@@ -1531,6 +1610,7 @@ namespace SilksongRandomizer.Patches
                 return;
             }
             lastTooltipHitTestFrame = Time.frameCount;
+            DrawCompass();
             Vector2 drawPointer = new Vector2(
                 Screen.width * 0.5f,
                 Screen.height * 0.5f
@@ -1543,6 +1623,19 @@ namespace SilksongRandomizer.Patches
             }
 
             MarkerRecord closest = FindHoveredMarker(mapCamera, pointer);
+            if (selectedTooltipMarker != null
+                && (selectedTooltipMarker.MarkerObject == null || !selectedTooltipMarker.MarkerObject.activeInHierarchy))
+                selectedTooltipMarker = null;
+            if (HKSS.Unity.PlayerOptions.Pressed(HKSS.Unity.Shortcut.MapPinDetails))
+            {
+                selectedTooltipMarker = ReferenceEquals(selectedTooltipMarker, closest) ? null : closest;
+                selectedTooltipPointer = pointer;
+            }
+            if (selectedTooltipMarker != null)
+            {
+                closest = selectedTooltipMarker;
+                pointer = selectedTooltipPointer;
+            }
             SetHoveredMarker(closest);
 
             if (closest == null)
@@ -1565,6 +1658,7 @@ namespace SilksongRandomizer.Patches
             bool showLogic = RandomizerPlugin.Instance?.ShowMapMarkerLogic == true;
             List<LogicTooltipLine> lines = new List<LogicTooltipLine>();
             SaveState state = SaveState.Instance;
+            shopCosts ??= ShopPatches.MapShopCosts(state);
             foreach (string locationName in tooltipLocationNames)
             {
                 string logicName = JournalRandomization.MarkerLogicName(locationName, closest.Scene.Name);
@@ -1585,6 +1679,8 @@ namespace SilksongRandomizer.Patches
                     lines.Add(new LogicTooltipLine("Checked", Color.white));
                     continue;
                 }
+                if (shopCosts.TryGetValue(locationName, out string shopCost))
+                    lines.Add(new LogicTooltipLine(shopCost, Color.white));
                 if (!showLogic)
                 {
                     continue;

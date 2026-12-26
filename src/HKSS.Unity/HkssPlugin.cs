@@ -12,7 +12,7 @@ namespace HKSS.Unity;
 [BepInPlugin("decryptu.hkss", "HKSS Decrypted", PluginVersion)]
 public sealed class HkssPlugin : BaseUnityPlugin
 {
-    public const string PluginVersion = "0.2.5";
+    public const string PluginVersion = "0.3.0";
 #if HOLLOW_KNIGHT
     public const GameId ThisGame = GameId.HollowKnight;
 #elif SILKSONG
@@ -39,7 +39,7 @@ public sealed class HkssPlugin : BaseUnityPlugin
             Signals.Send(Signal.Booting);
             try
             {
-                State.Load();
+                BenchWarpPasses.Load(State.Load());
             }
             catch (Exception e) when (e is InvalidDataException || e is IOException || e is UnauthorizedAccessException)
             {
@@ -63,6 +63,8 @@ public sealed class HkssPlugin : BaseUnityPlugin
             SealGuard.Install(_harmony);
             DoubleSteelSoul.Install(_harmony);
             CombatDisplay.Install(_harmony);
+            PracticeTools.Install(_harmony);
+            ChallengeTraps.Install(_harmony);
 #if HOLLOW_KNIGHT
             _harmony.CreateClassProcessor(typeof(HKSS.HollowKnight.HkAutoQuill)).Patch();
 #endif
@@ -88,6 +90,8 @@ public sealed class HkssPlugin : BaseUnityPlugin
         gameObject.AddComponent<ApManager>();
         gameObject.AddComponent<ApOverlay>();
         gameObject.AddComponent<RunStatsTracker>();
+        gameObject.AddComponent<ChallengeTraps>();
+        gameObject.AddComponent<PracticeTools>();
         gameObject.AddComponent<DoubleSteelSoul>();
         gameObject.AddComponent<CombatDisplay>();
         gameObject.AddComponent<Skins>();

@@ -1,6 +1,7 @@
 // Based on BatAtVideoGames' Silksong Archipelago Randomizer, src/SilksongRandomizer/AlphabetMode/AlphabetModeManager.cs (MIT)
 #nullable disable
 using System;
+using HKSS.Core;
 using TeamCherry.Localization;
 
 namespace SilksongRandomizer.AlphabetMode

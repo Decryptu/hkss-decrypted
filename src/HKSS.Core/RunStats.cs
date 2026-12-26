@@ -174,6 +174,8 @@ public sealed class RunSummary
     /// <summary>Trips between the two games.</summary>
     public int Travels { get; }
 
+    public bool PracticeToolsUsed { get; }
+
     public RunSummary(RunState state)
     {
         if (state == null) throw new ArgumentNullException(nameof(state));
@@ -186,6 +188,7 @@ public sealed class RunSummary
         SteelSoulDefeatedGame = state.SteelSoulDefeatedGame ?? string.Empty;
         SteelSoulDefeatedScene = state.SteelSoulDefeatedScene ?? string.Empty;
         Travels = state.Travels;
+        PracticeToolsUsed = state.PracticeToolsUsed;
     }
 
     public GameStats Get(GameId game) => game == GameId.HollowKnight ? HollowKnight : Silksong;

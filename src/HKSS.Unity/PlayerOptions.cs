@@ -16,6 +16,8 @@ internal enum Shortcut
     LastBench,
     RecentItems,
     MapLogic,
+    MapPinDetails,
+    CheckCompass,
 }
 
 internal enum DeathRecovery
@@ -35,6 +37,15 @@ internal enum CheckPinFilter
     Checked,
 }
 
+internal enum CheckPinVisibility
+{
+    GameDefault,
+    All,
+    OwnedMaps,
+    MappedRooms,
+    Off,
+}
+
 internal static class PlayerOptions
 {
     private static readonly Dictionary<Shortcut, ConfigEntry<Key>> Bindings = new();
@@ -45,6 +56,7 @@ internal static class PlayerOptions
     internal static ConfigEntry<bool> BenchRecovery { get; private set; } = null!;
     internal static ConfigEntry<DeathRecovery> DeathLink { get; private set; } = null!;
     internal static ConfigEntry<CheckPinFilter> MapFilter { get; private set; } = null!;
+    internal static ConfigEntry<CheckPinVisibility> PinVisibility { get; private set; } = null!;
     internal static ConfigEntry<bool> DamageNumbers { get; private set; } = null!;
     internal static ConfigEntry<bool> EnemyHealthBars { get; private set; } = null!;
     internal static ConfigEntry<bool> BossHealthBar { get; private set; } = null!;
@@ -64,6 +76,7 @@ internal static class PlayerOptions
         AutoQuill = config.Bind("Map", "Auto quill", false);
         ShowMapLogic = config.Bind("Map", "Show map logic", true);
         MapFilter = config.Bind("Map", "Check pin filter", CheckPinFilter.GameDefault);
+        PinVisibility = config.Bind("Map", "Check pin visibility", CheckPinVisibility.GameDefault);
         ShowRecentItems = config.Bind("HUD", "Show recent items", false);
         BulkRelicTurnIn = config.Bind("QoL", "Bulk relic turn-in", true);
         DeathLink = config.Bind("DeathLink", "Shade or cocoon", DeathRecovery.RoomDefault);
@@ -80,6 +93,8 @@ internal static class PlayerOptions
         Bindings.Add(Shortcut.LastBench, config.Bind("Hotkeys", "Last Bench", Key.F8));
         Bindings.Add(Shortcut.RecentItems, config.Bind("Hotkeys", "Recent Items", Key.F9));
         Bindings.Add(Shortcut.MapLogic, config.Bind("Hotkeys", "Map Logic", Key.F10));
+        Bindings.Add(Shortcut.MapPinDetails, config.Bind("Hotkeys", "Select Check Pin", Key.F2));
+        Bindings.Add(Shortcut.CheckCompass, config.Bind("Hotkeys", "Reachable Check Compass", Key.F3));
 
         ReloadShared();
 

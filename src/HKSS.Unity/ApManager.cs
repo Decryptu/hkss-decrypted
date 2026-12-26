@@ -318,6 +318,8 @@ internal sealed class ApManager : MonoBehaviour
                 CheckWorldVersion();
                 SealGuard.SyncSlotData(Client.SlotData);
                 DoubleSteelSoul.SyncFromSlotData(Client.DoubleSteelSoul);
+                ChallengeTraps.SyncFromSlotData(Client.SlotData);
+                BenchWarpPasses.Sync(Client);
                 FlushQueuedChecks();
                 Client.SyncGoalProgress(
                     HkssPlugin.State.IsGoalCompleted(GameId.HollowKnight),
@@ -485,7 +487,10 @@ internal sealed class ApManager : MonoBehaviour
                 case RouteAction.ApplyLocally:
                     try
                     {
-                        bool handled = LocalItemGrantHandler != null && LocalItemGrantHandler(evt, routed);
+                        bool handled = ChallengeItems.TryGet(routed.CombinedItemId, out ChallengeEffect challenge)
+                            ? ChallengeTraps.TryQueue(challenge)
+                            : BenchWarpPasses.TryGrant(routed.CombinedItemId)
+                                || (LocalItemGrantHandler != null && LocalItemGrantHandler(evt, routed));
                         if (!handled)
                         {
                             if (FullHostInstalled)

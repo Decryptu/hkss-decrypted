@@ -109,6 +109,9 @@ public sealed class ApClient : IDisposable
     public bool DoubleSteelSoul { get; private set; }
     public string? WorldVersion { get; private set; }
     public Dictionary<string, object>? SlotData { get; private set; }
+
+    public bool PracticeToolsEnabled => IsConnected && ReadBool(SlotData, "practice_tools", false);
+    public bool HkBossSoulsEnabled => ReadBool(SlotData, "hk_boss_souls", false);
     public ArchipelagoSession? Session { get { lock (_gate) return _session; } }
     public IReadOnlyList<Hint>? RoomHints { get { lock (_gate) return _roomHints; } }
     public bool IsConnected => State == ApConnectionState.Connected && _session != null;

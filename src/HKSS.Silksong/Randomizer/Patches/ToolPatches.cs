@@ -639,7 +639,8 @@ namespace SilksongRandomizer.Patches
                 // AP grants use the temporary bypass while applying the item.
                 // Afterwards, normal inventory switching is allowed only for
                 // crests actually received by this randomizer save.
-                if (canUnlockedCrestBeEquipped)
+                if (canUnlockedCrestBeEquipped ||
+                    (crest.SaveData.IsUnlocked && SeaOfSorrowContent.IsNativeSeafarer(crest, state)))
                 {
                     return true;
                 }

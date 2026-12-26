@@ -365,7 +365,16 @@ namespace SilksongRandomizer
         internal bool UseCategoryMapIcons => mapMarkerStyle?.Value == "Category Icons";
         internal bool ShowMapTricks => showMapTricks?.Value == true;
 
-        internal CheckMapMarkerMode LocationMapMarkers => locationMapMarkers?.Value switch
+        internal CheckMapMarkerMode LocationMapMarkers => HKSS.Unity.PlayerOptions.PinVisibility.Value switch
+        {
+            HKSS.Unity.CheckPinVisibility.All => CheckMapMarkerMode.All,
+            HKSS.Unity.CheckPinVisibility.OwnedMaps => CheckMapMarkerMode.OwnedMaps,
+            HKSS.Unity.CheckPinVisibility.MappedRooms => CheckMapMarkerMode.MappedRooms,
+            HKSS.Unity.CheckPinVisibility.Off => CheckMapMarkerMode.Off,
+            _ => ConfiguredMarkerMode,
+        };
+
+        private CheckMapMarkerMode ConfiguredMarkerMode => locationMapMarkers?.Value switch
         {
             "Off" => CheckMapMarkerMode.Off,
             "Mapped Rooms" => CheckMapMarkerMode.MappedRooms,

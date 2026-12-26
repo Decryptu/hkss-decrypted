@@ -71,9 +71,11 @@ def load_areas() -> dict[str, Any]:
 
 def _hk_scene_of(name: str, scenes: Iterable[str]) -> str | None:
     """Scene for a Hollow Knight logic name: a transition (Scene[gate]) or a waypoint named after a scene."""
-    scene = name.partition("[")[0]
+    scene, gate, _ = name.partition("[")
     if scene in scenes:
         return scene
+    if gate:
+        return None
     best = None
     for candidate in scenes:
         if name.startswith(candidate + "_") and (best is None or len(candidate) > len(best)):
@@ -120,7 +122,7 @@ def _pool_item_names(world: "HKSSWorld") -> set[str]:
     }
 
 
-def _hk_start_scene(world: "HKSSWorld") -> str | None:
+def hk_start_scene(world: "HKSSWorld") -> str | None:
     from .hk.ExtractedData import starts
 
     start = starts.get(world.options.StartLocation.current_key)
@@ -172,7 +174,7 @@ def choose_seals(world: "HKSSWorld", count: int) -> list[Seal]:
     hk_keys = [HK_PREFIX + name for name in HK_KEYS if HK_PREFIX + name in pool]
     ss_keys = [SS_PREFIX + name for name in SS_KEYS if SS_PREFIX + name in pool]
 
-    hk_start = _hk_start_scene(world)
+    hk_start = hk_start_scene(world)
     hk_areas = [
         area for area, scenes in areas[HOLLOW_KNIGHT].items()
         if hk_start not in scenes
@@ -225,16 +227,19 @@ def apply_hk_seals(world: "HKSSWorld", seals: list[Seal]) -> None:
         return
     from .hk.ExtractedData import connectors
 
-    scene_key = {scene: seal.key for seal in hk_seals for scene in seal.scenes}
-    all_scenes = tuple(scene_key)
+    scene_keys: dict[str, set[str]] = {}
+    for seal in hk_seals:
+        for scene in seal.scenes:
+            scene_keys.setdefault(scene, set()).add(seal.key)
+    all_scenes = tuple(scene_keys)
     player = world.player
-    key_cache: dict[str, str | None] = {}
+    key_cache: dict[str, frozenset[str]] = {}
 
-    def key_for(name: str) -> str | None:
+    def keys_for(name: str) -> frozenset[str]:
         if name in key_cache:
             return key_cache[name]
         scene = hk_scene(name, all_scenes)
-        result = scene_key.get(scene) if scene else None
+        result = frozenset(scene_keys[scene]) if scene in scene_keys else frozenset()
         key_cache[name] = result
         return result
 
@@ -242,23 +247,22 @@ def apply_hk_seals(world: "HKSSWorld", seals: list[Seal]) -> None:
         if location.name.startswith(SS_PREFIX):
             continue
         if location.address is None and location.name in connectors:
-            _wrap_transition(location, key_for, player)
+            _wrap_transition(location, keys_for, player)
             continue
-        key = key_for(location.name)
-        if key:
+        for key in sorted(keys_for(location.name)):
             _wrap(location, key, player)
 
 
-def _wrap_transition(location: "Location", key_for: Callable[[str], str | None], player: int) -> None:
+def _wrap_transition(location: "Location", keys_for: Callable[[str], frozenset[str]], player: int) -> None:
     old = location.access_rule
-    source_key = key_for(location.name)
+    source_keys = keys_for(location.name)
 
     def rule(state: "CollectionState") -> bool:
-        if source_key and not state.has(source_key, player):
+        if source_keys and not state.has_all(source_keys, player):
             return False
         target = location.item.name if location.item else None
-        target_key = key_for(target) if target else None
-        if target_key and not state.has(target_key, player):
+        target_keys = keys_for(target) if target else None
+        if target_keys and not state.has_all(target_keys, player):
             return False
         return old(state)
 
@@ -295,6 +299,7 @@ def seal_key_items(world: "HKSSWorld", seals: list[Seal]) -> list[Any]:
 
 def describe(seal: Seal) -> str:
     home = HK_WORLD_NAME if seal.game == HOLLOW_KNIGHT else SS_WORLD_NAME
-    key_world = SS_WORLD_NAME if seal.game == HOLLOW_KNIGHT else HK_WORLD_NAME
+    key_world = HK_WORLD_NAME if seal.key.startswith(HK_PREFIX) else SS_WORLD_NAME
     key = seal.key[3:].replace("_", " ") if seal.key.startswith(HK_PREFIX) else seal.key[3:]
-    return f"{seal.area} ({home}) needs {key} from {key_world}"
+    description = f"{seal.area} ({home}) needs {key}"
+    return description if home == key_world else f"{description} from {key_world}"

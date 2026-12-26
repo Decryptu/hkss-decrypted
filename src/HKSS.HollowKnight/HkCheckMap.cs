@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Archipelago.MultiClient.Net.Enums;
 using Archipelago.MultiClient.Net.Models;
 using BepInEx.Configuration;
 using BepInEx.Logging;
@@ -39,6 +40,7 @@ internal sealed class HkCheckEntry
     public string RawLocationName = string.Empty;
     public string DisplayName = string.Empty;
     public string PlacementName = string.Empty;
+    public string Scene = string.Empty;
     public string MapRoom = string.Empty;
     public HkPinCategory Category;
     public bool IsChecked;
@@ -46,6 +48,7 @@ internal sealed class HkCheckEntry
     public string? CostSummary;
     public bool IsHinted;
     public string? HintText;
+    public bool HasProgressionHint;
 }
 
 internal sealed class HkMapPinRecord
@@ -91,6 +94,7 @@ internal static class HkCheckMap
         ["Room_temple"] = "Crossroads_02",
         ["Room_Final_Boss_Atrium"] = "Crossroads_02",
         ["Room_Mansion"] = "RestingGrounds_05",
+        ["RestingGrounds_12"] = "RestingGrounds_05",
         ["Dream_Nailcollection"] = "RestingGrounds_04",
         ["Room_Colosseum_01"] = "Deepnest_East_09",
         ["Room_Colosseum_02"] = "Deepnest_East_09",
@@ -151,9 +155,17 @@ internal static class HkCheckMap
 
     internal static HkMapVisibilityMode VisibilityMode
     {
-        get => _cfgVisibility?.Value ?? _visibility;
+        get => PlayerOptions.PinVisibility.Value switch
+        {
+            CheckPinVisibility.All => HkMapVisibilityMode.All,
+            CheckPinVisibility.OwnedMaps => HkMapVisibilityMode.OwnedMaps,
+            CheckPinVisibility.MappedRooms => HkMapVisibilityMode.MappedRooms,
+            CheckPinVisibility.Off => HkMapVisibilityMode.Off,
+            _ => _cfgVisibility?.Value ?? _visibility,
+        };
         set
         {
+            PlayerOptions.PinVisibility.Value = (CheckPinVisibility)((int)value + 1);
             _visibility = value;
             if (_cfgVisibility != null) _cfgVisibility.Value = value;
             MarkDirty();
@@ -293,6 +305,24 @@ internal static class HkCheckMap
             }
         }
         return best;
+    }
+
+    internal static CheckCompass FindCompassTarget(Vector2 origin, out HkCheckEntry? selected)
+    {
+        var target = new CheckCompass();
+        selected = null;
+        foreach (HkMapPinRecord pin in PinsByKey.Values)
+        {
+            if (pin.PinObject == null || !pin.PinObject.activeInHierarchy) continue;
+            var offset = (Vector2)pin.PinObject.transform.position - origin;
+            foreach (HkCheckEntry check in pin.Checks)
+            {
+                if (!check.IsChecked && check.Reachability == HkReachability.Reachable &&
+                    target.Consider(check.DisplayName, offset, check.HasProgressionHint))
+                    selected = check;
+            }
+        }
+        return target;
     }
 
     private static void ApplySorting(HkMapPinRecord? pin)
@@ -476,10 +506,8 @@ internal static class HkCheckMap
                 if (!PassesCheckFilter(isChecked, reach))
                     continue;
 
-                bool isHinted = (itemTag?.Hinted == true) || (locId > 0 && hintsByLocationId.ContainsKey(locId));
-                string? hintText = null;
-                if (locId > 0 && hintsByLocationId.TryGetValue(locId, out string? h))
-                    hintText = h;
+                bool hasHint = hintsByLocationId.TryGetValue(locId, out var hint);
+                bool isHinted = itemTag?.Hinted == true || hasHint;
 
                 var entry = new HkCheckEntry
                 {
@@ -487,13 +515,15 @@ internal static class HkCheckMap
                     RawLocationName = rawLocName,
                     DisplayName = FormatCheckName(pmt.Name, rawLocName, i, pmt.Items.Count),
                     PlacementName = pmt.Name,
+                    Scene = sceneName!,
                     MapRoom = mapRoom,
                     Category = HkCheckMapIcons.Categorize(pmt.Name, rawLocName),
                     IsChecked = isChecked,
                     Reachability = reach,
                     CostSummary = FormatCostSummary(item, rawLocName),
                     IsHinted = isHinted && !isChecked,
-                    HintText = hintText,
+                    HintText = hint.Text,
+                    HasProgressionHint = hint.IsProgression,
                 };
 
                 if (!checksByRoom.TryGetValue(mapRoom, out List<HkCheckEntry>? list))
@@ -508,7 +538,9 @@ internal static class HkCheckMap
         // 3b. Collect active HKSS extra checks (levers, breakable walls, grass)
         foreach (ExtraCheckEntry extra in HkExtraChecks.GetActiveChecks())
         {
-            string mapRoom = ResolveMapRoom(extra.Scene);
+            string mapRoom = ResolveMapRoom(extra.MapRoom);
+            if (!RoomLookup.ContainsKey(mapRoom))
+                mapRoom = ResolveMapRoom(extra.Scene);
             if (!RoomLookup.ContainsKey(mapRoom)) continue;
 
             bool isChecked = HkExtraChecks.IsChecked(extra.Id);
@@ -528,26 +560,29 @@ internal static class HkCheckMap
             if (!PassesCheckFilter(isChecked, reach))
                 continue;
 
-            bool isHinted = hintsByLocationId.TryGetValue(extra.Id, out string? hintText);
+            bool isHinted = hintsByLocationId.TryGetValue(extra.Id, out var hint);
             var entry = new HkCheckEntry
             {
                 LocationId = extra.Id,
                 RawLocationName = extra.Name,
                 DisplayName = extra.Name.Replace('_', ' ').Replace("-", " — "),
                 PlacementName = extra.Name,
+                Scene = extra.Scene,
                 MapRoom = mapRoom,
                 Category = extra.Kind switch
                 {
                     ExtraCheckKind.Lever => HkPinCategory.Lever,
                     ExtraCheckKind.BreakableWall => HkPinCategory.BreakableWall,
                     ExtraCheckKind.Grass => HkPinCategory.Grass,
+                    ExtraCheckKind.Pantheon or ExtraCheckKind.Boss or ExtraCheckKind.Statue => HkPinCategory.Pantheon,
                     _ => HkPinCategory.Generic,
                 },
                 IsChecked = isChecked,
                 Reachability = reach,
                 CostSummary = null,
                 IsHinted = isHinted && !isChecked,
-                HintText = hintText,
+                HintText = hint.Text,
+                HasProgressionHint = hint.IsProgression,
             };
 
             if (!checksByRoom.TryGetValue(mapRoom, out List<HkCheckEntry>? list))
@@ -826,9 +861,9 @@ internal static class HkCheckMap
         return parts.Count > 0 ? string.Join(", ", parts) : null;
     }
 
-    private static Dictionary<long, string> BuildHintLookup()
+    private static Dictionary<long, (string Text, bool IsProgression)> BuildHintLookup()
     {
-        var map = new Dictionary<long, string>();
+        var map = new Dictionary<long, (string Text, bool IsProgression)>();
         List<Hint>? hints = HkHintTracker.Hints;
         ApClient? client = ApManager.Instance?.Client;
         if (hints == null || client?.Session == null) return map;
@@ -842,9 +877,10 @@ internal static class HkCheckMap
             string itemName = client.Session.Items.GetItemName(h.ItemId) ?? $"Item #{h.ItemId}";
             itemName = IdSpace.StripPrefix(itemName).Replace('_', ' ');
             string playerName = client.Session.Players.GetPlayerName(h.ReceivingPlayer) ?? $"P{h.ReceivingPlayer}";
-            map[h.LocationId] = h.ReceivingPlayer == mySlot
+            string text = h.ReceivingPlayer == mySlot
                 ? $"Hint: {itemName}"
                 : $"Hint: {itemName} ({playerName})";
+            map[h.LocationId] = (text, (h.ItemFlags & ItemFlags.Advancement) != 0);
         }
         return map;
     }

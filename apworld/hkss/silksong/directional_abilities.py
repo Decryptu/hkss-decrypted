@@ -7,6 +7,8 @@ from .display_names import clean_item_display_name
 
 ABILITIES = ('Cling Grip', 'Ledge Grab', 'Clawline', 'Swift Step', 'Dash')
 ITEMS = tuple(f'{ability} ({side})' for ability in ABILITIES for side in ('Left', 'Right'))
+NEEDLE_ITEMS = tuple(f"Needle Slash ({side})" for side in ("Left", "Right", "Up"))
+NEEDLE_READY = "Capability: Directional Needle"
 
 
 def progressive_steps(first_right=False):
@@ -39,6 +41,8 @@ def split_requirement_counts(rules, enabled):
 def selected(options, skills_randomized=True):
     enabled = lambda name: bool(getattr(getattr(options, name, None), 'value', False))
     result = []
+    if enabled("directional_needle"):
+        result.append("Needle")
     if enabled('ledgegrab_ability_rando') and enabled('directional_ledge_grab'):
         result.append('Ledge Grab')
     if skills_randomized:
@@ -51,7 +55,7 @@ def selected(options, skills_randomized=True):
 
 
 def requirements(req, enabled=()):
-    result = {}
+    result = {NEEDLE_READY: (req(*(NEEDLE_ITEMS if "Needle" in enabled else ()), crest=False),)}
     for ability in ('Cling Grip', 'Ledge Grab', 'Clawline', 'Dash', 'Sprint'):
         base = {'Ledge Grab': 'Capability: Ledge Grab', 'Dash': 'Swift Step',
                 'Sprint': 'Capability: Sprint'}.get(ability, 'Ancestral Art: ' + ability)
@@ -69,6 +73,8 @@ def requirements(req, enabled=()):
     elif 'Swift Step' in enabled:
         result['Capability: Sprint'] = (req('Swift Step (Left)', 'Swift Step (Right)'),)
     for ability in enabled:
+        if ability == "Needle":
+            continue
         base = 'Swift Step' if ability == 'Dash' else ability
         rule = (req(f'{ability} (Left)', f'{ability} (Right)', crest=ability != 'Ledge Grab'),)
         result[base] = rule
@@ -79,9 +85,17 @@ def requirements(req, enabled=()):
     return result
 
 
+def split_filler_slots(enabled, sources):
+    return (len(NEEDLE_ITEMS) if "Needle" in enabled else 0) + sum(
+        ability == "Dash" or ability in sources for ability in enabled if ability != "Needle")
+
+
 def split_pool(entries, enabled, entry_type, replace_filler):
     extras = []
     for ability in enabled:
+        if ability == "Needle":
+            extras.extend(NEEDLE_ITEMS)
+            continue
         if ability == 'Dash':
             extras.append('Progressive Swift Step')
             continue

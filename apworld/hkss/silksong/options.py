@@ -1044,6 +1044,12 @@ class DirectionalClawline(Toggle):
     default = 0
 
 
+class DirectionalNeedle(Toggle):
+    """Shuffle the left, right, and upward needle slashes as items. Downward slashes remain available."""
+
+    display_name = "Directional Needle"
+
+
 class NeedleUpgradeRandomization(GlobalRandomization):
     """
     Randomizes Plinney's four Needle upgrades.
@@ -1733,15 +1739,44 @@ class IncludeSeaOfSorrow(Choice):
     Opens Pharloom Bay and the Undersea (the Sea of Sorrow expansion) and adds its checks.
 
     The Bay shop's maps, Trextant and Memory Locket, and the maps, relics, tools, Memory Lockets
-    and Pearl Cluster found in the Bay become checks. Story items, keys, quest rewards and the
-    Seafarer shrine stay vanilla. Logic enters from Bilewater or Fleatopia and expects Hornet's
-    full movement kit and the Surgeon's Key there. When false, the expansion's entrances stay locked.
+    and Pearl Cluster found in the Bay become checks. Logic enters from Bilewater or Fleatopia and expects Hornet's
+    movement kit. Undersea districts can also require the Surgeon's Key and Seafarer Crest. When false, the expansion's entrances stay locked.
     """
 
     display_name = "Include Sea of Sorrow"
     option_false = 0
     option_true = 1
     default = option_false
+
+
+class ResearcherKeyRandomization(Toggle):
+    """Shuffle the Researcher's Key from Gamorga's lab. Undersea checks beyond the lab can require it."""
+
+    display_name = "Researcher's Key Randomization"
+
+
+class LifebloodLureRandomization(Toggle):
+    """Shuffle the Lifeblood Lure from Pharloom Bay Mansion. Fish that only bite on this lure require it."""
+
+    display_name = "Lifeblood Lure Randomization"
+
+
+class MansionFishingRewards(Toggle):
+    """Shuffle the Mansion Attendant's Linecaster, fishing quest reward, lure, key, and the completed board's memento."""
+
+    display_name = "Mansion Fishing Rewards"
+
+
+class BrigKeyRandomization(Toggle):
+    """Shuffle the Brig Key from the boarded airship and add a check for opening the brig at Scourer's Fort."""
+
+    display_name = "Brig Key Randomization"
+
+
+class SeafarerShrineRandomization(Toggle):
+    """Shuffle the first Seafarer Crest and its upgrade at the Treasure Island shrine."""
+
+    display_name = "Seafarer Shrine Randomization"
 
 
 class SilkAndSoulPoints(Range):
@@ -1807,6 +1842,11 @@ class SilksongOptions(PerGameCommonOptions):
     start_inventory_from_pool: StartInventoryPool
     early_sprint: EarlySprint
     include_sea_of_sorrow: IncludeSeaOfSorrow
+    shuffle_researchers_key: ResearcherKeyRandomization
+    shuffle_lifeblood_lure: LifebloodLureRandomization
+    shuffle_mansion_fishing_rewards: MansionFishingRewards
+    shuffle_brig_key: BrigKeyRandomization
+    shuffle_seafarer_shrine: SeafarerShrineRandomization
     silk_and_soul_points: SilkAndSoulPoints
     ledgegrab_ability_rando: LedgegrabAbilityRando
     directional_ledge_grab: DirectionalLedgeGrab
@@ -1815,6 +1855,7 @@ class SilksongOptions(PerGameCommonOptions):
     directional_cling_grip: DirectionalClingGrip
     directional_swift_step: DirectionalSwiftStep
     directional_clawline: DirectionalClawline
+    directional_needle: DirectionalNeedle
     split_dash_and_sprint: SplitDashAndSprint
     trails_end_requirement: TrailsEndRequirement
     enemy_pogo_logic: EnemyPogoLogic
@@ -1952,6 +1993,11 @@ silksong_option_groups = [
         BellwaysRequireBellBeast,
         FleaHuntCount,
         IncludeSeaOfSorrow,
+        ResearcherKeyRandomization,
+        LifebloodLureRandomization,
+        MansionFishingRewards,
+        BrigKeyRandomization,
+        SeafarerShrineRandomization,
         SilkAndSoulPoints,
         TrailsEndRequirement,
     ], start_collapsed=False),
@@ -2059,6 +2105,7 @@ silksong_option_groups = [
         DirectionalClingGrip,
         DirectionalSwiftStep,
         DirectionalClawline,
+        DirectionalNeedle,
         SplitDashAndSprint,
     ], start_collapsed=True),
     OptionGroup("Costsanity", [

@@ -20,6 +20,7 @@ namespace SilksongRandomizer
             "Savage Beastfly - Mask Shard", "The Hidden Hunter - Mask Shard", "Volatile Flintbeetles - Memory Locket",
             "Dark Hearts - Mask Shard"
         };
+        private static readonly string[] JournalLocationPrefixes = { "Journal: ", "Journal Completion: ", "First Kill: " };
         private static LocationSet source;
         private static Dictionary<string, Location> locations;
 
@@ -65,7 +66,6 @@ namespace SilksongRandomizer
                 location.Name.IndexOf(" Shop - ", StringComparison.OrdinalIgnoreCase) >= 0)) return "Merchants";
             if (entries.All(location => location.Name.StartsWith("Wish: ", StringComparison.Ordinal) ||
                 location.Type == ItemType.Quest || WishRewards.Contains(location.Name))) return "Wish";
-            if (entries.Any(location => location.Type == ItemType.Boss)) return "First Time Kill";
             return null;
         }
 
@@ -149,10 +149,30 @@ namespace SilksongRandomizer
             }
         }
 
+        private static Sprite GetJournalPortrait(Location location)
+        {
+            if (location.Type == ItemType.Boss)
+                return ItemIcons.GetBossJournalIcon(location.SourceName);
+
+            string name = location.SourceName;
+            foreach (string prefix in JournalLocationPrefixes)
+            {
+                if (name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                    return EnemySoulState.GetJournalIcon(name.Substring(prefix.Length));
+            }
+            return null;
+        }
+
         internal static Sprite GetSprite(SaveState state, IReadOnlyList<string> names)
         {
             string category = Category(state, names);
             if (category == null) return null;
+            if (category == "First Time Kill" && names.Count == 1
+                && locations.TryGetValue(Canonical(names[0]), out Location location))
+            {
+                Sprite portrait = GetJournalPortrait(location);
+                if (portrait != null) return portrait;
+            }
             if (Sprites.TryGetValue(category, out var cached)) return cached;
             Sprite sprite = null;
             Texture2D texture = null;
@@ -187,6 +207,7 @@ namespace SilksongRandomizer
 
         internal static Sprite GetOutline(Sprite sprite)
         {
+            if (sprite.texture == null || !sprite.texture.isReadable) return null;
             if (!Outlines.TryGetValue(sprite, out var outline))
             {
                 outline = RandomizerPlugin.CreateWhiteOutlineIcon(sprite, 0.5f);

@@ -11,6 +11,14 @@ public enum ExtraCheckKind
     Lever = 0,
     BreakableWall = 1,
     Grass = 2,
+    Pantheon = 3,
+    Boss = 4,
+    Statue = 5,
+    Bench = 6,
+    Rope = 7,
+    Door = 8,
+    Npc = 9,
+    Enemy = 10,
 }
 
 public sealed class ExtraCheckEntry
@@ -28,6 +36,17 @@ public sealed class ExtraCheckEntry
     public float SceneWidth { get; set; }
     public float SceneHeight { get; set; }
     public bool RequiresQuake { get; set; }
+    public int PantheonTier { get; set; }
+    public long PassId { get; set; }
+    public string PassName { get; set; } = string.Empty;
+    public string KeyName { get; set; } = string.Empty;
+    public long SoulId { get; set; }
+    public string[] NativeObjects { get; set; } = Array.Empty<string>();
+    public string CompletionField { get; set; } = string.Empty;
+    public string CompletionScene { get; set; } = string.Empty;
+    public string CompletionObject { get; set; } = string.Empty;
+    public bool CompletionIsCounter { get; set; }
+    public bool CompletionIsBool { get; set; }
 }
 
 /// <summary>
@@ -44,6 +63,8 @@ public static class ExtraChecksCatalog
         public readonly List<ExtraCheckEntry> HollowKnight = new();
         public readonly List<ExtraCheckEntry> Silksong = new();
         public readonly Dictionary<long, ExtraCheckEntry> ById = new();
+        public readonly Dictionary<long, ExtraCheckEntry> ByPassId = new();
+        public readonly HashSet<long> EncounterSoulIds = new();
         public readonly Dictionary<string, ExtraCheckEntry> HkByName = new(StringComparer.OrdinalIgnoreCase);
         public readonly Dictionary<string, ExtraCheckEntry> SsByName = new(StringComparer.OrdinalIgnoreCase);
         public readonly Dictionary<string, List<ExtraCheckEntry>> HkByScene = new(StringComparer.OrdinalIgnoreCase);
@@ -57,6 +78,10 @@ public static class ExtraChecksCatalog
 
     public static bool TryGetById(long combinedId, out ExtraCheckEntry? entry) =>
         Catalog.Value.ById.TryGetValue(combinedId, out entry);
+
+    public static bool TryGetByPassId(long id, out ExtraCheckEntry? entry) => Catalog.Value.ByPassId.TryGetValue(id, out entry);
+
+    public static bool IsEncounterSoul(long id) => Catalog.Value.EncounterSoulIds.Contains(id);
 
     public static bool TryGetHkByName(string rawName, out ExtraCheckEntry? entry) =>
         Catalog.Value.HkByName.TryGetValue(IdSpace.StripPrefix(rawName), out entry);
@@ -157,6 +182,14 @@ public static class ExtraChecksCatalog
         ParseKind(section["levers"] as JArray, ExtraCheckKind.Lever, game, target);
         ParseKind(section["breakable_walls"] as JArray, ExtraCheckKind.BreakableWall, game, target);
         ParseKind(section["grass"] as JArray, ExtraCheckKind.Grass, game, target);
+        ParseKind(section["pantheons"] as JArray, ExtraCheckKind.Pantheon, game, target);
+        ParseKind(section["bosses"] as JArray, ExtraCheckKind.Boss, game, target);
+        ParseKind(section["statues"] as JArray, ExtraCheckKind.Statue, game, target);
+        ParseKind(section["benches"] as JArray, ExtraCheckKind.Bench, game, target);
+        ParseKind(section["ropes"] as JArray, ExtraCheckKind.Rope, game, target);
+        ParseKind(section["doors"] as JArray, ExtraCheckKind.Door, game, target);
+        ParseKind(section["npcs"] as JArray, ExtraCheckKind.Npc, game, target);
+        ParseKind(section["enemies"] as JArray, ExtraCheckKind.Enemy, game, target);
     }
 
     private static void ParseKind(JArray? array, ExtraCheckKind kind, GameId game, LoadedCatalog target)
@@ -184,10 +217,23 @@ public static class ExtraChecksCatalog
                 SceneWidth = obj.Value<float?>("sceneWidth") ?? 1f,
                 SceneHeight = obj.Value<float?>("sceneHeight") ?? 1f,
                 RequiresQuake = obj.Value<bool?>("requiresQuake") ?? false,
+                PantheonTier = obj.Value<int?>("tier") ?? 0,
+                PassId = obj.Value<long?>("passId") ?? 0,
+                PassName = obj.Value<string>("item") ?? string.Empty,
+                KeyName = obj.Value<string>("key") ?? string.Empty,
+                SoulId = obj.Value<long?>("soulId") ?? 0,
+                NativeObjects = obj["objects"]?.ToObject<string[]>() ?? Array.Empty<string>(),
+                CompletionField = obj.Value<string>("completionField") ?? string.Empty,
+                CompletionScene = obj.Value<string>("completionScene") ?? string.Empty,
+                CompletionObject = obj.Value<string>("completionObject") ?? string.Empty,
+                CompletionIsCounter = obj.Value<bool?>("completionIsCounter") ?? false,
+                CompletionIsBool = obj.Value<bool?>("completionIsBool") ?? false,
             };
 
             list.Add(entry);
             target.ById[entry.Id] = entry;
+            if (entry.PassId > 0) target.ByPassId.Add(entry.PassId, entry);
+            if (entry.SoulId > 0) target.EncounterSoulIds.Add(entry.SoulId);
             if (!string.IsNullOrEmpty(entry.Name))
                 byName[entry.Name] = entry;
             if (!string.IsNullOrEmpty(entry.Scene))

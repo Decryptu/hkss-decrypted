@@ -62,7 +62,8 @@ internal static class SealGuard
 
     internal static void RememberReceivedKey(long id)
     {
-        if (_sealKeyIds?.Contains(id) != true || KnownKeys.Contains(id)) return;
+        if (KnownKeys.Contains(id)) return;
+        if (_sealKeyIds?.Contains(id) != true && !ExtraChecksCatalog.IsEncounterSoul(id)) return;
         HkssPlugin.State.RecordSealKeys(new[] { id });
         KnownKeys.Add(id);
         MissingKeys.Remove(id);
@@ -142,7 +143,7 @@ internal static class SealGuard
         if (Time.unscaledTime - _lastToast > ToastCooldownSeconds)
         {
             _lastToast = Time.unscaledTime;
-            ApManager.Instance?.PushToast($"{seal.Area} is sealed. Find {seal.KeyDisplayName} in {seal.KeyWorld}.", ToastKind.Error);
+            ApManager.Instance?.PushToast($"{seal.Describe()}.", ToastKind.Error);
         }
         return true;
     }

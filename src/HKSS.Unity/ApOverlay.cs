@@ -15,6 +15,7 @@ internal sealed partial class ApOverlay : MonoBehaviour
         Connection,
         Benchwarp,
         LinksAndQol,
+        Practice,
         Skins,
         RunStats,
         Inventory,
@@ -338,6 +339,7 @@ internal sealed partial class ApOverlay : MonoBehaviour
             GUILayout.BeginHorizontal();
             for (int j = i; j < Math.Min(i + TabsPerRow, Tabs.Length); j++)
             {
+                if (Tabs[j].Tab == OverlayTab.Practice && !ap.Client.PracticeToolsEnabled) continue;
                 string label = Tabs[j].Tab == OverlayTab.Chat && ap.UnreadChatCount > 0
                     ? $"Chat ({ap.UnreadChatCount})"
                     : Tabs[j].Label;
@@ -359,6 +361,9 @@ internal sealed partial class ApOverlay : MonoBehaviour
                 break;
             case OverlayTab.Benchwarp:
                 Benchwarp.Instance?.DrawBenchwarpContents(showHeader: false);
+                break;
+            case OverlayTab.Practice:
+                PracticeTools.Instance?.DrawPanel(_sectionStyle!, _labelStyle!, () => _requestedTab = OverlayTab.Benchwarp);
                 break;
             case OverlayTab.LinksAndQol:
                 DrawLinksAndQolTab();
@@ -395,6 +400,7 @@ internal sealed partial class ApOverlay : MonoBehaviour
         ("Inventory", OverlayTab.Inventory),
         ("Hints", OverlayTab.Hints),
         ("Chat", OverlayTab.Chat),
+        ("Practice", OverlayTab.Practice),
     };
 
     private static bool DrawTabButton(string label, bool active)
@@ -481,15 +487,20 @@ internal sealed partial class ApOverlay : MonoBehaviour
         if (seals.All.Count > 0)
         {
             GUILayout.Space(6f);
-            GUILayout.Label("Cross-game seals", _labelStyle);
+            GUILayout.Label("Sealed areas and encounters", _labelStyle);
             foreach (CrossGameSeal seal in seals.All)
             {
                 string state = SealGuard.HasKeyForDisplay(seal.KeyId)
                     ? "open"
-                    : $"needs {seal.KeyDisplayName} from {seal.KeyWorld}";
+                    : seal.Requirement;
                 GUILayout.Label($"• {seal.Area} ({ItemRouter.WorldName(seal.Game)}): {state}", _labelStyle);
             }
         }
+
+#if HOLLOW_KNIGHT
+        if (HKSS.HollowKnight.HkAlphabet.Summary is string alphabetSummary)
+            GUILayout.Label(alphabetSummary, _labelStyle);
+#endif
 
         var logs = ap.RecentLogs;
         if (logs.Count > 0)
@@ -653,6 +664,26 @@ internal sealed partial class ApOverlay : MonoBehaviour
             SilksongRandomizer.RandomizerPlugin.Instance?.QueueMapMarkerSettingsRefresh();
 #endif
         }
+
+        var visibility = PlayerOptions.PinVisibility.Value;
+        if (GUILayout.Button($"Areas with check pins · {visibility switch
+        {
+            CheckPinVisibility.GameDefault => "Game setting",
+            CheckPinVisibility.OwnedMaps => "Owned maps",
+            CheckPinVisibility.MappedRooms => "Mapped rooms",
+            _ => visibility.ToString(),
+        }}"))
+        {
+            PlayerOptions.PinVisibility.Value = (CheckPinVisibility)(((int)visibility + 1) % 5);
+#if HOLLOW_KNIGHT
+            HKSS.HollowKnight.HkCheckMap.MarkDirty();
+            HKSS.HollowKnight.HkCheckMap.RefreshIfOpen();
+#elif SILKSONG
+            SilksongRandomizer.RandomizerPlugin.Instance?.QueueMapMarkerSettingsRefresh();
+#endif
+        }
+        GUILayout.Label($"[{PlayerOptions.GetLabel(Shortcut.MapPinDetails)}] Select or close check details on the map.", _labelStyle);
+        GUILayout.Label($"[{PlayerOptions.GetLabel(Shortcut.CheckCompass)}] Show the reachable check compass on the map.", _labelStyle);
 
         GUILayout.Space(8f);
         GUILayout.Label("Combat", _sectionStyle);

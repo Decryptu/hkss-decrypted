@@ -44,6 +44,16 @@ def validate_options(options):
     # The Linecaster and both lures are found in the expansion.
     if options.fish_sanity and not options.include_sea_of_sorrow:
         raise OptionError('Fish-sanity needs include_sea_of_sorrow: the Linecaster is found in Pharloom Bay.')
+    if options.shuffle_researchers_key and not options.include_sea_of_sorrow:
+        raise OptionError("Researcher's Key randomization needs include_sea_of_sorrow.")
+    if options.shuffle_lifeblood_lure and not options.include_sea_of_sorrow:
+        raise OptionError("Lifeblood Lure randomization needs include_sea_of_sorrow.")
+    if options.shuffle_mansion_fishing_rewards and not options.include_sea_of_sorrow:
+        raise OptionError("Mansion Fishing Rewards needs include_sea_of_sorrow.")
+    if options.shuffle_brig_key and not options.include_sea_of_sorrow:
+        raise OptionError("Brig Key randomization needs include_sea_of_sorrow.")
+    if options.shuffle_seafarer_shrine and not options.include_sea_of_sorrow:
+        raise OptionError("Seafarer Shrine Randomization needs include_sea_of_sorrow.")
     if CONTENT_MAPPED:
         return
     requested = set(options.start_inventory.value) | set(options.start_inventory_from_pool.value)
