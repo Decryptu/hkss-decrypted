@@ -34,12 +34,6 @@ internal sealed class Benchwarp : MonoBehaviour
     private string _searchFilter = string.Empty;
     private Vector2 _scrollPos;
 
-    private GUIStyle? _panelStyle;
-    private GUIStyle? _titleStyle;
-    private GUIStyle? _areaStyle;
-    private GUIStyle? _labelStyle;
-    private Texture2D? _bgTex;
-
     internal BenchStore Store => _store;
     internal bool IsWarping => _warping;
 
@@ -66,7 +60,6 @@ internal sealed class Benchwarp : MonoBehaviour
     {
         SetPanelOpen(false);
         if (Instance == this) Instance = null;
-        if (_bgTex != null) Destroy(_bgTex);
     }
 
     private void Update()
@@ -361,74 +354,39 @@ internal sealed class Benchwarp : MonoBehaviour
         _warping = false;
     }
 
-    private void EnsureStyles()
-    {
-        if (_bgTex == null)
-        {
-            _bgTex = UiTheme.MakeSolidTexture(new Color(0.06f, 0.07f, 0.11f, 0.92f));
-        }
-
-        _panelStyle ??= new GUIStyle(GUI.skin.box)
-        {
-            padding = new RectOffset(14, 14, 12, 12),
-            normal = { background = _bgTex, textColor = Color.white },
-        };
-
-        _titleStyle ??= new GUIStyle(GUI.skin.label)
-        {
-            fontSize = 15,
-            fontStyle = FontStyle.Bold,
-            normal = { textColor = UiTheme.AccentColor() },
-        };
-
-        _areaStyle ??= new GUIStyle(GUI.skin.label)
-        {
-            fontSize = 13,
-            fontStyle = FontStyle.Bold,
-            normal = { textColor = new Color(0.95f, 0.85f, 0.45f, 1f) },
-        };
-
-        _labelStyle ??= new GUIStyle(GUI.skin.label)
-        {
-            fontSize = 12,
-            wordWrap = true,
-            normal = { textColor = new Color(0.86f, 0.89f, 0.95f, 1f) },
-        };
-    }
-
     private void OnGUI()
     {
         if (!_panelOpen) return;
-        EnsureStyles();
+        using var _ = UiTheme.UseNativeSkin();
 
-        float w = 360f;
-        float h = Mathf.Min(540f, Screen.height - 80f);
+        float w = 380f;
+        float h = Mathf.Min(560f, Screen.height - 80f);
         var rect = new Rect(18f, 48f, w, h);
 
-        GUILayout.BeginArea(rect, _panelStyle);
+        GUILayout.BeginArea(rect, UiTheme.PanelStyle);
         DrawBenchwarpContents(showHeader: true);
         GUILayout.EndArea();
     }
 
     internal void DrawBenchwarpContents(bool showHeader)
     {
-        EnsureStyles();
+        UiTheme.EnsureInitialized();
 
         if (showHeader)
         {
             GUILayout.BeginHorizontal();
-            GUILayout.Label($"Benchwarp ({_store.Count}) [{PlayerOptions.GetLabel(Shortcut.Benchwarp)}]", _titleStyle);
-            GUILayout.FlexibleSpace();
-            if (GUILayout.Button("X", GUILayout.Width(26f)))
+            GUILayout.Label($"BENCHWARP ({_store.Count})  [{PlayerOptions.GetLabel(Shortcut.Benchwarp)}]", UiTheme.TitleStyle);
+            if (UiTheme.Button("×", GUILayout.Width(28f), GUILayout.Height(24f)))
                 SetPanelOpen(false);
             GUILayout.EndHorizontal();
+            UiTheme.DrawRule(10f, withDiamond: true, tint: new Color(UiTheme.AccentColor().r, UiTheme.AccentColor().g, UiTheme.AccentColor().b, 0.65f));
             GUILayout.Space(4f);
         }
 
         GUILayout.BeginHorizontal();
-        if (GUILayout.Button($"Last Bench [{PlayerOptions.GetLabel(Shortcut.LastBench)}]", GUILayout.Height(28f)))
+        if (UiTheme.PrimaryButton($"Last Bench [{PlayerOptions.GetLabel(Shortcut.LastBench)}]", GUILayout.Height(28f)))
             TryWarpToLastBench();
-        if (GUILayout.Button($"Town Gate [{PlayerOptions.GetLabel(Shortcut.TownWarp)}]", GUILayout.Height(28f)))
+        if (UiTheme.Button($"Town Gate [{PlayerOptions.GetLabel(Shortcut.TownWarp)}]", GUILayout.Height(28f)))
         {
             SetPanelOpen(false);
             ApOverlay.ClosePanel();
@@ -438,13 +396,13 @@ internal sealed class Benchwarp : MonoBehaviour
 
         GUILayout.Space(6f);
         GUILayout.BeginHorizontal();
-        GUILayout.Label("Filter:", _labelStyle, GUILayout.Width(42f));
-        _searchFilter = GUILayout.TextField(_searchFilter ?? string.Empty);
-        if (!string.IsNullOrEmpty(_searchFilter) && GUILayout.Button("Clear", GUILayout.Width(48f)))
+        GUILayout.Label("Filter", UiTheme.DimStyle, GUILayout.Width(44f));
+        _searchFilter = UiTheme.TextField(_searchFilter ?? string.Empty);
+        if (!string.IsNullOrEmpty(_searchFilter) && UiTheme.Button("Clear", GUILayout.Width(54f), GUILayout.Height(24f)))
             _searchFilter = string.Empty;
         GUILayout.EndHorizontal();
 
-        GUILayout.Space(6f);
+        GUILayout.Space(4f);
 
         var groups = _store.GetGroupedByArea(_searchFilter);
         if (groups.Count == 0)
@@ -453,28 +411,32 @@ internal sealed class Benchwarp : MonoBehaviour
                 _store.Count == 0
                     ? "Sit on any bench to unlock it here."
                     : "No discovered benches match that filter.",
-                _labelStyle);
+                UiTheme.DimStyle);
             return;
         }
 
         string? currentScene = GameManager._instance?.GetSceneNameString();
+        GUILayout.BeginVertical(UiTheme.InsetBoxStyle, GUILayout.ExpandHeight(true));
         _scrollPos = GUILayout.BeginScrollView(_scrollPos);
         foreach (var (area, benches) in groups)
         {
-            GUILayout.Label(area, _areaStyle);
+            UiTheme.SectionHeader(area);
             foreach (BenchEntry bench in benches)
             {
                 bool isLast = _store.LastBench != null && _store.LastBench.Equals(bench);
                 bool isSealed = SealGuard.IsBlockedForDisplay(currentScene, bench.SceneName);
-                string label = isLast ? $"★ {bench.DisplayName}" : bench.DisplayName;
-                if (isSealed) label += " [Sealed]";
-                if (GUILayout.Button(label, GUILayout.Height(24f)))
+                string label = isLast ? $"★  {bench.DisplayName}" : bench.DisplayName;
+                if (isSealed) label += "  [Sealed]";
+                if (isLast
+                    ? UiTheme.PrimaryButton(label, GUILayout.Height(25f))
+                    : UiTheme.Button(label, GUILayout.Height(25f)))
                 {
                     TryWarpToBench(bench);
                 }
             }
-            GUILayout.Space(4f);
+            GUILayout.Space(6f);
         }
         GUILayout.EndScrollView();
+        GUILayout.EndVertical();
     }
 }

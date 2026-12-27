@@ -45,22 +45,22 @@ internal sealed class PracticeTools : MonoBehaviour
             && PlayerData.instance?.atBench == false ? hero : null;
     }
 
-    internal void DrawPanel(GUIStyle heading, GUIStyle text, Action showBenchwarp)
+    internal void DrawPanel(Action showBenchwarp)
     {
         if (!Allowed)
         {
-            GUILayout.Label("Practice is disabled for this seed.", text);
+            GUILayout.Label("Practice is disabled for this seed.", UiTheme.DimStyle);
             return;
         }
 
-        GUILayout.Label("Practice", heading);
+        UiTheme.SectionHeader("Practice");
         bool guiEnabled = GUI.enabled;
         HeroController? hero = ControlledHero();
         Rigidbody2D? body = hero?.GetComponent<Rigidbody2D>();
         PlayerData? player = PlayerData.instance;
         bool canMove = player != null && body != null && (_noClipBody != null || body.simulated);
         GUI.enabled = guiEnabled && canMove && _noClipBody == null;
-        if (GUILayout.Button("Set room checkpoint") && _noClipBody == null && body != null && player != null && RecordUse())
+        if (UiTheme.PrimaryButton("Set room checkpoint", GUILayout.Height(27f)) && _noClipBody == null && body != null && player != null && RecordUse())
         {
             _checkpointRoom = Room;
             _checkpoint = body.position;
@@ -74,7 +74,7 @@ internal sealed class PracticeTools : MonoBehaviour
 #endif
         }
         GUI.enabled = guiEnabled && canMove && _checkpointRoom == Room;
-        if (GUILayout.Button("Restore room checkpoint") && body != null && player != null && hero != null && RecordUse())
+        if (UiTheme.Button("Restore room checkpoint", GUILayout.Height(27f)) && body != null && player != null && hero != null && RecordUse())
         {
             StopNoClip();
             _roomState?.Restore(Room);
@@ -96,7 +96,7 @@ internal sealed class PracticeTools : MonoBehaviour
             ApOverlay.ClosePanel();
         }
         GUI.enabled = guiEnabled && (canMove || _noClipBody != null);
-        if (GUILayout.Button(_noClipBody != null ? "End no-clip" : "Start no-clip"))
+        if (UiTheme.TabButton(_noClipBody != null ? "End no-clip" : "Start no-clip", _noClipBody != null, GUILayout.Height(27f)))
         {
             if (_noClipBody != null) StopNoClip();
             else if (body != null && body.simulated && RecordUse())
@@ -109,12 +109,15 @@ internal sealed class PracticeTools : MonoBehaviour
             }
         }
         GUI.enabled = guiEnabled;
-        GUILayout.Label("Checkpoints restore your position, regular masks, unlinked Soul or Silk, and supported room objects.", text);
-        GUILayout.Label("No-clip uses the arrow keys or left stick. Ending it returns you to where you started.", text);
-        bool immunity = GUILayout.Toggle(_damageImmunity, "Ignore incoming damage");
+        GUILayout.Space(4f);
+        GUILayout.Label("Checkpoints restore your position, regular masks, unlinked Soul or Silk, and supported room objects.", UiTheme.SmallStyle);
+        GUILayout.Label("No-clip uses the arrow keys or left stick. Ending it returns you to where you started.", UiTheme.SmallStyle);
+        GUILayout.Space(4f);
+        bool immunity = UiTheme.Toggle(_damageImmunity, "Ignore incoming damage");
         if (immunity != _damageImmunity && (!immunity || RecordUse()))
             _damageImmunity = immunity;
-        if (GUILayout.Button("Teleport to a discovered bench"))
+        GUILayout.Space(4f);
+        if (UiTheme.Button("Teleport to a discovered bench", GUILayout.Height(27f)))
         {
             StopNoClip();
             showBenchwarp();

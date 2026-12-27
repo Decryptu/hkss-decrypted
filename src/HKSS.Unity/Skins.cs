@@ -251,42 +251,41 @@ internal sealed class Skins : MonoBehaviour
 #endif
 
     /// <summary>The <c>F6</c> Skins tab.</summary>
-    internal void DrawTab(GUIStyle section, GUIStyle label, Color accent)
+    internal void DrawTab()
     {
         string character = HkssPlugin.ThisGame == GameId.HollowKnight ? "the Knight" : "Hornet";
         string format = HkssPlugin.ThisGame == GameId.HollowKnight ? "Custom Knight skins" : "Patchwork, Stitchwork or Customizer packs";
 
-        GUILayout.Label($"Skin for {character}", section);
-        PlayerOptions.RandomSkinAtBench.Value = GUILayout.Toggle(PlayerOptions.RandomSkinAtBench.Value,
+        UiTheme.SectionHeader($"Skin for {character}");
+        PlayerOptions.RandomSkinAtBench.Value = UiTheme.Toggle(PlayerOptions.RandomSkinAtBench.Value,
             "Random skin at each bench (both games)");
-        if (_status.Length > 0) GUILayout.Label(_status, label);
+        if (_status.Length > 0) GUILayout.Label(_status, UiTheme.DimStyle);
         GUILayout.Space(4f);
 
+        GUILayout.BeginVertical(UiTheme.InsetBoxStyle, GUILayout.ExpandHeight(true));
         _scroll = GUILayout.BeginScrollView(_scroll, GUILayout.ExpandHeight(true));
         string current = SkinLibrary.Find(_skins, Wanted)?.Id ?? SkinLibrary.Vanilla;
-        if (SkinButton("Game's own look", current == SkinLibrary.Vanilla, accent)) Wanted = SkinLibrary.Vanilla;
+        if (SkinButton("Game's own look", current == SkinLibrary.Vanilla)) Wanted = SkinLibrary.Vanilla;
         foreach (SkinInfo skin in _skins)
         {
-            if (SkinButton(skin.DisplayName, current == skin.Id, accent)) Wanted = skin.Id;
+            if (SkinButton(skin.DisplayName, current == skin.Id)) Wanted = skin.Id;
         }
         if (_skins.Count == 0)
-            GUILayout.Label($"No skins installed yet. Put {format} in the skins folder, one folder each.", label);
+            GUILayout.Label($"No skins installed yet. Put {format} in the skins folder, one folder each.", UiTheme.DimStyle);
         GUILayout.EndScrollView();
+        GUILayout.EndVertical();
 
-        GUILayout.Space(4f);
+        GUILayout.Space(5f);
         GUILayout.BeginHorizontal();
-        if (GUILayout.Button("Open skins folder", GUILayout.Height(24f))) OpenFolder();
-        if (GUILayout.Button("Rescan", GUILayout.Height(24f))) Rescan();
+        if (UiTheme.Button("Open skins folder", GUILayout.Height(25f))) OpenFolder();
+        if (UiTheme.Button("Rescan", GUILayout.Height(25f))) Rescan();
         GUILayout.EndHorizontal();
-        GUILayout.Label(Folder, label);
+        GUILayout.Label(Folder, UiTheme.SmallStyle);
     }
 
-    private static bool SkinButton(string text, bool selected, Color accent)
+    private static bool SkinButton(string text, bool selected)
     {
-        Color prev = GUI.backgroundColor;
-        if (selected) GUI.backgroundColor = accent;
-        bool clicked = GUILayout.Button(selected ? $"● {text}" : text, GUILayout.Height(24f));
-        GUI.backgroundColor = prev;
+        bool clicked = UiTheme.SelectableRow(text, selected, height: 26f);
         return clicked && !selected;
     }
 

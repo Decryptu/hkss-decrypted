@@ -41,11 +41,11 @@ internal sealed class MapBenchPicker : MonoBehaviour
 
     private Texture2D? _ringTex;
     private Texture2D? _dotTex;
-    private Texture2D? _bgTex;
-    private GUIStyle? _boxStyle;
     private GUIStyle? _areaStyle;
     private GUIStyle? _nameStyle;
     private GUIStyle? _hintStyle;
+    private Font? _appliedDisplayFont;
+    private Font? _appliedBodyFont;
 
     /// <summary>The bench under the map pointer, or null when the map is closed or nothing is aimed at.</summary>
     internal static BenchEntry? Hovered { get; private set; }
@@ -55,7 +55,6 @@ internal sealed class MapBenchPicker : MonoBehaviour
         Hovered = null;
         if (_ringTex != null) Destroy(_ringTex);
         if (_dotTex != null) Destroy(_dotTex);
-        if (_bgTex != null) Destroy(_bgTex);
     }
 
     private void Update()
@@ -194,14 +193,14 @@ internal sealed class MapBenchPicker : MonoBehaviour
         x = Mathf.Clamp(x, 8f, Mathf.Max(8f, Screen.width - width - 8f));
         y = Mathf.Clamp(y, 8f, Mathf.Max(8f, Screen.height - height - 8f));
 
-        GUI.Box(new Rect(x, y, width, height), GUIContent.none, _boxStyle);
+        GUI.Box(new Rect(x, y, width, height), GUIContent.none, UiTheme.CardStyle);
         float line = y + 6f;
         if (showArea) GUI.Label(new Rect(x + 10f, line, width - 20f, areaSize.y), areaContent, _areaStyle);
         line += areaSize.y;
         GUI.Label(new Rect(x + 10f, line, width - 20f, nameSize.y), nameContent, _nameStyle);
         line += nameSize.y;
         Color prev = _hintStyle.normal.textColor;
-        if (sealedBench) _hintStyle.normal.textColor = new Color(0.96f, 0.45f, 0.42f, 1f);
+        if (sealedBench) _hintStyle.normal.textColor = UiTheme.DangerColor;
         GUI.Label(new Rect(x + 10f, line, width - 20f, hintSize.y), hintContent, _hintStyle);
         _hintStyle.normal.textColor = prev;
     }
@@ -216,29 +215,40 @@ internal sealed class MapBenchPicker : MonoBehaviour
 
     private void EnsureStyles()
     {
+        UiTheme.EnsureInitialized();
         _ringTex ??= MakeCircle(64, ring: true);
         _dotTex ??= MakeCircle(16, ring: false);
-        _bgTex ??= UiTheme.MakeSolidTexture(new Color(0.05f, 0.06f, 0.10f, 0.9f));
-        _boxStyle ??= new GUIStyle(GUI.skin.box) { normal = { background = _bgTex } };
-        _areaStyle ??= new GUIStyle(GUI.skin.label)
+
+        Font? displayFont = UiTheme.DisplayBold;
+        Font? bodyFont = UiTheme.BodyFont;
+        if (_areaStyle != null && _appliedDisplayFont == displayFont && _appliedBodyFont == bodyFont)
+            return;
+
+        _appliedDisplayFont = displayFont;
+        _appliedBodyFont = bodyFont;
+
+        _areaStyle = new GUIStyle(GUI.skin.label)
         {
-            fontSize = 13,
+            font = displayFont,
+            fontSize = 12,
             fontStyle = FontStyle.Bold,
             wordWrap = false,
             normal = { textColor = UiTheme.GoldColor },
         };
-        _nameStyle ??= new GUIStyle(GUI.skin.label)
+        _nameStyle = new GUIStyle(GUI.skin.label)
         {
+            font = displayFont,
             fontSize = 14,
             fontStyle = FontStyle.Bold,
             wordWrap = false,
-            normal = { textColor = Color.white },
+            normal = { textColor = UiTheme.Ink },
         };
-        _hintStyle ??= new GUIStyle(GUI.skin.label)
+        _hintStyle = new GUIStyle(GUI.skin.label)
         {
-            fontSize = 12,
+            font = bodyFont,
+            fontSize = UiTheme.BodySize(12),
             wordWrap = false,
-            normal = { textColor = new Color(0.75f, 0.88f, 1f, 1f) },
+            normal = { textColor = UiTheme.AccentColor() },
         };
     }
 

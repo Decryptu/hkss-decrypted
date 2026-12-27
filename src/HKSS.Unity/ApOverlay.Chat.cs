@@ -22,9 +22,9 @@ internal sealed partial class ApOverlay
         ap.MarkChatRead();
 
         GUILayout.BeginHorizontal();
-        _chatFilterOnlyChatAndHints = GUILayout.Toggle(_chatFilterOnlyChatAndHints, "Chat & hints only");
+        _chatFilterOnlyChatAndHints = UiTheme.Toggle(_chatFilterOnlyChatAndHints, "Chat & hints only");
         GUILayout.FlexibleSpace();
-        if (GUILayout.Button("!hint", GUILayout.Width(54f), GUILayout.Height(22f)))
+        if (UiTheme.Button("!hint", GUILayout.Width(58f), GUILayout.Height(24f)))
         {
             if (!_chatInput.StartsWith("!hint", StringComparison.OrdinalIgnoreCase))
                 _chatInput = "!hint " + _chatInput.TrimStart();
@@ -39,24 +39,26 @@ internal sealed partial class ApOverlay
             _chatScroll.y = float.MaxValue;
         }
 
+        GUILayout.BeginVertical(UiTheme.InsetBoxStyle, GUILayout.ExpandHeight(true));
         _chatScroll = GUILayout.BeginScrollView(_chatScroll, GUILayout.ExpandHeight(true));
         bool any = false;
         for (int i = 0; i < lines.Count; i++)
         {
             ChatLogLine line = lines[i];
             if (_chatFilterOnlyChatAndHints && !line.IsChatOrHint) continue;
-            GUILayout.Label(line.Text, _labelStyle);
+            GUILayout.Label(line.Text, line.IsChatOrHint ? UiTheme.BodyStyle : UiTheme.DimStyle);
             any = true;
         }
         if (!any)
         {
             GUILayout.Label(
                 ap.Client.IsConnected ? "No messages yet. Type below or use !hint <item>." : "Connect to a room to chat.",
-                _labelStyle);
+                UiTheme.DimStyle);
         }
         GUILayout.EndScrollView();
+        GUILayout.EndVertical();
 
-        GUILayout.Space(4f);
+        GUILayout.Space(5f);
         bool connected = ap.Client.IsConnected;
         bool submitFromKey = false;
         Event current = Event.current;
@@ -93,13 +95,13 @@ internal sealed partial class ApOverlay
         GUI.enabled = connected;
         GUILayout.BeginHorizontal();
         GUI.SetNextControlName(ChatInputControlName);
-        _chatInput = GUILayout.TextField(_chatInput ?? string.Empty, 400);
+        _chatInput = UiTheme.TextField(_chatInput ?? string.Empty, 400);
         if (_focusChatInput)
         {
             GUI.FocusControl(ChatInputControlName);
             _focusChatInput = false;
         }
-        bool clickedSend = GUILayout.Button("Send", GUILayout.Width(58f), GUILayout.Height(22f));
+        bool clickedSend = UiTheme.PrimaryButton("Send", GUILayout.Width(64f), GUILayout.Height(25f));
         GUILayout.EndHorizontal();
         GUI.enabled = true;
 

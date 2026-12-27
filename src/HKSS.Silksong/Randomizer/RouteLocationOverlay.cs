@@ -17,6 +17,7 @@ namespace SilksongRandomizer
         private static bool loadFailed;
         private static float nextRefresh;
         private static GUIStyle headingStyle, detailStyle, smallStyle;
+        private static Font appliedDisplayFont, appliedBodyFont;
 
         internal static void Initialize(ConfigFile config)
         {
@@ -85,22 +86,27 @@ namespace SilksongRandomizer
         {
             if (reading == null || !CanDraw())
                 return;
-            if (headingStyle == null)
+            HKSS.Unity.UiTheme.EnsureInitialized();
+            Font displayFont = HKSS.Unity.UiTheme.DisplayBold;
+            Font bodyFont = HKSS.Unity.UiTheme.BodyFont;
+            if (headingStyle == null || appliedDisplayFont != displayFont || appliedBodyFont != bodyFont)
             {
-                headingStyle = MakeStyle(21, Color.white, FontStyle.Bold);
-                detailStyle = MakeStyle(18, new Color(0.89f, 0.9f, 0.92f), FontStyle.Normal);
-                smallStyle = MakeStyle(13, new Color(0.68f, 0.73f, 0.78f), FontStyle.Normal);
+                appliedDisplayFont = displayFont;
+                appliedBodyFont = bodyFont;
+                headingStyle = MakeStyle(20, HKSS.Unity.UiTheme.Ink, FontStyle.Bold, displayFont);
+                detailStyle = MakeStyle(HKSS.Unity.UiTheme.BodySize(17), HKSS.Unity.UiTheme.SsColor, FontStyle.Normal, bodyFont);
+                smallStyle = MakeStyle(HKSS.Unity.UiTheme.BodySize(13), HKSS.Unity.UiTheme.DimInk, FontStyle.Normal, bodyFont);
             }
             float factor = Mathf.Clamp(Screen.height / 1080f, 0.65f, 2f) * scale.Value;
             float screenWidth = Screen.width / factor;
             float width = Mathf.Min(780f, screenWidth - 32f);
             if (width <= 30)
                 return;
-            float innerWidth = width - 32;
+            float innerWidth = width - 36;
             float h1 = headingStyle.CalcHeight(new GUIContent(reading.Heading), innerWidth);
             float h2 = detailStyle.CalcHeight(new GUIContent(reading.Detail), innerWidth);
             float h3 = smallStyle.CalcHeight(new GUIContent(footer), innerWidth);
-            float height = 26 + h1 + h2 + h3;
+            float height = 36 + h1 + h2 + h3;
             float y = Mathf.Min(topOffset.Value, Mathf.Max(0, Screen.height / factor - height));
             float x = (screenWidth - width) * 0.5f;
             var oldMatrix = GUI.matrix;
@@ -110,12 +116,14 @@ namespace SilksongRandomizer
             {
                 GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(factor, factor, 1));
                 GUI.depth = -80;
-                GUI.color = new Color(0.035f, 0.045f, 0.055f, 0.8f);
-                GUI.DrawTexture(new Rect(x, y, width, height), Texture2D.whiteTexture);
-                GUI.color = Color.white;
-                GUI.Label(new Rect(x + 16, y + 10, innerWidth, h1), reading.Heading, headingStyle);
-                GUI.Label(new Rect(x + 16, y + 13 + h1, innerWidth, h2), reading.Detail, detailStyle);
-                GUI.Label(new Rect(x + 16, y + 17 + h1 + h2, innerWidth, h3), footer, smallStyle);
+                GUI.Box(new Rect(x, y, width, height), GUIContent.none, HKSS.Unity.UiTheme.CardStyle);
+                GUI.Label(new Rect(x + 18, y + 10, innerWidth, h1), reading.Heading, headingStyle);
+                HKSS.Unity.UiTheme.DrawRuleRect(
+                    new Rect(x + width * 0.2f, y + 12 + h1, width * 0.6f, 8f),
+                    withDiamond: true,
+                    tint: new Color(HKSS.Unity.UiTheme.SsColor.r, HKSS.Unity.UiTheme.SsColor.g, HKSS.Unity.UiTheme.SsColor.b, 0.55f));
+                GUI.Label(new Rect(x + 18, y + 21 + h1, innerWidth, h2), reading.Detail, detailStyle);
+                GUI.Label(new Rect(x + 18, y + 25 + h1 + h2, innerWidth, h3), footer, smallStyle);
             }
             finally
             {
@@ -125,10 +133,11 @@ namespace SilksongRandomizer
             }
         }
 
-        private static GUIStyle MakeStyle(int size, Color color, FontStyle weight)
+        private static GUIStyle MakeStyle(int size, Color color, FontStyle weight, Font font)
         {
             var style = new GUIStyle(GUI.skin.label)
             {
+                font = font,
                 alignment = TextAnchor.UpperCenter,
                 fontSize = size,
                 fontStyle = weight,

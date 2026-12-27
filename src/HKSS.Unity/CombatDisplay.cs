@@ -94,11 +94,12 @@ internal sealed class CombatDisplay : MonoBehaviour
         AccessTools.Field(typeof(EnemyDeathEffects), "journalRecord");
 #endif
 
-    private Texture2D? _white;
     private GUIStyle? _numberStyle;
     private GUIStyle? _bossNameStyle;
     private GUIStyle? _bossHpStyle;
     private float _styleScale;
+    private Font? _appliedDisplayFont;
+    private Font? _appliedBodyFont;
 
     internal static void Install(Harmony harmony)
     {
@@ -421,25 +422,32 @@ internal sealed class CombatDisplay : MonoBehaviour
 
     private void EnsureStyles()
     {
-        if (_white == null)
-        {
-            _white = new Texture2D(1, 1, TextureFormat.RGBA32, false);
-            _white.SetPixel(0, 0, Color.white);
-            _white.Apply();
-        }
+        UiTheme.EnsureInitialized();
         float scale = Scale;
-        if (_numberStyle != null && Mathf.Approximately(scale, _styleScale)) return;
+        Font? displayFont = UiTheme.DisplayBold;
+        Font? bodyFont = UiTheme.DisplayRegular ?? UiTheme.BodyFont;
+        if (_numberStyle != null
+            && Mathf.Approximately(scale, _styleScale)
+            && _appliedDisplayFont == displayFont
+            && _appliedBodyFont == bodyFont)
+            return;
+
         _styleScale = scale;
+        _appliedDisplayFont = displayFont;
+        _appliedBodyFont = bodyFont;
+
         _numberStyle = new GUIStyle(GUI.skin.label)
         {
+            font = displayFont,
             alignment = TextAnchor.MiddleCenter,
             fontStyle = FontStyle.Bold,
-            fontSize = Mathf.RoundToInt(24 * scale),
+            fontSize = Mathf.RoundToInt(23 * scale),
             clipping = TextClipping.Overflow,
             wordWrap = false,
         };
         _bossNameStyle = new GUIStyle(GUI.skin.label)
         {
+            font = displayFont,
             alignment = TextAnchor.LowerLeft,
             fontStyle = FontStyle.Bold,
             fontSize = Mathf.RoundToInt(17 * scale),
@@ -448,6 +456,7 @@ internal sealed class CombatDisplay : MonoBehaviour
         };
         _bossHpStyle = new GUIStyle(_bossNameStyle)
         {
+            font = bodyFont,
             alignment = TextAnchor.LowerRight,
             fontStyle = FontStyle.Normal,
             fontSize = Mathf.RoundToInt(14 * scale),
@@ -476,7 +485,7 @@ internal sealed class CombatDisplay : MonoBehaviour
             if (alpha <= 0f || !ToScreen(cam, TopOf(t.Hm, t.Collider), out Vector2 top)) continue;
 
             var rect = new Rect(top.x - w / 2f, top.y - h - 10f * scale, w, h);
-            DrawBar(rect, t, alpha, BarColor(t.ShownFraction));
+            UiTheme.DrawFramedBar(rect, t.ShownFraction, t.TrailFraction, BarColor(t.ShownFraction), alpha, ornate: false);
         }
     }
 
@@ -494,7 +503,7 @@ internal sealed class CombatDisplay : MonoBehaviour
         float scale = Scale;
         float w = Mathf.Min(720f * scale, Screen.width * 0.6f);
         float h = 11f * scale;
-        float gap = 30f * scale;
+        float gap = 34f * scale;
         float y = Screen.height - 48f * scale - (count - 1) * gap;
         foreach (Tracked t in BossScratch)
         {
@@ -504,28 +513,13 @@ internal sealed class CombatDisplay : MonoBehaviour
             if (alpha <= 0f) continue;
 
             var rect = new Rect((Screen.width - w) / 2f, y, w, h);
-            DrawShadowed(new Rect(rect.x, rect.y - 24f * scale, rect.width, 22f * scale), t.Name, _bossNameStyle!,
-                new Color(0.96f, 0.93f, 0.86f, alpha), alpha);
-            DrawShadowed(new Rect(rect.x, rect.y - 24f * scale, rect.width, 22f * scale),
-                $"{Math.Max(t.Hp, 0)} / {t.MaxHp}", _bossHpStyle!, new Color(0.82f, 0.84f, 0.9f, alpha), alpha);
-            DrawBar(rect, t, alpha, BossColor());
+            DrawShadowed(new Rect(rect.x, rect.y - 25f * scale, rect.width, 23f * scale), t.Name.ToUpperInvariant(), _bossNameStyle!,
+                new Color(UiTheme.Ink.r, UiTheme.Ink.g, UiTheme.Ink.b, alpha), alpha);
+            DrawShadowed(new Rect(rect.x, rect.y - 25f * scale, rect.width, 23f * scale),
+                $"{Math.Max(t.Hp, 0)} / {t.MaxHp}", _bossHpStyle!, new Color(UiTheme.DimInk.r, UiTheme.DimInk.g, UiTheme.DimInk.b, alpha), alpha);
+            UiTheme.DrawFramedBar(rect, t.ShownFraction, t.TrailFraction, BossColor(), alpha, ornate: true);
             y += gap;
         }
-    }
-
-    private void DrawBar(Rect rect, Tracked t, float alpha, Color fill)
-    {
-        float pad = Mathf.Max(1f, rect.height * 0.18f);
-        GUI.color = new Color(0f, 0f, 0f, 0.72f * alpha);
-        GUI.DrawTexture(new Rect(rect.x - pad, rect.y - pad, rect.width + pad * 2f, rect.height + pad * 2f), _white);
-        GUI.color = new Color(0.18f, 0.18f, 0.22f, 0.9f * alpha);
-        GUI.DrawTexture(rect, _white);
-        GUI.color = new Color(Mathf.Lerp(fill.r, 1f, 0.55f), Mathf.Lerp(fill.g, 1f, 0.55f), Mathf.Lerp(fill.b, 1f, 0.55f), 0.55f * alpha);
-        GUI.DrawTexture(new Rect(rect.x, rect.y, rect.width * t.TrailFraction, rect.height), _white);
-        GUI.color = new Color(fill.r, fill.g, fill.b, alpha);
-        GUI.DrawTexture(new Rect(rect.x, rect.y, rect.width * t.ShownFraction, rect.height), _white);
-        GUI.color = new Color(1f, 1f, 1f, 0.18f * alpha);
-        GUI.DrawTexture(new Rect(rect.x, rect.y, rect.width * t.ShownFraction, Mathf.Max(1f, rect.height * 0.35f)), _white);
     }
 
     private void DrawPopups(Camera cam, float now)
@@ -598,7 +592,6 @@ internal sealed class CombatDisplay : MonoBehaviour
 
     private void OnDestroy()
     {
-        if (_white != null) Destroy(_white);
     }
 
 #if DEBUG

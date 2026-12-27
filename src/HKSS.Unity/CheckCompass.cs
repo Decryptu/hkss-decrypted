@@ -36,15 +36,28 @@ internal struct CheckCompass
 
     internal readonly void Draw(bool hasMapPosition, string? nextStep = null)
     {
-        var bounds = new Rect(16f, 16f, Mathf.Min(460f, Screen.width - 32f), nextStep == null ? 51f : 71f);
-        string title = _progression ? "Hinted progression" : "Nearest reachable check";
-        GUI.Box(bounds, title);
+        UiTheme.EnsureInitialized();
+        float height = nextStep == null ? 58f : 78f;
+        var bounds = new Rect(16f, 16f, Mathf.Min(460f, Screen.width - 32f), height);
+        string title = _progression ? "HINTED PROGRESSION" : "NEAREST REACHABLE CHECK";
+
+        GUI.Box(bounds, GUIContent.none, UiTheme.CardStyle);
+
+        Color titleColor = _progression ? UiTheme.GoldColor : UiTheme.AccentColor();
+        UiTheme.DrawStatusDiamond(new Rect(bounds.x + 12f, bounds.y + 13f, 8f, 8f), titleColor);
+
+        GUIStyle headerStyle = UiTheme.SectionStyle;
+        Color prevHeader = headerStyle.normal.textColor;
+        headerStyle.normal.textColor = titleColor;
+        GUI.Label(new Rect(bounds.x + 26f, bounds.y + 7f, bounds.width - 38f, 20f), title, headerStyle);
+        headerStyle.normal.textColor = prevHeader;
+
         string direction = _distanceSquared < 0.0001f ? "Here" : Heading(_offset);
         string detail = !hasMapPosition ? "Your current room has no map position."
-            : _hasTarget ? $"{direction} · {_name}" : "No reachable checks among visible pins.";
-        GUI.Label(new Rect(bounds.x + 10f, bounds.y + 21f, bounds.width - 20f, 24f), detail);
+            : _hasTarget ? $"{direction}  ·  {_name}" : "No reachable checks among visible pins.";
+        GUI.Label(new Rect(bounds.x + 12f, bounds.y + 29f, bounds.width - 24f, 22f), detail, UiTheme.BodyNoWrapStyle);
         if (nextStep != null)
-            GUI.Label(new Rect(bounds.x + 10f, bounds.y + 41f, bounds.width - 20f, 24f), nextStep);
+            GUI.Label(new Rect(bounds.x + 12f, bounds.y + 50f, bounds.width - 24f, 20f), nextStep, UiTheme.DimStyle);
     }
 
     private static string Heading(Vector2 offset)

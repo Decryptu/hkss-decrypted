@@ -53,15 +53,6 @@ internal sealed partial class ApOverlay : MonoBehaviour
     private string _hotkeyFeedback = string.Empty;
     private int _selectedGiftRecipientIdx;
 
-    private GUIStyle? _badgeStyle;
-    private GUIStyle? _panelStyle;
-    private GUIStyle? _titleStyle;
-    private GUIStyle? _sectionStyle;
-    private GUIStyle? _labelStyle;
-    private GUIStyle? _toastStyle;
-    private Texture2D? _darkBg;
-    private Texture2D? _toastBg;
-
     private string _cachedBadgeText = string.Empty;
     private bool _cachedBadgeDefeated;
     private ApConnectionState _cachedBadgeState = (ApConnectionState)(-1);
@@ -158,64 +149,7 @@ internal sealed partial class ApOverlay : MonoBehaviour
     {
         SetPanelOpen(false);
         if (_instance == this) _instance = null;
-        if (_darkBg != null) Destroy(_darkBg);
-        if (_toastBg != null) Destroy(_toastBg);
         DestroyRunStatsTextures();
-    }
-
-    private void EnsureStyles()
-    {
-        if (_darkBg == null)
-        {
-            _darkBg = UiTheme.MakeSolidTexture(new Color(0.06f, 0.07f, 0.11f, 0.92f));
-            _toastBg = UiTheme.MakeSolidTexture(new Color(0.05f, 0.06f, 0.09f, 0.84f));
-        }
-
-        _badgeStyle ??= new GUIStyle(GUI.skin.box)
-        {
-            alignment = TextAnchor.MiddleRight,
-            fontSize = 13,
-            fontStyle = FontStyle.Bold,
-            padding = new RectOffset(10, 10, 4, 4),
-            normal = { background = _toastBg, textColor = Color.white },
-        };
-
-        _panelStyle ??= new GUIStyle(GUI.skin.box)
-        {
-            padding = new RectOffset(14, 14, 12, 12),
-            normal = { background = _darkBg, textColor = Color.white },
-        };
-
-        _titleStyle ??= new GUIStyle(GUI.skin.label)
-        {
-            fontSize = 15,
-            fontStyle = FontStyle.Bold,
-            normal = { textColor = AccentColor() },
-        };
-
-        _sectionStyle ??= new GUIStyle(GUI.skin.label)
-        {
-            fontSize = 13,
-            fontStyle = FontStyle.Bold,
-            normal = { textColor = new Color(0.95f, 0.85f, 0.45f, 1f) },
-        };
-
-        _labelStyle ??= new GUIStyle(GUI.skin.label)
-        {
-            fontSize = 13,
-            wordWrap = true,
-            normal = { textColor = new Color(0.90f, 0.92f, 0.96f, 1f) },
-        };
-
-        _toastStyle ??= new GUIStyle(GUI.skin.box)
-        {
-            alignment = TextAnchor.MiddleLeft,
-            fontSize = 14,
-            fontStyle = FontStyle.Bold,
-            wordWrap = true,
-            padding = new RectOffset(12, 12, 6, 6),
-            normal = { background = _toastBg, textColor = Color.white },
-        };
     }
 
 #if DEBUG
@@ -232,7 +166,7 @@ internal sealed partial class ApOverlay : MonoBehaviour
         ApManager? ap = ApManager.Instance;
         if (ap == null) return;
 
-        EnsureStyles();
+        using var _ = UiTheme.UseNativeSkin();
         DrawStatusBadge(ap);
         DrawToasts(ap);
         if (_panelOpen)
@@ -259,36 +193,44 @@ internal sealed partial class ApOverlay : MonoBehaviour
             _cachedBadgeSlot = slot;
             _cachedBadgeKey = keyLabel;
             _cachedBadgeText = defeated
-                ? $"STEEL SOUL DEFEATED [{keyLabel}]"
+                ? $"STEEL SOUL DEFEATED  [{keyLabel}]"
                 : state switch
                 {
-                    ApConnectionState.Connected => $"AP: {slot} [{keyLabel}]",
-                    ApConnectionState.Connecting => $"AP: Connecting... [{keyLabel}]",
-                    ApConnectionState.Failed => $"AP: Error [{keyLabel}]",
-                    _ => $"AP: Offline [{keyLabel}]",
+                    ApConnectionState.Connected => $"{slot}  [{keyLabel}]",
+                    ApConnectionState.Connecting => $"Connecting...  [{keyLabel}]",
+                    ApConnectionState.Failed => $"Connection Error  [{keyLabel}]",
+                    _ => $"Offline  [{keyLabel}]",
                 };
         }
 
-        Color color = defeated
-            ? new Color(1.0f, 0.35f, 0.35f, 0.98f)
+        Color dotColor = defeated
+            ? UiTheme.DangerColor
             : state switch
             {
-                ApConnectionState.Connected => new Color(0.55f, 0.95f, 0.65f, 0.95f),
-                ApConnectionState.Connecting => new Color(0.95f, 0.85f, 0.45f, 0.95f),
-                ApConnectionState.Failed => new Color(1.0f, 0.45f, 0.45f, 0.95f),
-                _ => new Color(0.75f, 0.78f, 0.85f, 0.85f),
+                ApConnectionState.Connected => UiTheme.SuccessColor,
+                ApConnectionState.Connecting => UiTheme.GoldColor,
+                ApConnectionState.Failed => UiTheme.DangerColor,
+                _ => UiTheme.DimInk,
             };
 
-        Color prev = GUI.contentColor;
-        GUI.contentColor = color;
-        float w = 220f;
+        var content = new GUIContent(_cachedBadgeText);
+        float textW = UiTheme.BadgeStyle.CalcSize(content).x;
+        float w = Mathf.Clamp(textW + 26f, 165f, 340f);
         float h = 28f;
         var rect = new Rect(Screen.width - w - 14f, 14f, w, h);
-        if (GUI.Button(rect, _cachedBadgeText, _badgeStyle))
+
+        Color prev = GUI.contentColor;
+        GUI.contentColor = defeated ? UiTheme.DangerColor : UiTheme.Ink;
+        if (GUI.Button(rect, content, UiTheme.BadgeStyle))
         {
             SetPanelOpen(!_panelOpen);
         }
         GUI.contentColor = prev;
+
+        if (Event.current.type == EventType.Repaint)
+        {
+            UiTheme.DrawStatusDiamond(new Rect(rect.x + 10f, rect.y + (h - 9f) * 0.5f, 9f, 9f), dotColor);
+        }
     }
 
     private void DrawToasts(ApManager ap)
@@ -296,7 +238,7 @@ internal sealed partial class ApOverlay : MonoBehaviour
         var toasts = ap.Toasts;
         if (toasts.Count == 0) return;
 
-        float width = 390f;
+        float width = 410f;
         float y = Screen.height - 24f;
         float now = Time.unscaledTime;
 
@@ -309,14 +251,24 @@ internal sealed partial class ApOverlay : MonoBehaviour
                 : 1f;
 
             var content = new GUIContent(toast.Text);
-            float height = Mathf.Max(30f, _toastStyle!.CalcHeight(content, width));
+            float height = Mathf.Max(32f, UiTheme.ToastStyle.CalcHeight(content, width));
             y -= height + 6f;
+
+            var rect = new Rect(18f, y, width, height);
+            Color accent = ToastColor(toast);
 
             Color prevColor = GUI.color;
             Color prevContent = GUI.contentColor;
             GUI.color = new Color(1f, 1f, 1f, alpha);
-            GUI.contentColor = ToastColor(toast);
-            GUI.Box(new Rect(18f, y, width, height), content, _toastStyle);
+            GUI.contentColor = accent;
+            GUI.Box(rect, content, UiTheme.ToastStyle);
+
+            if (Event.current.type == EventType.Repaint)
+            {
+                GUI.color = new Color(accent.r, accent.g, accent.b, 0.9f * alpha);
+                GUI.DrawTexture(new Rect(rect.x + 2f, rect.y + 4f, 3f, rect.height - 8f), UiTheme.WhiteTex);
+            }
+
             GUI.contentColor = prevContent;
             GUI.color = prevColor;
         }
@@ -324,13 +276,15 @@ internal sealed partial class ApOverlay : MonoBehaviour
 
     private void DrawMainPanel(ApManager ap)
     {
-        float w = 390f;
-        float h = Mathf.Min(500f, Screen.height - 70f);
+        float w = 420f;
+        float h = Mathf.Min(540f, Screen.height - 68f);
         var rect = new Rect(Screen.width - w - 14f, 48f, w, h);
 
-        GUILayout.BeginArea(rect, _panelStyle);
+        GUILayout.BeginArea(rect, UiTheme.PanelStyle);
 
-        GUILayout.Label($"Hollow Knight x Silksong — {ItemRouter.WorldName(HkssPlugin.ThisGame)}", _titleStyle);
+        GUILayout.Label("HOLLOW KNIGHT × SILKSONG", UiTheme.TitleStyle);
+        GUILayout.Label(ItemRouter.WorldName(HkssPlugin.ThisGame).ToUpperInvariant(), UiTheme.SubtitleStyle);
+        UiTheme.DrawRule(10f, withDiamond: true, tint: new Color(AccentColor().r, AccentColor().g, AccentColor().b, 0.65f));
         GUILayout.Space(4f);
 
         // Four tabs to a row, so every tab stays inside the panel.
@@ -343,7 +297,7 @@ internal sealed partial class ApOverlay : MonoBehaviour
                 string label = Tabs[j].Tab == OverlayTab.Chat && ap.UnreadChatCount > 0
                     ? $"Chat ({ap.UnreadChatCount})"
                     : Tabs[j].Label;
-                if (DrawTabButton(label, _activeTab == Tabs[j].Tab))
+                if (UiTheme.TabButton(label, _activeTab == Tabs[j].Tab, GUILayout.Height(25f)))
                 {
                     _requestedTab = Tabs[j].Tab;
                     if (Tabs[j].Tab == OverlayTab.Chat) _focusChatInput = true;
@@ -352,7 +306,9 @@ internal sealed partial class ApOverlay : MonoBehaviour
             GUILayout.EndHorizontal();
         }
 
-        GUILayout.Space(8f);
+        GUILayout.Space(4f);
+        UiTheme.DrawRule(5f, withDiamond: false);
+        GUILayout.Space(4f);
 
         switch (_activeTab)
         {
@@ -363,13 +319,13 @@ internal sealed partial class ApOverlay : MonoBehaviour
                 Benchwarp.Instance?.DrawBenchwarpContents(showHeader: false);
                 break;
             case OverlayTab.Practice:
-                PracticeTools.Instance?.DrawPanel(_sectionStyle!, _labelStyle!, () => _requestedTab = OverlayTab.Benchwarp);
+                PracticeTools.Instance?.DrawPanel(() => _requestedTab = OverlayTab.Benchwarp);
                 break;
             case OverlayTab.LinksAndQol:
                 DrawLinksAndQolTab();
                 break;
             case OverlayTab.Skins:
-                Skins.Instance?.DrawTab(_sectionStyle!, _labelStyle!, AccentColor());
+                Skins.Instance?.DrawTab();
                 break;
             case OverlayTab.RunStats:
                 DrawRunStatsTab();
@@ -403,19 +359,10 @@ internal sealed partial class ApOverlay : MonoBehaviour
         ("Practice", OverlayTab.Practice),
     };
 
-    private static bool DrawTabButton(string label, bool active)
-    {
-        Color prev = GUI.backgroundColor;
-        if (active) GUI.backgroundColor = AccentColor();
-        bool clicked = GUILayout.Button(label, GUILayout.Height(26f));
-        GUI.backgroundColor = prev;
-        return clicked;
-    }
-
     private void DrawConnectionTab(ApManager ap)
     {
-        GUILayout.Label("Server (host:port or archipelago:// link)", _labelStyle);
-        string nextAddr = GUILayout.TextField(_addressInput ?? string.Empty);
+        GUILayout.Label("Server (host:port or archipelago:// link)", UiTheme.DimStyle);
+        string nextAddr = UiTheme.TextField(_addressInput ?? string.Empty);
         if (nextAddr != _addressInput)
         {
             _addressInput = nextAddr;
@@ -428,19 +375,19 @@ internal sealed partial class ApOverlay : MonoBehaviour
             }
         }
 
-        GUILayout.Label("Slot name", _labelStyle);
-        _slotInput = GUILayout.TextField(_slotInput ?? string.Empty);
+        GUILayout.Label("Slot name", UiTheme.DimStyle);
+        _slotInput = UiTheme.TextField(_slotInput ?? string.Empty);
 
-        GUILayout.Label("Password (optional)", _labelStyle);
-        _passwordInput = GUILayout.PasswordField(_passwordInput ?? string.Empty, '*');
+        GUILayout.Label("Password (optional)", UiTheme.DimStyle);
+        _passwordInput = UiTheme.PasswordField(_passwordInput ?? string.Empty, '*');
 
-        _autoConnectInput = GUILayout.Toggle(_autoConnectInput, "Auto-connect on launch");
+        _autoConnectInput = UiTheme.Toggle(_autoConnectInput, "Auto-connect on launch");
         GUILayout.Space(6f);
 
         GUILayout.BeginHorizontal();
         bool busy = ap.Client.State == ApConnectionState.Connecting;
         GUI.enabled = !busy;
-        if (GUILayout.Button(ap.Client.IsConnected ? "Reconnect" : "Connect", GUILayout.Height(28f)))
+        if (UiTheme.PrimaryButton(ap.Client.IsConnected ? "Reconnect" : "Connect", GUILayout.Height(28f)))
         {
             if (ApSettings.TryParseConnectionInput(_addressInput, out string host, out int port, out string? uriSlot, out string? uriPassword))
             {
@@ -462,7 +409,7 @@ internal sealed partial class ApOverlay : MonoBehaviour
             }
         }
         GUI.enabled = ap.Client.IsConnected || busy;
-        if (GUILayout.Button("Disconnect", GUILayout.Height(28f)))
+        if (UiTheme.DangerButton("Disconnect", GUILayout.Height(28f)))
         {
             ap.Disconnect();
         }
@@ -470,45 +417,46 @@ internal sealed partial class ApOverlay : MonoBehaviour
         GUILayout.EndHorizontal();
 
         GUILayout.Space(6f);
-        GUILayout.Label($"Status: {ap.Client.StatusDetail}", _labelStyle);
+        GUILayout.Label($"Status: {ap.Client.StatusDetail}", UiTheme.BodyStyle);
         if (DoubleSteelSoul.IsDefeated)
         {
             string where = string.IsNullOrWhiteSpace(DoubleSteelSoul.DefeatedScene)
                 ? DoubleSteelSoul.DefeatedWorldName
                 : $"{DoubleSteelSoul.DefeatedWorldName} ({DoubleSteelSoul.DefeatedScene})";
-            GUILayout.Label($"Mode: Double Steel Soul — Defeated in {where}", _sectionStyle);
+            GUILayout.Label($"Mode: Double Steel Soul — Defeated in {where}", UiTheme.SectionStyle);
         }
         else if (DoubleSteelSoul.IsEnabled)
         {
-            GUILayout.Label("Mode: Double Steel Soul (Active)", _sectionStyle);
+            GUILayout.Label("Mode: Double Steel Soul (Active)", UiTheme.SectionStyle);
         }
 
         CrossGameSeals seals = SealGuard.Current;
         if (seals.All.Count > 0)
         {
             GUILayout.Space(6f);
-            GUILayout.Label("Sealed areas and encounters", _labelStyle);
+            UiTheme.SectionHeader("Sealed areas & encounters");
             foreach (CrossGameSeal seal in seals.All)
             {
-                string state = SealGuard.HasKeyForDisplay(seal.KeyId)
-                    ? "open"
-                    : seal.Requirement;
-                GUILayout.Label($"• {seal.Area} ({ItemRouter.WorldName(seal.Game)}): {state}", _labelStyle);
+                bool open = SealGuard.HasKeyForDisplay(seal.KeyId);
+                string state = open ? "open" : seal.Requirement;
+                GUILayout.Label($"◆  {seal.Area} ({ItemRouter.WorldName(seal.Game)}): {state}", open ? UiTheme.BodyStyle : UiTheme.DimStyle);
             }
         }
 
 #if HOLLOW_KNIGHT
         if (HKSS.HollowKnight.HkAlphabet.Summary is string alphabetSummary)
-            GUILayout.Label(alphabetSummary, _labelStyle);
+            GUILayout.Label(alphabetSummary, UiTheme.BodyStyle);
 #endif
 
         var logs = ap.RecentLogs;
         if (logs.Count > 0)
         {
-            GUILayout.Space(4f);
+            GUILayout.Space(6f);
+            GUILayout.BeginVertical(UiTheme.InsetBoxStyle);
             int start = Math.Max(0, logs.Count - 5);
             for (int i = start; i < logs.Count; i++)
-                GUILayout.Label("• " + logs[i], _labelStyle);
+                GUILayout.Label("· " + logs[i], UiTheme.SmallStyle);
+            GUILayout.EndVertical();
         }
     }
 
@@ -517,11 +465,11 @@ internal sealed partial class ApOverlay : MonoBehaviour
     {
         if (setBySeed)
         {
-            GUILayout.Label($"{label}: {(enabled ? "on" : "off")} (set by the seed)", _labelStyle);
+            GUILayout.Label($"◆  {label}: {(enabled ? "on" : "off")} (set by the seed)", UiTheme.DimStyle);
             return;
         }
 
-        bool next = GUILayout.Toggle(enabled, label);
+        bool next = UiTheme.Toggle(enabled, label);
         if (next != enabled)
             set(next);
     }
@@ -532,7 +480,7 @@ internal sealed partial class ApOverlay : MonoBehaviour
         _qolScroll = GUILayout.BeginScrollView(_qolScroll);
 
 #if HOLLOW_KNIGHT
-        GUILayout.Label("Archipelago Links & Gifting", _sectionStyle);
+        UiTheme.SectionHeader("Archipelago Links & Gifting");
         DrawLinkToggle(
             "SoulLink (share base 99 Soul)",
             HKSS.HollowKnight.HkLinksManager.SoulLinkEnabled,
@@ -549,7 +497,7 @@ internal sealed partial class ApOverlay : MonoBehaviour
             HKSS.HollowKnight.HkLinksManager.KnockbackLinkSetBySeed,
             on => HKSS.HollowKnight.HkLinksManager.KnockbackLinkEnabled = on);
 
-        bool gifting = GUILayout.Toggle(HKSS.HollowKnight.HkGiftingModule.IsEnabled, "Gifting (open AP GiftBox)");
+        bool gifting = UiTheme.Toggle(HKSS.HollowKnight.HkGiftingModule.IsEnabled, "Gifting (open AP GiftBox)");
         if (gifting != HKSS.HollowKnight.HkGiftingModule.IsEnabled)
             HKSS.HollowKnight.HkGiftingModule.IsEnabled = gifting;
 
@@ -558,7 +506,7 @@ internal sealed partial class ApOverlay : MonoBehaviour
         {
             var recipients = giftMod.OpenRecipients;
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("Refresh GiftBoxes", GUILayout.Height(22f)))
+            if (UiTheme.Button("Refresh GiftBoxes", GUILayout.Height(24f)))
                 giftMod.RefreshOpenRecipientsAsync();
             GUILayout.EndHorizontal();
 
@@ -567,32 +515,32 @@ internal sealed partial class ApOverlay : MonoBehaviour
                 if (_selectedGiftRecipientIdx >= recipients.Count) _selectedGiftRecipientIdx = 0;
                 var target = recipients[_selectedGiftRecipientIdx];
                 GUILayout.BeginHorizontal();
-                GUILayout.Label($"To: {target.Name}", _labelStyle);
-                if (recipients.Count > 1 && GUILayout.Button("Next", GUILayout.Width(50f)))
+                GUILayout.Label($"To: {target.Name}", UiTheme.BodyStyle);
+                if (recipients.Count > 1 && UiTheme.Button("Next", GUILayout.Width(58f)))
                     _selectedGiftRecipientIdx = (_selectedGiftRecipientIdx + 1) % recipients.Count;
                 GUILayout.EndHorizontal();
 
                 GUILayout.BeginHorizontal();
-                if (GUILayout.Button("Gift 100 Geo", GUILayout.Height(24f)))
+                if (UiTheme.Button("Gift 100 Geo", GUILayout.Height(25f)))
                     giftMod.TrySendGeoGift(target.Slot, 100);
-                if (GUILayout.Button("Gift Rancid Egg", GUILayout.Height(24f)))
+                if (UiTheme.Button("Gift Rancid Egg", GUILayout.Height(25f)))
                     giftMod.TrySendRancidEggGift(target.Slot);
                 GUILayout.EndHorizontal();
             }
             else
             {
-                GUILayout.Label("No other open GiftBoxes found yet.", _labelStyle);
+                GUILayout.Label("No other open GiftBoxes found yet.", UiTheme.DimStyle);
             }
         }
 
         GUILayout.Space(8f);
-        GUILayout.Label("Quality of Life", _sectionStyle);
+        UiTheme.SectionHeader("Quality of Life");
 
-        bool skipCutscenes = GUILayout.Toggle(HKSS.HollowKnight.HkQolPatches.SkipCutscenes, "Instant cutscene skip");
+        bool skipCutscenes = UiTheme.Toggle(HKSS.HollowKnight.HkQolPatches.SkipCutscenes, "Instant cutscene skip");
         if (skipCutscenes != HKSS.HollowKnight.HkQolPatches.SkipCutscenes)
             HKSS.HollowKnight.HkQolPatches.SkipCutscenes = skipCutscenes;
 
-        bool skipBossIntros = GUILayout.Toggle(HKSS.HollowKnight.HkQolPatches.SkipBossIntros, "Skip boss roar locks");
+        bool skipBossIntros = UiTheme.Toggle(HKSS.HollowKnight.HkQolPatches.SkipBossIntros, "Skip boss roar locks");
         if (skipBossIntros != HKSS.HollowKnight.HkQolPatches.SkipBossIntros)
             HKSS.HollowKnight.HkQolPatches.SkipBossIntros = skipBossIntros;
 
@@ -600,43 +548,40 @@ internal sealed partial class ApOverlay : MonoBehaviour
         bool seedGeoMultiplier = HKSS.HollowKnight.HkQolPatches.SeedEnemyGeoMultiplier > 0f;
         GUILayout.Label(
             $"Enemy Geo Multiplier: {HKSS.HollowKnight.HkQolPatches.EnemyGeoMultiplier:0.#}x" + (seedGeoMultiplier ? " (set by the seed)" : ""),
-            _labelStyle);
+            UiTheme.DimStyle);
         if (!seedGeoMultiplier)
         {
             GUILayout.BeginHorizontal();
             foreach (float mult in HKSS.HollowKnight.HkQolPatches.GeoMultiplierSteps)
             {
                 bool selected = Mathf.Approximately(HKSS.HollowKnight.HkQolPatches.EnemyGeoMultiplier, mult);
-                Color prev = GUI.backgroundColor;
-                if (selected) GUI.backgroundColor = UiTheme.AccentColor();
-                if (GUILayout.Button($"{mult:0.#}x", GUILayout.Height(24f)))
+                if (UiTheme.TabButton($"{mult:0.#}x", selected, GUILayout.Height(24f)))
                 {
                     HKSS.HollowKnight.HkQolPatches.EnemyGeoMultiplier = mult;
                 }
-                GUI.backgroundColor = prev;
             }
             GUILayout.EndHorizontal();
         }
 #elif SILKSONG
-        GUILayout.Label("Quality of Life", _sectionStyle);
-        GUILayout.Label("Silksong link & currency options are configured in your Archipelago YAML / save settings.", _labelStyle);
+        UiTheme.SectionHeader("Quality of Life");
+        GUILayout.Label("Silksong link & currency options are configured in your Archipelago YAML / save settings.", UiTheme.DimStyle);
 #endif
 
-        PlayerOptions.BulkRelicTurnIn.Value = GUILayout.Toggle(
+        PlayerOptions.BulkRelicTurnIn.Value = UiTheme.Toggle(
             PlayerOptions.BulkRelicTurnIn.Value,
             "Bulk relic turn-in (Lemm, Jinn, Scrounge & Cardinius)");
-        if (GUILayout.Button($"Endings & credits · {FastEndingsPolicy.Label(FastEndings.Mode)}"))
+        if (UiTheme.Button($"Endings & credits · {FastEndingsPolicy.Label(FastEndings.Mode)}", GUILayout.Height(26f)))
             FastEndings.SetModeAndSave(FastEndingsPolicy.Next(FastEndings.Mode));
 
         GUILayout.Space(8f);
-        GUILayout.Label("Map & HUD", _sectionStyle);
-        PlayerOptions.AutoQuill.Value = GUILayout.Toggle(PlayerOptions.AutoQuill.Value,
+        UiTheme.SectionHeader("Map & HUD");
+        PlayerOptions.AutoQuill.Value = UiTheme.Toggle(PlayerOptions.AutoQuill.Value,
             "Auto-quill for visited rooms with an owned map");
-        bool showRecent = GUILayout.Toggle(PlayerOptions.ShowRecentItems.Value,
+        bool showRecent = UiTheme.Toggle(PlayerOptions.ShowRecentItems.Value,
             $"Show recent items feed [{PlayerOptions.GetLabel(Shortcut.RecentItems)}]");
         if (showRecent != PlayerOptions.ShowRecentItems.Value)
             PlayerOptions.ShowRecentItems.Value = showRecent;
-        bool showLogic = GUILayout.Toggle(PlayerOptions.ShowMapLogic.Value,
+        bool showLogic = UiTheme.Toggle(PlayerOptions.ShowMapLogic.Value,
             $"Show map logic [{PlayerOptions.GetLabel(Shortcut.MapLogic)}]");
         if (showLogic != PlayerOptions.ShowMapLogic.Value)
         {
@@ -649,12 +594,12 @@ internal sealed partial class ApOverlay : MonoBehaviour
 #endif
         }
         var filter = PlayerOptions.MapFilter.Value;
-        if (GUILayout.Button($"Check pins · {filter switch
+        if (UiTheme.Button($"Check pins · {filter switch
         {
             CheckPinFilter.GameDefault => "Game setting",
             CheckPinFilter.Blocked => "Out of logic",
             _ => filter.ToString(),
-        }}"))
+        }}", GUILayout.Height(26f)))
         {
             PlayerOptions.MapFilter.Value = (CheckPinFilter)(((int)filter + 1) % 5);
 #if HOLLOW_KNIGHT
@@ -666,13 +611,13 @@ internal sealed partial class ApOverlay : MonoBehaviour
         }
 
         var visibility = PlayerOptions.PinVisibility.Value;
-        if (GUILayout.Button($"Areas with check pins · {visibility switch
+        if (UiTheme.Button($"Areas with check pins · {visibility switch
         {
             CheckPinVisibility.GameDefault => "Game setting",
             CheckPinVisibility.OwnedMaps => "Owned maps",
             CheckPinVisibility.MappedRooms => "Mapped rooms",
             _ => visibility.ToString(),
-        }}"))
+        }}", GUILayout.Height(26f)))
         {
             PlayerOptions.PinVisibility.Value = (CheckPinVisibility)(((int)visibility + 1) % 5);
 #if HOLLOW_KNIGHT
@@ -682,49 +627,50 @@ internal sealed partial class ApOverlay : MonoBehaviour
             SilksongRandomizer.RandomizerPlugin.Instance?.QueueMapMarkerSettingsRefresh();
 #endif
         }
-        GUILayout.Label($"[{PlayerOptions.GetLabel(Shortcut.MapPinDetails)}] Select or close check details on the map.", _labelStyle);
-        GUILayout.Label($"[{PlayerOptions.GetLabel(Shortcut.CheckCompass)}] Show the reachable check compass on the map.", _labelStyle);
+        GUILayout.Label($"[{PlayerOptions.GetLabel(Shortcut.MapPinDetails)}] Select or close check details on the map.", UiTheme.SmallStyle);
+        GUILayout.Label($"[{PlayerOptions.GetLabel(Shortcut.CheckCompass)}] Show the reachable check compass on the map.", UiTheme.SmallStyle);
 
         GUILayout.Space(8f);
-        GUILayout.Label("Combat", _sectionStyle);
-        PlayerOptions.DamageNumbers.Value = GUILayout.Toggle(PlayerOptions.DamageNumbers.Value,
+        UiTheme.SectionHeader("Combat");
+        PlayerOptions.DamageNumbers.Value = UiTheme.Toggle(PlayerOptions.DamageNumbers.Value,
             "Damage numbers on hits");
-        PlayerOptions.EnemyHealthBars.Value = GUILayout.Toggle(PlayerOptions.EnemyHealthBars.Value,
+        PlayerOptions.EnemyHealthBars.Value = UiTheme.Toggle(PlayerOptions.EnemyHealthBars.Value,
             "Health bars over enemies you hit");
-        PlayerOptions.BossHealthBar.Value = GUILayout.Toggle(PlayerOptions.BossHealthBar.Value,
+        PlayerOptions.BossHealthBar.Value = UiTheme.Toggle(PlayerOptions.BossHealthBar.Value,
             "Boss health bar");
 
         GUILayout.Space(8f);
-        GUILayout.Label("Death & Recovery", _sectionStyle);
+        UiTheme.SectionHeader("Death & Recovery");
         var deathMode = PlayerOptions.DeathLink.Value;
-        if (GUILayout.Button($"DeathLink shade / cocoon · {deathMode switch
+        if (UiTheme.Button($"DeathLink shade / cocoon · {deathMode switch
         {
             DeathRecovery.RoomDefault => "Room setting",
             DeathRecovery.NoNewMarker => "Never create a new marker",
             DeathRecovery.PreserveExisting => "Preserve an existing marker",
             _ => "Vanilla",
-        }}"))
+        }}", GUILayout.Height(26f)))
             PlayerOptions.DeathLink.Value = (DeathRecovery)(((int)deathMode + 1) % 4);
 
-        PlayerOptions.BenchRecovery.Value = GUILayout.Toggle(PlayerOptions.BenchRecovery.Value,
+        PlayerOptions.BenchRecovery.Value = UiTheme.Toggle(PlayerOptions.BenchRecovery.Value,
             "Allow bench recovery if player input is stuck");
-        if (PlayerOptions.BenchRecovery.Value && GUILayout.Button("Recover to last discovered bench"))
+        if (PlayerOptions.BenchRecovery.Value && UiTheme.PrimaryButton("Recover to last discovered bench", GUILayout.Height(26f)))
         {
             if (Benchwarp.Instance?.TryRecoverToBench() == true) SetPanelOpen(false);
         }
 
         GUILayout.Space(8f);
-        GUILayout.Label("Hotkeys", _sectionStyle);
+        UiTheme.SectionHeader("Hotkeys");
         foreach (Shortcut shortcut in PlayerOptions.Shortcuts)
         {
-            string key = PlayerOptions.Capturing == shortcut ? "Press a key (Esc cancels)" : PlayerOptions.GetLabel(shortcut);
-            if (GUILayout.Button($"{PlayerOptions.Name(shortcut)} · {key}"))
+            bool capturing = PlayerOptions.Capturing == shortcut;
+            string key = capturing ? "Press a key (Esc cancels)" : PlayerOptions.GetLabel(shortcut);
+            if (UiTheme.TabButton($"{PlayerOptions.Name(shortcut)}  ·  {key}", capturing, GUILayout.Height(25f)))
             {
                 PlayerOptions.Capturing = shortcut;
                 _hotkeyFeedback = string.Empty;
             }
         }
-        if (_hotkeyFeedback.Length > 0) GUILayout.Label(_hotkeyFeedback, _labelStyle);
+        if (_hotkeyFeedback.Length > 0) GUILayout.Label(_hotkeyFeedback, UiTheme.SmallStyle);
 
         GUILayout.EndScrollView();
     }

@@ -1656,17 +1656,16 @@ namespace SilksongRandomizer
                 return;
             }
 
-            arialFont ??= Resources.FindObjectsOfTypeAll<Font>().FirstOrDefault(
-                font => font != null && font.name.IndexOf("Arial", StringComparison.OrdinalIgnoreCase) >= 0
-            );
-
-            if (arialFont != null)
+            using var nativeSkin = HKSS.Unity.UiTheme.UseNativeSkin();
+            if (HKSS.Unity.UiTheme.BodyFont == null)
             {
-                GUI.skin.font = arialFont;
-            }
-            else
-            {
-                Log?.LogError("[RANDOMIZER] Could not find embedded arial font in game assets.");
+                arialFont ??= Resources.FindObjectsOfTypeAll<Font>().FirstOrDefault(
+                    font => font != null && font.name.IndexOf("Arial", StringComparison.OrdinalIgnoreCase) >= 0
+                );
+                if (arialFont != null)
+                {
+                    GUI.skin.font = arialFont;
+                }
             }
 
             UnlockCursorForConnectionGui();
@@ -1696,7 +1695,8 @@ namespace SilksongRandomizer
                     windowWidth, windowHeight);
                 GUILayout.Window(
                     GetInstanceID(), connectionWindowRect, DrawConnectionWindow,
-                    AlphabetModeManager.FilterDirectText("Archipelago"),
+                    AlphabetModeManager.FilterDirectText("ARCHIPELAGO"),
+                    HKSS.Unity.UiTheme.WindowStyle,
                     GUILayout.Width(windowWidth), GUILayout.Height(windowHeight));
             }
             finally

@@ -99,7 +99,7 @@ internal sealed partial class ApOverlay
     {
         if (client.IsConnected && ReferenceEquals(client.Session, _progressSession))
             return true;
-        GUILayout.Label("Connect to an Archipelago room to view your slot's progress.", _labelStyle);
+        GUILayout.Label("Connect to an Archipelago room to view your slot's progress.", UiTheme.DimStyle);
         return false;
     }
 
@@ -107,19 +107,21 @@ internal sealed partial class ApOverlay
     {
         if (!DrawProgressConnectionStatus(client)) return;
 
-        GUILayout.Label("Slot progress", _sectionStyle);
+        UiTheme.SectionHeader("Slot progress");
         foreach (string line in _checkProgress)
-            GUILayout.Label(line, _labelStyle);
+            GUILayout.Label(line, UiTheme.BodyStyle);
         if (!string.Equals(_gamesMode, GoalTracker.GamesSilksongOnly, StringComparison.OrdinalIgnoreCase))
-            GUILayout.Label(_hkGoalComplete ? "Hollow Knight goal: Complete" : "Hollow Knight goal: In progress", _labelStyle);
+            GUILayout.Label(_hkGoalComplete ? "◆  Hollow Knight goal: Complete" : "◇  Hollow Knight goal: In progress",
+                _hkGoalComplete ? UiTheme.BodyStyle : UiTheme.DimStyle);
         if (!string.Equals(_gamesMode, GoalTracker.GamesHollowKnightOnly, StringComparison.OrdinalIgnoreCase))
-            GUILayout.Label(_ssGoalComplete ? "Silksong goal: Complete" : "Silksong goal: In progress", _labelStyle);
+            GUILayout.Label(_ssGoalComplete ? "◆  Silksong goal: Complete" : "◇  Silksong goal: In progress",
+                _ssGoalComplete ? UiTheme.BodyStyle : UiTheme.DimStyle);
 
         GUILayout.Space(6f);
-        GUILayout.Label($"Received items ({_inventory.Sum(item => item.Count)})", _sectionStyle);
+        UiTheme.SectionHeader($"Received items ({_inventory.Sum(item => item.Count)})");
         GUILayout.BeginHorizontal();
-        GUILayout.Label("Filter items", _labelStyle, GUILayout.Width(72f));
-        string search = GUILayout.TextField(_itemSearch);
+        GUILayout.Label("Filter", UiTheme.DimStyle, GUILayout.Width(48f));
+        string search = UiTheme.TextField(_itemSearch);
         if (search != _itemSearch)
         {
             _itemSearch = search;
@@ -127,17 +129,20 @@ internal sealed partial class ApOverlay
         }
         GUILayout.EndHorizontal();
 
+        GUILayout.Space(2f);
+        GUILayout.BeginVertical(UiTheme.InsetBoxStyle, GUILayout.ExpandHeight(true));
         _inventoryScroll = GUILayout.BeginScrollView(_inventoryScroll);
         bool hasMatches = false;
         foreach (var item in _inventory)
         {
             if (item.Name.IndexOf(_appliedItemSearch, StringComparison.OrdinalIgnoreCase) < 0) continue;
-            GUILayout.Label($"{item.Count} × {item.Name}", _labelStyle);
+            GUILayout.Label($"{item.Count} × {item.Name}", UiTheme.BodyStyle);
             hasMatches = true;
         }
         if (!hasMatches)
-            GUILayout.Label(_inventory.Length == 0 ? "No items received yet." : "No matching items.", _labelStyle);
+            GUILayout.Label(_inventory.Length == 0 ? "No items received yet." : "No matching items.", UiTheme.DimStyle);
         GUILayout.EndScrollView();
+        GUILayout.EndVertical();
     }
 
     private void DrawHintsTab(ApClient client)
@@ -145,13 +150,13 @@ internal sealed partial class ApOverlay
         if (!DrawProgressConnectionStatus(client)) return;
         if (_hints == null)
         {
-            GUILayout.Label("Loading room hints...", _labelStyle);
+            GUILayout.Label("Loading room hints...", UiTheme.DimStyle);
             return;
         }
 
         GUILayout.BeginHorizontal();
-        _hintRequestInput = GUILayout.TextField(_hintRequestInput ?? string.Empty, 120);
-        if (GUILayout.Button("Ask !hint", GUILayout.Width(76f), GUILayout.Height(22f)))
+        _hintRequestInput = UiTheme.TextField(_hintRequestInput ?? string.Empty, 120);
+        if (UiTheme.PrimaryButton("Ask !hint", GUILayout.Width(86f), GUILayout.Height(25f)))
         {
             string target = (_hintRequestInput ?? string.Empty).Trim();
             if (target.Length > 0 && client.SendSay($"!hint {target}"))
@@ -162,25 +167,28 @@ internal sealed partial class ApOverlay
         GUILayout.EndHorizontal();
         GUILayout.Space(4f);
 
-        bool showFound = GUILayout.Toggle(_showFoundHints, "Show found hints");
+        bool showFound = UiTheme.Toggle(_showFoundHints, "Show found hints");
         if (showFound != _showFoundHints)
         {
             _showFoundHints = showFound;
             _hintsScroll = Vector2.zero;
         }
 
+        GUILayout.Space(2f);
+        GUILayout.BeginVertical(UiTheme.InsetBoxStyle, GUILayout.ExpandHeight(true));
         _hintsScroll = GUILayout.BeginScrollView(_hintsScroll);
         bool hasHints = false;
         foreach (var hint in _hints)
         {
             if (hint.Found && !_appliedShowFoundHints) continue;
-            GUILayout.Label(hint.Found ? $"{hint.Item} (found)" : hint.Item, _sectionStyle);
-            GUILayout.Label(hint.Location, _labelStyle);
+            GUILayout.Label(hint.Found ? $"{hint.Item} (found)" : hint.Item, UiTheme.SectionStyle);
+            GUILayout.Label(hint.Location, hint.Found ? UiTheme.DimStyle : UiTheme.BodyStyle);
             GUILayout.Space(4f);
             hasHints = true;
         }
         if (!hasHints)
-            GUILayout.Label(_hints.Length == 0 ? "No hints yet." : "All hints have been found.", _labelStyle);
+            GUILayout.Label(_hints.Length == 0 ? "No hints yet." : "All hints have been found.", UiTheme.DimStyle);
         GUILayout.EndScrollView();
+        GUILayout.EndVertical();
     }
 }

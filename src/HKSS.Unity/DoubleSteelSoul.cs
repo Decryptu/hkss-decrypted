@@ -24,15 +24,11 @@ internal sealed class DoubleSteelSoul : MonoBehaviour
     private static bool _waitingForPermaDeathCutscene;
     private static float _defeatedLiveAt = -1f;
 
-    private GUIStyle? _scrimStyle;
-    private GUIStyle? _cardStyle;
     private GUIStyle? _titleStyle;
     private GUIStyle? _subtitleStyle;
     private GUIStyle? _bodyStyle;
-    private GUIStyle? _buttonStyle;
-    private Texture2D? _scrimTex;
-    private Texture2D? _cardTex;
-    private Texture2D? _btnTex;
+    private Font? _appliedDisplayFont;
+    private Font? _appliedBodyFont;
 
     internal static bool IsEnabled =>
         _enabled || _defeated || ApManager.Instance?.Client?.DoubleSteelSoul == true;
@@ -211,9 +207,6 @@ internal sealed class DoubleSteelSoul : MonoBehaviour
             _overlayVisible = false;
             OverlayCursor.SetOpen(OverlayCursor.Panel.SteelSoul, false);
         }
-        if (_scrimTex != null) Destroy(_scrimTex);
-        if (_cardTex != null) Destroy(_cardTex);
-        if (_btnTex != null) Destroy(_btnTex);
     }
 
     private void OnActiveSceneChanged(UnityEngine.SceneManagement.Scene from, UnityEngine.SceneManagement.Scene to)
@@ -281,46 +274,38 @@ internal sealed class DoubleSteelSoul : MonoBehaviour
 
     private void EnsureStyles()
     {
-        if (_scrimTex == null)
-        {
-            _scrimTex = UiTheme.MakeSolidTexture(new Color(0.03f, 0.02f, 0.04f, 0.90f));
-            _cardTex = UiTheme.MakeSolidTexture(new Color(0.08f, 0.06f, 0.09f, 0.98f));
-            _btnTex = UiTheme.MakeSolidTexture(new Color(0.32f, 0.11f, 0.13f, 0.95f));
-        }
+        UiTheme.EnsureInitialized();
+        Font? displayFont = UiTheme.DisplayBold;
+        Font? bodyFont = UiTheme.BodyFont;
+        if (_titleStyle != null && _appliedDisplayFont == displayFont && _appliedBodyFont == bodyFont)
+            return;
 
-        _scrimStyle ??= new GUIStyle { normal = { background = _scrimTex } };
-        _cardStyle ??= new GUIStyle(GUI.skin.box)
+        _appliedDisplayFont = displayFont;
+        _appliedBodyFont = bodyFont;
+
+        _titleStyle = new GUIStyle(GUI.skin.label)
         {
-            padding = new RectOffset(28, 28, 24, 24),
-            normal = { background = _cardTex, textColor = Color.white },
-        };
-        _titleStyle ??= new GUIStyle(GUI.skin.label)
-        {
+            font = displayFont,
             alignment = TextAnchor.MiddleCenter,
-            fontSize = 24,
+            fontSize = 23,
             fontStyle = FontStyle.Bold,
-            normal = { textColor = new Color(0.95f, 0.42f, 0.40f, 1f) },
+            normal = { textColor = UiTheme.DangerColor },
         };
-        _subtitleStyle ??= new GUIStyle(GUI.skin.label)
+        _subtitleStyle = new GUIStyle(GUI.skin.label)
         {
-            alignment = TextAnchor.MiddleCenter,
-            fontSize = 15,
-            fontStyle = FontStyle.Bold,
-            normal = { textColor = new Color(0.96f, 0.85f, 0.58f, 1f) },
-        };
-        _bodyStyle ??= new GUIStyle(GUI.skin.label)
-        {
+            font = UiTheme.DisplayRegular ?? displayFont,
             alignment = TextAnchor.MiddleCenter,
             fontSize = 14,
-            wordWrap = true,
-            normal = { textColor = new Color(0.90f, 0.91f, 0.95f, 1f) },
-        };
-        _buttonStyle ??= new GUIStyle(GUI.skin.button)
-        {
-            fontSize = 15,
             fontStyle = FontStyle.Bold,
-            normal = { background = _btnTex, textColor = Color.white },
-            hover = { background = _btnTex, textColor = new Color(1f, 0.92f, 0.72f, 1f) },
+            normal = { textColor = UiTheme.GoldColor },
+        };
+        _bodyStyle = new GUIStyle(GUI.skin.label)
+        {
+            font = bodyFont,
+            alignment = TextAnchor.MiddleCenter,
+            fontSize = UiTheme.BodySize(14),
+            wordWrap = true,
+            normal = { textColor = UiTheme.Ink },
         };
     }
 
@@ -328,23 +313,28 @@ internal sealed class DoubleSteelSoul : MonoBehaviour
     {
         if (!_overlayVisible) return;
 
+        using var _ = UiTheme.UseNativeSkin();
         EnsureStyles();
         GUI.depth = -100;
-        GUI.Box(new Rect(0f, 0f, Screen.width, Screen.height), GUIContent.none, _scrimStyle);
+        GUI.Box(new Rect(0f, 0f, Screen.width, Screen.height), GUIContent.none, UiTheme.ScrimStyle);
 
-        float w = Mathf.Min(500f, Screen.width - 40f);
-        float h = 250f;
+        float w = Mathf.Min(540f, Screen.width - 40f);
+        float h = 285f;
         var rect = new Rect((Screen.width - w) * 0.5f, (Screen.height - h) * 0.5f, w, h);
 
-        GUILayout.BeginArea(rect, _cardStyle);
+        GUILayout.BeginArea(rect, UiTheme.SteelSoulCardStyle);
+        UiTheme.DrawRule(10f, withDiamond: true, tint: new Color(UiTheme.DangerColor.r, UiTheme.DangerColor.g, UiTheme.DangerColor.b, 0.65f));
+        GUILayout.Space(4f);
         GUILayout.Label("DOUBLE STEEL SOUL — DEFEATED", _titleStyle);
-        GUILayout.Space(8f);
+        GUILayout.Space(4f);
 
         string where = string.IsNullOrWhiteSpace(_defeatedScene)
             ? $"Fell in {DefeatedWorldName}"
             : $"Fell in {DefeatedWorldName} ({_defeatedScene})";
         GUILayout.Label(where, _subtitleStyle);
-        GUILayout.Space(12f);
+        GUILayout.Space(4f);
+        UiTheme.DrawRule(10f, withDiamond: true, tint: new Color(UiTheme.GoldColor.r, UiTheme.GoldColor.g, UiTheme.GoldColor.b, 0.55f));
+        GUILayout.Space(8f);
 
         GUILayout.Label(
             "A Steel Soul death in either world ends the combo run. Both Hallownest and Pharloom saves are defeated.\n\nReturn to the HKSS Launcher to reset the run with fresh saves in both games.",
@@ -353,7 +343,7 @@ internal sealed class DoubleSteelSoul : MonoBehaviour
 
         GUILayout.BeginHorizontal();
         GUILayout.FlexibleSpace();
-        if (GUILayout.Button("Quit to Launcher", _buttonStyle, GUILayout.Width(200f), GUILayout.Height(36f)))
+        if (UiTheme.DangerButton("Quit to Launcher", GUILayout.Width(210f), GUILayout.Height(36f)))
         {
             Application.Quit();
         }

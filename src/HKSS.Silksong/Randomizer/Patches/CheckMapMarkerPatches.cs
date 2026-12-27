@@ -1715,21 +1715,22 @@ namespace SilksongRandomizer.Patches
                 }
             }
 
-            GUIStyle boxStyle = new GUIStyle(GUI.skin.box);
+            HKSS.Unity.UiTheme.EnsureInitialized();
             int tooltipFontSize = RandomizerPlugin.Instance == null
                 ? 14
                 : RandomizerPlugin.Instance.MapMarkerTooltipFontSize;
             GUIStyle labelStyle = new GUIStyle(GUI.skin.label)
             {
-                fontSize = tooltipFontSize,
+                font = HKSS.Unity.UiTheme.BodyFont,
+                fontSize = HKSS.Unity.UiTheme.BodySize(tooltipFontSize),
                 wordWrap = true,
             };
             float contentWidth = lines.Max(line =>
                 labelStyle.CalcSize(new GUIContent(line.Text)).x
             );
             contentWidth = Math.Min((float)Math.Ceiling(contentWidth) + 8f, Math.Min(560f, Screen.width - 30f));
-            float boxWidth = contentWidth + 18f;
-            float[] heights = lines.Select(line => Math.Max(18f,
+            float boxWidth = contentWidth + 24f;
+            float[] heights = lines.Select(line => Math.Max(20f,
                 (float)Math.Ceiling(labelStyle.CalcHeight(new GUIContent(line.Text), Math.Max(1f, contentWidth))) + 2f)).ToArray();
             float contentHeight = heights.Sum();
             float viewHeight = Math.Min(contentHeight, Screen.height * .7f);
@@ -1739,7 +1740,7 @@ namespace SilksongRandomizer.Patches
             if (Input.GetKeyDown(KeyCode.PageDown)) tooltipScroll += viewHeight * .8f;
             if (Input.GetKeyDown(KeyCode.PageUp)) tooltipScroll -= viewHeight * .8f;
             tooltipScroll = Mathf.Clamp(tooltipScroll, 0f, tooltipScrollMaximum);
-            float boxHeight = viewHeight + 10f + (tooltipScrollMaximum > 0f ? 22f : 0f);
+            float boxHeight = viewHeight + 16f + (tooltipScrollMaximum > 0f ? 22f : 0f);
             Vector2 size = new Vector2(boxWidth, boxHeight);
             Vector2 guiPointer = new Vector2(
                 drawPointer.x,
@@ -1759,13 +1760,9 @@ namespace SilksongRandomizer.Patches
                 size.x,
                 size.y
             );
-            Color previousColor = GUI.color;
-            GUI.color = new Color(0f, 0f, 0f, .9f);
-            GUI.DrawTexture(rect, Texture2D.whiteTexture);
-            GUI.color = previousColor;
-            GUI.Box(rect, GUIContent.none, boxStyle);
+            GUI.Box(rect, GUIContent.none, HKSS.Unity.UiTheme.CardStyle);
             tooltipBounds = rect;
-            GUI.BeginGroup(new Rect(rect.x + 9f, rect.y + 5f, contentWidth, viewHeight));
+            GUI.BeginGroup(new Rect(rect.x + 12f, rect.y + 8f, contentWidth, viewHeight));
             float lineY = -tooltipScroll;
             for (int index = 0; index < lines.Count; index++)
             {
@@ -1789,8 +1786,8 @@ namespace SilksongRandomizer.Patches
             GUI.EndGroup();
             if (tooltipScrollMaximum > 0f)
             {
-                labelStyle.normal.textColor = Color.white;
-                GUI.Label(new Rect(rect.x + 9f, rect.yMax - 25f, contentWidth, 22f),
+                labelStyle.normal.textColor = HKSS.Unity.UiTheme.DimInk;
+                GUI.Label(new Rect(rect.x + 12f, rect.yMax - 25f, contentWidth, 22f),
                     "Scroll or PgUp / PgDn for more", labelStyle);
             }
         }
@@ -1801,26 +1798,7 @@ namespace SilksongRandomizer.Patches
 
         private static void DrawMapCrosshair(Vector2 pointer)
         {
-            float x = Mathf.Round(pointer.x);
-            float y = Mathf.Round(Screen.height - pointer.y);
-            Color previousColor = GUI.color;
-            try
-            {
-                GUI.color = Color.black;
-                GUI.DrawTexture(new Rect(x - 12f, y - 2f, 9f, 4f), Texture2D.whiteTexture);
-                GUI.DrawTexture(new Rect(x + 3f, y - 2f, 9f, 4f), Texture2D.whiteTexture);
-                GUI.DrawTexture(new Rect(x - 2f, y - 12f, 4f, 9f), Texture2D.whiteTexture);
-                GUI.DrawTexture(new Rect(x - 2f, y + 3f, 4f, 9f), Texture2D.whiteTexture);
-                GUI.color = Color.white;
-                GUI.DrawTexture(new Rect(x - 11f, y - 1f, 7f, 2f), Texture2D.whiteTexture);
-                GUI.DrawTexture(new Rect(x + 4f, y - 1f, 7f, 2f), Texture2D.whiteTexture);
-                GUI.DrawTexture(new Rect(x - 1f, y - 11f, 2f, 7f), Texture2D.whiteTexture);
-                GUI.DrawTexture(new Rect(x - 1f, y + 4f, 2f, 7f), Texture2D.whiteTexture);
-            }
-            finally
-            {
-                GUI.color = previousColor;
-            }
+            HKSS.Unity.UiTheme.DrawDiamondCrosshair(pointer);
         }
 
         /// <summary>The inventory map while it is on screen, with its camera and the crosshair position in pixels.</summary>

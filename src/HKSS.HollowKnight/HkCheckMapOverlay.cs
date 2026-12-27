@@ -49,20 +49,10 @@ internal sealed class HkCheckMapOverlay : MonoBehaviour
 
     internal static bool UsingMousePointer => _usingMousePointer;
 
-    private Texture2D? _bgTex;
-    private Texture2D? _btnTex;
-    private Texture2D? _btnHoverTex;
-    private GUIStyle? _panelStyle;
     private GUIStyle? _labelStyle;
     private GUIStyle? _boldLabelStyle;
-    private GUIStyle? _buttonStyle;
-
-    private void OnDestroy()
-    {
-        if (_bgTex != null) Destroy(_bgTex);
-        if (_btnTex != null) Destroy(_btnTex);
-        if (_btnHoverTex != null) Destroy(_btnHoverTex);
-    }
+    private Font? _appliedDisplayFont;
+    private Font? _appliedBodyFont;
 
     private void Update()
     {
@@ -151,47 +141,30 @@ internal sealed class HkCheckMapOverlay : MonoBehaviour
 
     private void EnsureStyles()
     {
-        if (_bgTex == null)
-        {
-            _bgTex = UiTheme.MakeSolidTexture(new Color(0.05f, 0.06f, 0.10f, 0.88f));
-        }
-        if (_btnTex == null)
-        {
-            _btnTex = UiTheme.MakeSolidTexture(new Color(0.12f, 0.15f, 0.22f, 0.92f));
-        }
-        if (_btnHoverTex == null)
-        {
-            _btnHoverTex = UiTheme.MakeSolidTexture(new Color(0.20f, 0.26f, 0.38f, 0.96f));
-        }
+        UiTheme.EnsureInitialized();
+        Font? displayFont = UiTheme.DisplayBold;
+        Font? bodyFont = UiTheme.BodyFont;
+        if (_labelStyle != null && _appliedDisplayFont == displayFont && _appliedBodyFont == bodyFont)
+            return;
 
-        _panelStyle ??= new GUIStyle(GUI.skin.box)
-        {
-            padding = new RectOffset(10, 10, 7, 7),
-            normal = { background = _bgTex, textColor = Color.white },
-        };
+        _appliedDisplayFont = displayFont;
+        _appliedBodyFont = bodyFont;
 
-        _labelStyle ??= new GUIStyle(GUI.skin.label)
+        _labelStyle = new GUIStyle(GUI.skin.label)
         {
-            fontSize = 13,
+            font = bodyFont,
+            fontSize = UiTheme.BodySize(13),
             wordWrap = false,
-            normal = { textColor = Color.white },
+            normal = { textColor = UiTheme.Ink },
         };
 
-        _boldLabelStyle ??= new GUIStyle(GUI.skin.label)
+        _boldLabelStyle = new GUIStyle(GUI.skin.label)
         {
+            font = displayFont,
             fontSize = 13,
             fontStyle = FontStyle.Bold,
             wordWrap = false,
-            normal = { textColor = new Color(0.75f, 0.88f, 1.0f, 1f) },
-        };
-
-        _buttonStyle ??= new GUIStyle(GUI.skin.button)
-        {
-            fontSize = 12,
-            padding = new RectOffset(8, 8, 4, 4),
-            normal = { background = _btnTex, textColor = Color.white },
-            hover = { background = _btnHoverTex, textColor = Color.white },
-            active = { background = _btnHoverTex, textColor = new Color(0.75f, 0.92f, 1f, 1f) },
+            normal = { textColor = UiTheme.HkColor },
         };
     }
 
@@ -230,7 +203,7 @@ internal sealed class HkCheckMapOverlay : MonoBehaviour
 
         if (!_usingMousePointer)
         {
-            DrawCrosshair(pointer);
+            UiTheme.DrawDiamondCrosshair(pointer);
         }
 
         HkMapPinRecord? hovered = HkCheckMap.FindHoveredPin(hudCam, pointer, 26f);
@@ -250,7 +223,7 @@ internal sealed class HkCheckMapOverlay : MonoBehaviour
 
     private void DrawFilterBar()
     {
-        const float barHeight = 32f;
+        const float barHeight = 38f;
         float y = Screen.height - barHeight - 14f;
         float x = 14f;
 
@@ -258,30 +231,30 @@ internal sealed class HkCheckMapOverlay : MonoBehaviour
             ? $"Checks: {HkCheckMap.TotalReachable} reachable / {HkCheckMap.TotalUnchecked} left"
             : $"Checks: {HkCheckMap.TotalUnchecked} left";
 
-        GUILayout.BeginArea(new Rect(x, y, Math.Min(Screen.width - 28f, 760f), barHeight));
-        GUILayout.BeginHorizontal(_panelStyle);
+        GUILayout.BeginArea(new Rect(x, y, Math.Min(Screen.width - 28f, 840f), barHeight));
+        GUILayout.BeginHorizontal(UiTheme.CardStyle);
 
         GUILayout.Label(summary, _boldLabelStyle, GUILayout.ExpandWidth(false));
         GUILayout.Space(8f);
 
         string logicLabel = $"[{PlayerOptions.GetLabel(Shortcut.MapLogic)}] Logic: {(HkCheckMap.ShowLogic ? "ON" : "OFF")}";
-        if (GUILayout.Button(logicLabel, _buttonStyle, GUILayout.ExpandWidth(false)))
+        if (UiTheme.TabButton(logicLabel, HkCheckMap.ShowLogic, GUILayout.ExpandWidth(false), GUILayout.Height(24f)))
         {
             HkCheckMap.ShowLogic = !HkCheckMap.ShowLogic;
         }
 
-        if (GUILayout.Button($"[F11] Filter: {HkCheckMap.CheckFilter}", _buttonStyle, GUILayout.ExpandWidth(false)))
+        if (UiTheme.Button($"[F11] Filter: {HkCheckMap.CheckFilter}", GUILayout.ExpandWidth(false), GUILayout.Height(24f)))
         {
             CycleCheckFilter();
         }
 
-        if (GUILayout.Button($"[Shift+F11] Map: {HkCheckMap.VisibilityMode}", _buttonStyle, GUILayout.ExpandWidth(false)))
+        if (UiTheme.Button($"[Shift+F11] Map: {HkCheckMap.VisibilityMode}", GUILayout.ExpandWidth(false), GUILayout.Height(24f)))
         {
             CycleVisibilityMode();
         }
 
         string iconsLabel = HkCheckMap.UseCategoryIcons ? "[F12] Icons: Category" : "[F12] Icons: Simple";
-        if (GUILayout.Button(iconsLabel, _buttonStyle, GUILayout.ExpandWidth(false)))
+        if (UiTheme.Button(iconsLabel, GUILayout.ExpandWidth(false), GUILayout.Height(24f)))
         {
             HkCheckMap.UseCategoryIcons = !HkCheckMap.UseCategoryIcons;
         }
@@ -363,52 +336,27 @@ internal sealed class HkCheckMapOverlay : MonoBehaviour
             if (w > maxWidth) maxWidth = w;
         }
 
-        const float lineHeight = 18f;
-        float boxW = maxWidth + 22f;
-        float boxH = lines.Count * lineHeight + 14f;
+        const float lineHeight = 20f;
+        float boxW = maxWidth + 26f;
+        float boxH = lines.Count * lineHeight + 18f;
 
         float guiX = screenPointer.x + 18f;
         float guiY = (Screen.height - screenPointer.y) + 18f;
         if (guiX + boxW > Screen.width - 8f) guiX = screenPointer.x - boxW - 18f;
-        if (guiY + boxH > Screen.height - 54f) guiY = Screen.height - 54f - boxH;
+        if (guiY + boxH > Screen.height - 60f) guiY = Screen.height - 60f - boxH;
         guiX = Mathf.Clamp(guiX, 8f, Math.Max(8f, Screen.width - boxW - 8f));
         guiY = Mathf.Clamp(guiY, 8f, Math.Max(8f, Screen.height - boxH - 8f));
 
         var rect = new Rect(guiX, guiY, boxW, boxH);
-        GUI.Box(rect, GUIContent.none, _panelStyle);
+        GUI.Box(rect, GUIContent.none, UiTheme.CardStyle);
 
         for (int i = 0; i < lines.Count; i++)
         {
             GUIStyle st = lines[i].Bold ? _boldLabelStyle! : _labelStyle!;
             Color prev = st.normal.textColor;
             st.normal.textColor = lines[i].Color;
-            GUI.Label(new Rect(rect.x + 10f, rect.y + 7f + i * lineHeight, maxWidth + 4f, lineHeight), lines[i].Text, st);
+            GUI.Label(new Rect(rect.x + 12f, rect.y + 9f + i * lineHeight, maxWidth + 4f, lineHeight), lines[i].Text, st);
             st.normal.textColor = prev;
-        }
-    }
-
-    private static void DrawCrosshair(Vector2 screenPointer)
-    {
-        float x = Mathf.Round(screenPointer.x);
-        float y = Mathf.Round(Screen.height - screenPointer.y);
-        Color prev = GUI.color;
-        try
-        {
-            GUI.color = new Color(0f, 0f, 0f, 0.85f);
-            GUI.DrawTexture(new Rect(x - 11f, y - 2f, 8f, 4f), Texture2D.whiteTexture);
-            GUI.DrawTexture(new Rect(x + 3f, y - 2f, 8f, 4f), Texture2D.whiteTexture);
-            GUI.DrawTexture(new Rect(x - 2f, y - 11f, 4f, 8f), Texture2D.whiteTexture);
-            GUI.DrawTexture(new Rect(x - 2f, y + 3f, 4f, 8f), Texture2D.whiteTexture);
-
-            GUI.color = Color.white;
-            GUI.DrawTexture(new Rect(x - 10f, y - 1f, 6f, 2f), Texture2D.whiteTexture);
-            GUI.DrawTexture(new Rect(x + 4f, y - 1f, 6f, 2f), Texture2D.whiteTexture);
-            GUI.DrawTexture(new Rect(x - 1f, y - 10f, 2f, 6f), Texture2D.whiteTexture);
-            GUI.DrawTexture(new Rect(x - 1f, y + 4f, 2f, 6f), Texture2D.whiteTexture);
-        }
-        finally
-        {
-            GUI.color = prev;
         }
     }
 }

@@ -28,10 +28,10 @@ internal sealed class HkRecentItemsDisplay : MonoBehaviour
 
     private readonly List<RecentEntry> _entries = new();
 
-    private GUIStyle? _panelStyle;
     private GUIStyle? _headerStyle;
     private GUIStyle? _itemStyle;
-    private Texture2D? _bgTexture;
+    private Font? _appliedDisplayFont;
+    private Font? _appliedBodyFont;
 
     private void Awake()
     {
@@ -43,7 +43,6 @@ internal sealed class HkRecentItemsDisplay : MonoBehaviour
     {
         ApManager.OnItemNotice -= OnApItemNotice;
         AbstractItem.AfterGiveGlobal -= OnItemGiven;
-        if (_bgTexture != null) Destroy(_bgTexture);
     }
 
     private void Update()
@@ -97,31 +96,31 @@ internal sealed class HkRecentItemsDisplay : MonoBehaviour
 
     private void EnsureStyles()
     {
-        if (_bgTexture == null)
-        {
-            _bgTexture = UiTheme.MakeSolidTexture(new Color(0.05f, 0.06f, 0.10f, 0.78f));
-        }
+        UiTheme.EnsureInitialized();
+        Font? displayFont = UiTheme.DisplayBold;
+        Font? bodyFont = UiTheme.BodyFont;
+        if (_headerStyle != null && _appliedDisplayFont == displayFont && _appliedBodyFont == bodyFont)
+            return;
 
-        _panelStyle ??= new GUIStyle(GUI.skin.box)
-        {
-            padding = new RectOffset(10, 10, 8, 8),
-            normal = { background = _bgTexture, textColor = Color.white },
-        };
+        _appliedDisplayFont = displayFont;
+        _appliedBodyFont = bodyFont;
 
-        _headerStyle ??= new GUIStyle(GUI.skin.label)
+        _headerStyle = new GUIStyle(GUI.skin.label)
         {
+            font = displayFont,
             fontSize = 13,
             fontStyle = FontStyle.Bold,
-            alignment = TextAnchor.MiddleLeft,
-            normal = { textColor = new Color(0.70f, 0.85f, 1.0f, 0.95f) },
+            alignment = TextAnchor.MiddleCenter,
+            normal = { textColor = UiTheme.HkColor },
         };
 
-        _itemStyle ??= new GUIStyle(GUI.skin.label)
+        _itemStyle = new GUIStyle(GUI.skin.label)
         {
-            fontSize = 13,
+            font = bodyFont,
+            fontSize = UiTheme.BodySize(13),
             wordWrap = true,
             alignment = TextAnchor.MiddleLeft,
-            normal = { textColor = Color.white },
+            normal = { textColor = UiTheme.Ink },
         };
     }
 
@@ -138,24 +137,26 @@ internal sealed class HkRecentItemsDisplay : MonoBehaviour
 
         EnsureStyles();
 
-        float width = 300f;
-        float contentHeight = 26f;
+        float width = 310f;
+        float contentHeight = 36f;
         for (int i = 0; i < _entries.Count; i++)
         {
-            var content = new GUIContent("• " + _entries[i].Text);
-            contentHeight += Mathf.Max(20f, _itemStyle!.CalcHeight(content, width - 20f)) + 3f;
+            var content = new GUIContent("◆  " + _entries[i].Text);
+            contentHeight += Mathf.Max(21f, _itemStyle!.CalcHeight(content, width - 26f)) + 3f;
         }
-        float height = contentHeight + 14f;
+        float height = contentHeight + 18f;
         var rect = new Rect(Screen.width - width - 14f, 48f, width, height);
 
-        GUILayout.BeginArea(rect, _panelStyle);
-        GUILayout.Label($"Recent Items [{PlayerOptions.GetLabel(Shortcut.RecentItems)}]", _headerStyle);
+        GUILayout.BeginArea(rect, UiTheme.CardStyle);
+        GUILayout.Label($"RECENT ITEMS  [{PlayerOptions.GetLabel(Shortcut.RecentItems)}]", _headerStyle);
+        UiTheme.DrawRule(9f, withDiamond: true, tint: new Color(UiTheme.HkColor.r, UiTheme.HkColor.g, UiTheme.HkColor.b, 0.55f));
+        GUILayout.Space(2f);
 
         Color prev = GUI.contentColor;
         for (int i = 0; i < _entries.Count; i++)
         {
             GUI.contentColor = EntryColor(_entries[i].Kind);
-            GUILayout.Label("• " + _entries[i].Text, _itemStyle);
+            GUILayout.Label("◆  " + _entries[i].Text, _itemStyle);
         }
         GUI.contentColor = prev;
         GUILayout.EndArea();
@@ -163,9 +164,9 @@ internal sealed class HkRecentItemsDisplay : MonoBehaviour
 
     private static Color EntryColor(ToastKind kind) => kind switch
     {
-        ToastKind.LocalItem => new Color(0.65f, 0.86f, 1.0f, 1f),
-        ToastKind.CrossGameItem => new Color(1.0f, 0.52f, 0.48f, 1f),
-        ToastKind.CheckSent => new Color(0.68f, 0.95f, 0.74f, 1f),
-        _ => new Color(0.92f, 0.94f, 0.98f, 1f),
+        ToastKind.LocalItem => UiTheme.HkColor,
+        ToastKind.CrossGameItem => UiTheme.SsColor,
+        ToastKind.CheckSent => UiTheme.SuccessColor,
+        _ => UiTheme.Ink,
     };
 }
