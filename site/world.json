@@ -1,8 +1,8 @@
 {
   "game": "Hollow Knight x Silksong",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "minimumArchipelago": "0.6.8",
-  "archiveSha256": "74081073617036eeffd897afe17cd16fca433819c3595f4f983dfe79f9e13fbf",
+  "archiveSha256": "9f869e581ff33786198732124ad2ed81dd144ca9b4754d422beae43f60870b1e",
   "routes": {
     "HK": [
       [
